@@ -9,6 +9,17 @@ permalink: /CHANGELOG/
 
 ## [Unreleased]
 
+### Summary
+
+Keep the locally installed BMForge entry-point skill aligned with the published
+source so new ZeroMQ skill bundles include the complete technical contract.
+
+### Changed
+
+- Refresh the installed BMForge skill manager from published revision
+  `7554b12a17332876f69d845fa752c4945cf6a3a0` (`0.23.1`), including the corrected
+  ZeroMQ specification path.
+
 ## [0.23.1] - 2026-11-10 @ 17:57
 
 ### Summary
