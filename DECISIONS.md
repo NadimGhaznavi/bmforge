@@ -9,6 +9,27 @@ permalink: /decisions/
 
 # BMForge decision record
 
+## 2026-11-21: BMForge's own incremental desktop browser
+
+Build BMForge as its first project carrying application-specific USDP view
+data. The human owns use cases and analysis; Codex produces design,
+implementation, deployment and test artifacts. Keep stock library material
+separate from application-specific model content while using consistent views.
+
+The desktop application is a read-only browser. Authoring remains in VS Code;
+successful browsing can incidentally expose gross defects, but does not make
+the application a validator, test runner or editing tool. MariaDB holds the
+underlying model. The first slice reads one project and its draft use case;
+future skill-file generation will consume the same model in a separately
+authorized increment.
+
+Use PySide6 Qt WebEngine to host HTML/CSS/JavaScript, retaining the existing
+dark web design language. Start with locally bundled Mermaid 12.3.0 for
+diagrams, including activity views when introduced. Evaluate a different
+activity renderer only against a concrete limitation. Keep model semantics
+independent of rendering syntax. This application-specific choice does not
+replace the stock browser-visualization contract for consuming applications.
+
 ## 2026-11-01: clean current security journal contract, without migration machinery
 
 **No legacy compatibility in BMForge.** The authoritative specification defines

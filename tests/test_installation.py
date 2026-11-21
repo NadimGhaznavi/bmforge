@@ -28,6 +28,11 @@ starter = load('starter_installation', ROOT / 'templates/project/scripts/install
 
 class InstallationTests(unittest.TestCase):
     def setUp(self):
+        # These tests exercise file ownership. Real browser dependency and
+        # database readiness checks have their own integration coverage.
+        runtime = patch.object(installer, 'REQUIREMENTS_FILE', None)
+        runtime.start()
+        self.addCleanup(runtime.stop)
         temporary = TemporaryDirectory(prefix='bmforge-install-')
         self.addCleanup(temporary.cleanup)
         self.root = Path(temporary.name)
@@ -37,7 +42,8 @@ class InstallationTests(unittest.TestCase):
         for name in installer.COPY_TREES:
             shutil.copytree(ROOT / name, self.checkout / name,
                             ignore=shutil.ignore_patterns('__pycache__', '*.pyc'))
-        for name in installer.COPY_FILES:
+        for name in (*installer.COPY_FILES, 'requirements.txt'):
+            (self.checkout / name).parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(ROOT / name, self.checkout / name)
         self.constants = self.checkout / 'bmforge/constants/DBMForge.py'
         self.version = self.operation().metadata['VERSION']
@@ -76,7 +82,7 @@ class InstallationTests(unittest.TestCase):
         old.write_text('Old managed documentation')
         self.operation().apply('install')
         saved = self.destination / 'conf/local-settings.json'
-        saved.parent.mkdir()
+        saved.parent.mkdir(exist_ok=True)
         saved.write_text('Keep this')
         old.unlink()
         self.change_version()

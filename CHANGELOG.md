@@ -11,11 +11,24 @@ permalink: /CHANGELOG/
 
 ### Summary
 
-Keep the locally installed BMForge entry-point skill aligned with the published
-source so new ZeroMQ skill bundles include the complete technical contract.
+Introduce BMForge's own desktop browser with a first, read-only use-case view.
+Keep the locally installed entry-point skill aligned with the published source
+so new ZeroMQ skill bundles include the complete technical contract.
+
+### Added
+
+- Add a PySide6 Qt WebEngine browser backed by MariaDB, with a local Mermaid
+  renderer, localized dark web presentation, and a project-local SQL snapshot
+  containing a single draft use case for human review. Document the USDP
+  ownership boundary and the intentionally incremental browser scope.
+- Cover database read-only access, actual Qt/Mermaid rendering, keyboard
+  navigation, and offline installation lifecycle with focused browser tests.
 
 ### Changed
 
+- Extend BMForge's existing installation lifecycle with an owned Python
+  environment, preserved database configuration, deployed-model readiness
+  checks, and cleanup that retains the separately administered database.
 - Refresh the installed BMForge skill manager from published revision
   `7554b12a17332876f69d845fa752c4945cf6a3a0` (`0.23.1`), including the corrected
   ZeroMQ specification path.
