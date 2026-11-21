@@ -25,7 +25,9 @@ class BrowserLifecycleTests(unittest.TestCase):
         wheels = str(Path(os.environ['BMFORGE_TEST_WHEELS']).resolve())
         with TemporaryDirectory(prefix='bmforge-browser-lifecycle-') as temporary:
             root = Path(temporary)
-            checkout, destination = root / 'checkout', root / 'installed'
+            checkout, destination = root / 'checkout', root / 'installed browser'
+            commands = root / 'commands with spaces'
+            command = commands / 'bmforge'
             checkout.mkdir()
             for name in installer.COPY_TREES:
                 shutil.copytree(ROOT / name, checkout / name,
@@ -36,10 +38,15 @@ class BrowserLifecycleTests(unittest.TestCase):
             environment = {'PIP_NO_INDEX': '1', 'PIP_FIND_LINKS': wheels,
                            'PIP_DISABLE_PIP_VERSION_CHECK': '1'}
             with patch.dict(os.environ, environment):
-                operation = installer.Installation(checkout, destination=destination, configuration=configuration)
+                operation = installer.Installation(checkout, destination=destination, configuration=configuration,
+                                                   command_directory=commands)
                 operation.apply('install', check=True)
                 self.assertFalse(destination.exists())
+                self.assertFalse(commands.exists())
                 operation.apply('install')
+                self.assertTrue(command.is_symlink())
+                self.assertEqual(command.readlink(), destination / 'scripts/bmforge')
+                self.assertTrue(os.access(command, os.X_OK))
                 operation.apply('install')
                 marker = destination / installer.VERSION_MARKER
                 original_version = marker.read_text()
@@ -51,7 +58,7 @@ class BrowserLifecycleTests(unittest.TestCase):
                 changed = json.loads(original_configuration)
                 changed['database']['database'] = 'bmforge_missing_for_test'
                 live_config.write_text(json.dumps(changed))
-                upgrade = installer.Installation(checkout, destination=destination)
+                upgrade = installer.Installation(checkout, destination=destination, command_directory=commands)
                 with self.assertRaises(subprocess.CalledProcessError):
                     upgrade.apply('upgrade')
                 self.assertEqual(marker.read_text(), original_version)
@@ -62,15 +69,18 @@ class BrowserLifecycleTests(unittest.TestCase):
 
                 hidden = checkout.with_name('checkout-unavailable')
                 checkout.rename(hidden)
+                command_environment = installer.Installation.python_environment()
+                command_environment['PATH'] = str(commands) + os.pathsep + command_environment['PATH']
                 result = subprocess.run(
-                    [str(destination / 'scripts/bmforge'), '--config', str(live_config), '--check'],
+                    ['bmforge', '--config', str(live_config), '--check'],
                     check=True, capture_output=True, text=True, cwd=root,
-                    env=installer.Installation.python_environment())
+                    env=command_environment)
                 self.assertIn('loaded 1 use case', result.stdout)
                 upgrade.apply('uninstall')
                 upgrade.apply('uninstall')
                 self.assertFalse((destination / '.venv').exists())
                 self.assertFalse(marker.exists())
+                self.assertFalse(os.path.lexists(command))
                 self.assertEqual(live_config.read_bytes(), original_configuration)
 
                 from bmforge.interface.Configuration import Configuration

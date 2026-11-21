@@ -28,6 +28,7 @@ SYSTEM_PYTHON = "/usr/bin/python3"
 RUNTIME_IMPORTS = ("bmforge.__main__", "bmforge.interface.BrowserWindow")
 MANIFEST = ".installation-manifest.json"
 VERSION_MARKER = ".deployment-version"
+COMMAND_DIR = Path('/usr/local/bin')
 
 
 def relative_path(name: str) -> str:
@@ -49,7 +50,8 @@ def reject_symlinks(path: Path) -> None:
 
 class Installation:
     def __init__(self, checkout: Path, *, destination: Path | None = None,
-                 run=None, configuration: Path | None = None) -> None:
+                 run=None, configuration: Path | None = None,
+                 command_directory: Path | None = None) -> None:
         self.checkout = checkout.resolve()
         self.run = run or subprocess.run
         self.configuration_source = configuration
@@ -60,6 +62,8 @@ class Installation:
         self.metadata = checker.validate((self.checkout / self.version_file).read_text(),
                                          PROJECT_NAME, self.version_file)
         self.destination = Path(destination if destination is not None else self.metadata['BASE_DIR']).absolute()
+        self.command = Path(command_directory if command_directory is not None else COMMAND_DIR).absolute() / 'bmforge'
+        self.command_target = self.destination / 'scripts/bmforge'
         reject_symlinks(self.destination)
         if (self.checkout.is_relative_to(self.destination)
                 or self.destination.is_relative_to(self.checkout)):
@@ -129,9 +133,41 @@ class Installation:
                 if (self.destination / name).exists():
                     raise ValueError(f"New managed file would overwrite an unowned file: {name}")
         self.preflight_python(action)
+        self.preflight_command(action, previous)
         if action != 'uninstall' and REQUIREMENTS_FILE is not None:
             self.preflight_configuration()
         return previous, current
+
+    def command_record(self) -> dict[str, str]:
+        return {'path': str(self.command), 'target': str(self.command_target)}
+
+    def preflight_command(self, action: str, previous: list[str] | None) -> None:
+        recorded = None
+        if previous is not None:
+            recorded = json.loads((self.destination / MANIFEST).read_text()).get('command')
+        expected = self.command_record()
+        if recorded is not None and recorded != expected:
+            raise ValueError('Installed command ownership does not match this installation')
+        self.command_owned = recorded == expected
+        if action == 'uninstall' and not self.command_owned:
+            return
+        reject_symlinks(self.command.parent)
+        if self.command.parent.exists() and not self.command.parent.is_dir():
+            raise ValueError(f'Command directory is not a directory: {self.command.parent}')
+        if os.path.lexists(self.command):
+            if (not self.command_owned or not self.command.is_symlink()
+                    or os.readlink(self.command) != str(self.command_target)):
+                raise ValueError(f'Refusing an unowned or replaced command: {self.command}')
+        if action != 'uninstall' and shutil.which('readlink') is None:
+            raise ValueError('Missing launcher prerequisite: readlink (GNU coreutils)')
+
+    def install_command(self) -> None:
+        self.command.parent.mkdir(parents=True, exist_ok=True)
+        if not self.command.is_symlink():
+            self.command.symlink_to(self.command_target)
+        if REQUIREMENTS_FILE is not None:
+            self.run([str(self.command), '--config', str(self.destination / 'conf/bmforge.json'), '--check'],
+                     check=True, cwd=self.destination, env=self.python_environment(), timeout=30)
 
     def preflight_configuration(self) -> None:
         target = self.destination / 'conf/bmforge.json'
@@ -223,8 +259,6 @@ class Installation:
         configuration = self.destination / 'conf/bmforge.json'
         if not configuration.exists():
             self.atomic_write(configuration, self.configuration_source.read_bytes())
-        self.run([str(python), '-B', '-m', 'bmforge', '--config', str(configuration), '--check'],
-                 check=True, cwd=self.destination, env=environment, timeout=30)
 
     def atomic_write(self, path: Path, content: bytes, mode: int = 0o644) -> None:
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -261,6 +295,8 @@ class Installation:
             return
         if action == 'uninstall':
             if previous is not None:
+                if self.command_owned and self.command.is_symlink():
+                    self.command.unlink()
                 self.remove_files(previous)
                 venv = self.destination / VENV_DIR
                 reject_symlinks(venv)
@@ -284,7 +320,8 @@ class Installation:
         owned = sorted(set(previous or ()) | set(names))
         previous_venv = self.venv_owned() if previous is not None else False
         ownership = {'project': PROJECT_NAME, 'files': owned,
-                     'venv_owned': REQUIREMENTS_FILE is not None or previous_venv}
+                     'venv_owned': REQUIREMENTS_FILE is not None or previous_venv,
+                     'command': self.command_record()}
         self.atomic_write(self.destination / MANIFEST, (json.dumps(ownership, indent=2) + '\n').encode())
         # Existing managed files may change before success; this is not rollback.
         for name in names:
@@ -292,6 +329,7 @@ class Installation:
             mode = 0o755 if source.stat().st_mode & 0o111 else 0o644
             self.atomic_write(self.destination / name, source.read_bytes(), mode)
         self.prepare_python()
+        self.install_command()
         self.remove_files(sorted(set(previous or ()) - set(names)))
         ownership['files'] = names
         self.atomic_write(self.destination / MANIFEST, (json.dumps(ownership, indent=2) + '\n').encode())

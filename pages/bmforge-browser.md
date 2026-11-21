@@ -93,8 +93,10 @@ English UI labels use the unchanged localizer and application-owned catalogue.
 
 ## Installation lifecycle
 
-The existing installer now deploys the browser and its isolated Python runtime,
-alongside the library documentation and project-local SQL snapshot. Provision
+The existing installer deploys the browser and its isolated Python runtime,
+alongside the library documentation and project-local SQL snapshot. It exposes
+the executable as `bmforge` through an owned `/usr/local/bin/bmforge` link to
+the deployed launcher. Provision
 the external MariaDB database and SELECT-only account first. On the first
 installation, provide the prepared connection configuration with `--config`.
 The password environment variable must be available to the installer and the
@@ -102,10 +104,10 @@ launched browser. An upgrade uses the retained installed configuration.
 
 The installer checks configuration and host-Python prerequisites before copying,
 installs pinned dependencies, imports deployed modules, and reads the actual
-project view through the deployed interpreter before advancing the successful
+project view through the deployed `bmforge` command before advancing the successful
 version marker. A failure preserves the previous success marker. `--check`
 performs prerequisite checks without installing packages or opening the GUI.
-Uninstall removes the owned virtual environment and managed files, preserving
+Uninstall removes the owned command, virtual environment and managed files, preserving
 live connection configuration and the separately administered database.
 
 Follow [installing BMForge](./installing-bmforge.md) for the commands and
@@ -121,6 +123,11 @@ An additional offline lifecycle check passed with the actual pinned wheels:
 install, reinstall, failed upgrade without a false success marker, successful
 upgrade, execution with the source checkout unavailable, and repeat uninstall
 preserving model data and live configuration.
+
+The deployed-command checks also cover ownership, refusal to overwrite an
+unrelated executable or broken link, read-only preflight, upgrades, and command
+removal. The offline lifecycle test invokes `bmforge` through PATH with the
+source checkout unavailable and with spaces in installation and command paths.
 
 Run the browser boundary tests with:
 

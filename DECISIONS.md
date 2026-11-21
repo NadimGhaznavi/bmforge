@@ -11,6 +11,12 @@ permalink: /decisions/
 
 ## 2026-11-21: BMForge's own incremental desktop browser
 
+Expose the installed desktop application through `/usr/local/bin/bmforge`,
+an explicitly owned link to its deployed launcher. Resolve the link before
+selecting the application directory and interpreter. Check command ownership
+before changes, verify the deployed command before recording success, and
+remove only the owned command during uninstall.
+
 Build BMForge as its first project carrying application-specific USDP view
 data. The human owns use cases and analysis; Codex produces design,
 implementation, deployment and test artifacts. Keep stock library material

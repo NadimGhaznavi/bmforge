@@ -11,12 +11,17 @@ permalink: /CHANGELOG/
 
 ### Summary
 
-Introduce BMForge's own desktop browser with a first, read-only use-case view.
+Introduce BMForge's own desktop browser with a first, read-only use-case view
+and an installed `bmforge` command managed through its installation lifecycle.
 Keep the locally installed entry-point skill aligned with the published source
 so new ZeroMQ skill bundles include the complete technical contract.
 
 ### Added
 
+- Install an owned `/usr/local/bin/bmforge` command targeting the deployed
+  browser launcher and isolated runtime. Preserve unrelated commands, verify
+  the executable before recording installation success, and remove the owned
+  command on uninstall. Cover ownership and actual PATH execution in tests.
 - Add a PySide6 Qt WebEngine browser backed by MariaDB, with a local Mermaid
   renderer, localized dark web presentation, and a project-local SQL snapshot
   containing a single draft use case for human review. Document the USDP

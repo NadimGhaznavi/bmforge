@@ -14,7 +14,8 @@ published separately through [GitHub Pages]({{ site.baseurl }}{% link pages/gith
 
 ## Prepare the Checkout
 
-Use Linux with Bash, Python 3.11 or newer and host `venv`/`ensurepip` support.
+Use Linux with Bash, GNU coreutils (`readlink`), Python 3.11 or newer and host
+`venv`/`ensurepip` support.
 Run from a separate BMForge checkout containing the intended release, such as
 `/opt/dev/bmforge`. The scripts locate that checkout themselves and can be
 invoked from another working directory. Review the release and keep local
@@ -60,8 +61,22 @@ history, tests, caches, and compiled bytecode are not deployed. Obsolete
 managed files are removed; unowned files are retained. A new source file that
 would overwrite an unowned destination is rejected.
 
-Launch `/opt/prod/bmforge/scripts/bmforge` from a desktop session with the password
-environment variable set. It uses the installed configuration by default.
+The installer deploys the executable launcher at
+`/opt/prod/bmforge/scripts/bmforge` and creates the owned command
+`/usr/local/bin/bmforge` pointing to it. Launch `bmforge` from a desktop session
+with the password environment variable set. It uses the installed configuration
+by default and always executes the installed `.venv` interpreter and code.
+
+```sh
+bmforge
+bmforge --config /path/to/connection.json --check
+```
+
+Command ownership is recorded in `.installation-manifest.json`. Install and
+upgrade refuse an unrelated file or link at the command path before changing
+the installation. Repeated installation and upgrades reuse the owned command.
+The installer verifies a model read through that command before publishing the
+successful-version marker. `--check` creates no command or directories.
 
 The installed constants are `/opt/prod/bmforge/bmforge/constants/DBMForge.py`. Verify them with:
 
@@ -80,8 +95,10 @@ scripts/uninstall.sh --check
 sudo scripts/uninstall.sh
 ```
 
-Uninstallation removes the manifest's managed files, owned virtual environment
-and successful-version marker, then removes empty managed directories. Live
+Uninstallation removes the owned `bmforge` command, manifest's managed files,
+owned virtual environment and successful-version marker, then removes empty
+managed directories. If the command has been replaced, uninstall stops before
+removing the application or the replacement. Live
 connection configuration, unowned files and directories are retained, along
 with an empty ownership record when retained state remains. The externally
 administered model database is preserved. This allows repeated removal and
