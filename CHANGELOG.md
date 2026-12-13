@@ -9,6 +9,8 @@ permalink: /CHANGELOG/
 
 ## [Unreleased]
 
+## [0.24.0] - 2026-12-13 @ 04:44
+
 ### Summary
 
 Introduce BMForge's own desktop browser with a first, read-only use-case view
