@@ -11,14 +11,37 @@ permalink: /CHANGELOG/
 
 ### Summary
 
+Introduce BMForge's own desktop browser with a first, read-only use-case view
+and an installed `bmforge` command managed through its installation lifecycle.
+Keep the locally installed entry-point skill aligned with the published source
+so new ZeroMQ skill bundles include the complete technical contract.
 Projects can now share the Bear & Moose landscape and diagram conventions while
 keeping their own logo, labels and connections editable.
 
 ### Added
 
+- Install an owned `/usr/local/bin/bmforge` command targeting the deployed
+  browser launcher and isolated runtime. Preserve unrelated commands, verify
+  the executable before recording installation success, and remove the owned
+  command on uninstall. Cover ownership and actual PATH execution in tests.
+- Add a PySide6 Qt WebEngine browser backed by MariaDB, with a local Mermaid
+  renderer, localized dark web presentation, and a project-local SQL snapshot
+  containing a single draft use case for human review. Document the USDP
+  ownership boundary and the intentionally incremental browser scope.
+- Cover database read-only access, actual Qt/Mermaid rendering, keyboard
+  navigation, and offline installation lifecycle with focused browser tests.
 - Optional `bmforge-graphics` skill and `bmforge.graphics` 0.1.0 specification
   with pinned artwork, four SVG templates, a standalone SVG composer, worked
   examples and checks for installation, integrity and diagram composition.
+
+### Changed
+
+- Extend BMForge's existing installation lifecycle with an owned Python
+  environment, preserved database configuration, deployed-model readiness
+  checks, and cleanup that retains the separately administered database.
+- Refresh the installed BMForge skill manager from published revision
+  `7554b12a17332876f69d845fa752c4945cf6a3a0` (`0.23.1`), including the corrected
+  ZeroMQ specification path.
 
 ## [0.23.1] - 2026-11-10 @ 17:57
 
@@ -634,4 +657,5 @@ Establish BMForge as a shared development reference for coding agents working on
 ---
 
 [Back]({{ site.baseurl }}{% link index.md %})
+
 

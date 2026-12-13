@@ -153,6 +153,8 @@ activemq-data/
 .env
 .envrc
 .venv
+.bmforge-dev/
+conf/bmforge.json
 env/
 venv/
 ENV/

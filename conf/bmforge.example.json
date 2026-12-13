@@ -1,0 +1,9 @@
+{
+  "database": {
+    "host": "127.0.0.1",
+    "port": 3306,
+    "database": "bmforge",
+    "user": "bmforge_browser",
+    "password_env": "BMFORGE_DB_PASSWORD"
+  }
+}

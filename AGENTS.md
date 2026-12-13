@@ -1,6 +1,8 @@
 # BMForge agent guidance
 
-BMForge is a **standalone engineering specification repository**, not a runtime library. Every application owns its implementation. **Specify only the current desired design:** do not add automatic legacy migrations, file-format translators, compatibility shims, runtime fallbacks or special handling for old application configurations. Deliberately refactor older consuming projects when they adopt a new BMForge specification; historical contracts remain available through their original Git revisions.
+BMForge contains an **engineering specification library and its own desktop browser**. The browser is BMForge's first project using its project-local USDP view data. Every application owns its implementation; the reusable library is never a runtime dependency of consuming applications. **Specify only the current desired design:** do not add automatic legacy migrations, file-format translators, compatibility shims, runtime fallbacks or special handling for old application configurations. Deliberately refactor older consuming projects when they adopt a new BMForge specification; historical contracts remain available through their original Git revisions.
+
+For the desktop application, follow [BMForge Browser](pages/bmforge-browser.md). The first increment is a read-only MariaDB-backed use-case view in PySide6 Qt WebEngine, with Mermaid diagrams and the existing dark web presentation contract. Author model changes in VS Code. Trust the model; do not build a model validator or editor. Keep application-specific model data separate from reusable library specifications. Add further views and skill generation only in later explicitly selected increments.
 
 ## Repository boundary and skill adoption
 
