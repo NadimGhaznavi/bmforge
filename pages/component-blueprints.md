@@ -48,6 +48,7 @@ Animated GIF exports are separately covered by [GIF Animation]({{ site.baseurl }
 - [Security Event Producer: fire-and-forget journald, no prerequisites]({{ site.baseurl }}{% link pages/component-security-events.md %})
 - [Security Journal Detection: Fail2ban, requires ZMQ only in blocking project]({{ site.baseurl }}{% link pages/component-fail2ban.md %})
 - [DB Server]({{ site.baseurl }}{% link pages/component-db-server.md %})
+- [Static graphics and Bear & Moose diagram templates]({{ site.baseurl }}{% link pages/component-graphics.md %})
 - [Display Visualizations: charts, maps and graphs]({{ site.baseurl }}{% link pages/component-visualization.md %})
 - [GIF Animation: rendered frames to animated GIF]({{ site.baseurl }}{% link pages/component-gif-animation.md %})
 - [Constants]({{ site.baseurl }}{% link pages/component-constants.md %})
