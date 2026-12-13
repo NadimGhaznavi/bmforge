@@ -1,6 +1,8 @@
 # BMForge agent guidance
 
-BMForge is a **standalone engineering specification repository**, not a runtime library. Every application owns its implementation. **Specify only the current desired design:** do not add automatic legacy migrations, file-format translators, compatibility shims, runtime fallbacks or special handling for old application configurations. Deliberately refactor older consuming projects when they adopt a new BMForge specification; historical contracts remain available through their original Git revisions.
+BMForge contains an **engineering specification library and its own desktop browser**. The browser is BMForge's first project using its project-local USDP view data. Every application owns its implementation; the reusable library is never a runtime dependency of consuming applications. **Specify only the current desired design:** do not add automatic legacy migrations, file-format translators, compatibility shims, runtime fallbacks or special handling for old application configurations. Deliberately refactor older consuming projects when they adopt a new BMForge specification; historical contracts remain available through their original Git revisions.
+
+For the desktop application, follow [BMForge Browser](pages/bmforge-browser.md). The first increment is a read-only MariaDB-backed use-case view in PySide6 Qt WebEngine, with Mermaid diagrams and the existing dark web presentation contract. Author model changes in VS Code. Trust the model; do not build a model validator or editor. Keep application-specific model data separate from reusable library specifications. Add further views and skill generation only in later explicitly selected increments.
 
 ## Repository boundary and skill adoption
 
@@ -34,7 +36,7 @@ permission.
 
 ## Codex component skills
 
-The user-facing [BMForge skill](pages/codex-skills.md) lives under `skills/bmforge/` and installs self-contained, pinned skills from `skills/bmforge-{project,constants,localization,installation,http,timeline,zmq,nftables,fail2ban,db-server,git,github-pages,visualization,gif-animation,rca,security-events}/`. Its `manage.py check` is **read-only** and reports changes without applying them. For **new projects**, always install the project/constant/localization/installation baseline and the canonical release-tooling scaffold. Require a canonical `--name` to configure `scripts/new-release.sh` and its existing prerequisites. For **existing projects**, use `manage.py attach` to install only the selected optional skills plus their lock and manager. Preserve all existing agent instructions, code, release tooling and Git refs; never implicitly impose the new-project baseline. Never run the release script, commit, tag, push or deploy during file generation. A user-authorized post-commit `manage.py setup-branches` operation may establish the local `dev`/feature branch lineage, but never alters remote branches or pushes automatically. Add other infrastructure only by explicit selection. Keep installer tests hermetic and require user consent for any upgrade.
+The user-facing [BMForge skill](pages/codex-skills.md) lives under `skills/bmforge/` and installs self-contained, pinned skills from `skills/bmforge-{project,constants,localization,installation,http,timeline,zmq,nftables,fail2ban,db-server,git,github-pages,graphics,visualization,gif-animation,rca,security-events}/`. Its `manage.py check` is **read-only** and reports changes without applying them. For **new projects**, always install the project/constant/localization/installation baseline and the canonical release-tooling scaffold. Require a canonical `--name` to configure `scripts/new-release.sh` and its existing prerequisites. For **existing projects**, use `manage.py attach` to install only the selected optional skills plus their lock and manager. Preserve all existing agent instructions, code, release tooling and Git refs; never implicitly impose the new-project baseline. Never run the release script, commit, tag, push or deploy during file generation. A user-authorized post-commit `manage.py setup-branches` operation may establish the local `dev`/feature branch lineage, but never alters remote branches or pushes automatically. Add other infrastructure only by explicit selection. Keep installer tests hermetic and require user consent for any upgrade.
 
 ## Read only what the task needs
 
@@ -50,6 +52,10 @@ The user-facing [BMForge skill](pages/codex-skills.md) lives under `skills/bmfor
 10. Run the component's acceptance checks in the destination project and report what actually passed, failed, or was not tested. A copied example is not a completed component.
 
 For an application that only publishes security events, read `pages/component-security-events.md` and select `bmforge-security-events` **without** a ZMQ/Fail2ban/nftables prerequisite. Business logic emits named events only; the trusted ingress adapter binds an IP and the systemd service's journald stream carries the canonical message. For blocking services, read `pages/component-fail2ban.md` and `pages/component-nftables.md`: native journal filters/jails, a thin local ZMQ action client and timed nftables address sets. Do not clone either tool, create an application retry queue, or add a centralized controller.
+
+For static diagrams and project artwork, select `bmforge-graphics` independently.
+Read `pages/component-graphics.md` and the skill's visual references. Keep
+technical content editable and verify it against the project before publication.
 
 For project documentation sites, select `bmforge-github-pages` and read
 `pages/jekyll-setup.md`. Use the canonical configuration, Markdown scaffold and

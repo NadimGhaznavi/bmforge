@@ -6,17 +6,33 @@ language_name: English
 translation_key: bmforge-installing-bmforge
 ---
 
-BMForge deploys its source toolkit, documentation, and CMDB metadata under `/opt/prod/bmforge`. It has no application service, database, or scheduled job to provision. The documentation website is published separately through [GitHub Pages]({{ site.baseurl }}{% link pages/github-pages-publishing.md %}).
+BMForge deploys its desktop browser, source toolkit, documentation, and CMDB
+metadata under `/opt/prod/bmforge`. The browser uses an isolated Python runtime
+and an externally provisioned MariaDB model database. The installer creates no
+system service, database or scheduled job. The documentation website is
+published separately through [GitHub Pages]({{ site.baseurl }}{% link pages/github-pages-publishing.md %}).
 
 ## Prepare the Checkout
 
-Use Linux with Bash and Python 3.10 or newer. Run from a separate BMForge checkout containing the intended release, such as `/opt/dev/bmforge`. The scripts locate that checkout themselves and can be invoked from another working directory. Review the release and keep local changes separate from the version being deployed.
+Use Linux with Bash, GNU coreutils (`readlink`), Python 3.11 or newer and host
+`venv`/`ensurepip` support.
+Run from a separate BMForge checkout containing the intended release, such as
+`/opt/dev/bmforge`. The scripts locate that checkout themselves and can be
+invoked from another working directory. Review the release and keep local
+changes separate from the version being deployed.
+
+Prepare the model database and SELECT-only account, then the connection
+configuration described in the [browser guide]({{ site.baseurl }}{% link pages/bmforge-browser.md %}).
+Set its password environment variable before installation. The first install
+copies the supplied non-secret configuration to `conf/bmforge.json`; upgrades
+preserve the installed file. Dependencies and the actual model read must work
+before the successful-version marker advances.
 
 Inspect help or validate file deployment without making changes:
 
 ```sh
 scripts/install.sh --help
-scripts/install.sh --check
+scripts/install.sh --check --config conf/bmforge.json
 ```
 
 An existing `/opt/prod/bmforge` without an ownership manifest is not automatically adopted. Inspect and reconcile that directory before installing.
@@ -26,17 +42,41 @@ An existing `/opt/prod/bmforge` without an ownership manifest is not automatical
 For the first installation:
 
 ```sh
-sudo scripts/install.sh
+sudo --preserve-env=BMFORGE_DB_PASSWORD scripts/install.sh --config conf/bmforge.json
 ```
 
 For an existing installation:
 
 ```sh
 scripts/upgrade.sh --check
-sudo scripts/upgrade.sh
+sudo --preserve-env=BMFORGE_DB_PASSWORD scripts/upgrade.sh
 ```
 
-Installation can be repeated. Upgrade requires an existing managed installation. Both copy the `bmforge/`, `scripts/`, `templates/`, and `pages/` source trees plus the root index, README, changelog, license, Jekyll configuration, and domain file. Git history, tests, caches, and compiled bytecode are not deployed. Obsolete managed files are removed; unowned files are retained. A new source file that would overwrite an unowned destination is rejected.
+Installation can be repeated. Upgrade requires an existing managed installation.
+Both copy the `bmforge/`, `scripts/`, `templates/`, `pages/` and `model/` source
+trees plus the root documents, site configuration, example connection settings
+and pinned requirements. The installer owns `.venv`, installs those requirements,
+checks imports and reads the model through the deployed interpreter. Git
+history, tests, caches, and compiled bytecode are not deployed. Obsolete
+managed files are removed; unowned files are retained. A new source file that
+would overwrite an unowned destination is rejected.
+
+The installer deploys the executable launcher at
+`/opt/prod/bmforge/scripts/bmforge` and creates the owned command
+`/usr/local/bin/bmforge` pointing to it. Launch `bmforge` from a desktop session
+with the password environment variable set. It uses the installed configuration
+by default and always executes the installed `.venv` interpreter and code.
+
+```sh
+bmforge
+bmforge --config /path/to/connection.json --check
+```
+
+Command ownership is recorded in `.installation-manifest.json`. Install and
+upgrade refuse an unrelated file or link at the command path before changing
+the installation. Repeated installation and upgrades reuse the owned command.
+The installer verifies a model read through that command before publishing the
+successful-version marker. `--check` creates no command or directories.
 
 The installed constants are `/opt/prod/bmforge/bmforge/constants/DBMForge.py`. Verify them with:
 
@@ -55,7 +95,15 @@ scripts/uninstall.sh --check
 sudo scripts/uninstall.sh
 ```
 
-Uninstallation removes the manifest's managed files and successful-version marker, then removes empty managed directories. Unowned files and directories are retained, along with an empty ownership record when retained state remains. This allows repeated removal and later reinstallation without adopting an unrelated directory. The source checkout and hosted GitHub Pages site are unaffected; this command removes only the local installation.
+Uninstallation removes the owned `bmforge` command, manifest's managed files,
+owned virtual environment and successful-version marker, then removes empty
+managed directories. If the command has been replaced, uninstall stops before
+removing the application or the replacement. Live
+connection configuration, unowned files and directories are retained, along
+with an empty ownership record when retained state remains. The externally
+administered model database is preserved. This allows repeated removal and
+later reinstallation without adopting an unrelated directory. The source
+checkout and hosted GitHub Pages site are unaffected.
 
 If deployment fails, the script reports an error. It does not roll back files already copied. Inspect the installation before retrying; the ownership manifest accounts for partial copies, and `.deployment-version` records the last completed deployment when one exists.
 

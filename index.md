@@ -28,6 +28,8 @@ BMForge turns engineering decisions into **versioned specifications, proven patt
 
 ## Explore BMForge
 
+[BMForge desktop browser: first use-case increment]({{ site.baseurl }}{% link pages/bmforge-browser.md %})
+
 [Get started with Codex]({{ site.baseurl }}{% link pages/codex-skills.md %}) · [Technical reference and component catalogue]({{ site.baseurl }}{% link pages/technical-reference.md %}) · [Engineering contract]({{ site.baseurl }}{% link pages/engineering-contract.md %})
 
 Each application owns its implementation and **runs independently of BMForge**.

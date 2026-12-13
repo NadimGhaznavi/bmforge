@@ -58,6 +58,7 @@ class SkillBootstrapTests(unittest.TestCase):
             path.write_text(f"# {path.name}\n")
         for original in (*module.RELEASE_TEMPLATES.values(),
                          *module.GITHUB_PAGES_ASSETS.values(),
+                         *module.GRAPHICS_FILES.values(),
                          "skills/bmforge-github-pages/agents/openai.yaml"):
             path = self.source / original
             path.parent.mkdir(parents=True, exist_ok=True)
@@ -953,6 +954,54 @@ class SkillBootstrapTests(unittest.TestCase):
         self.assertIn("Missing regular BMForge source file", result.stderr)
         self.assertFalse((self.project / ".agents").exists())
         self.assertFalse((self.project / "_config.yml").exists())
+
+    def test_graphics_attaches_alone_and_composes_offline(self):
+        existing = self.project / "AGENTS.md"
+        existing.write_text("Project rules")
+        result = self.run_manager("attach", "--components", "bmforge-graphics")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        lock = json.loads((self.project / module.LOCK).read_text())
+        self.assertEqual(set(lock["skills"]), {"bmforge-graphics"})
+        self.assertEqual(lock["skills"]["bmforge-graphics"]["spec_version"], "0.1.0")
+        self.assertEqual(existing.read_text(), "Project rules")
+        self.assertFalse((self.project / "pages").exists())
+        folder = self.project / ".agents/skills/bmforge-graphics"
+        for destination, original in module.GRAPHICS_FILES.items():
+            self.assertEqual((folder / destination).read_bytes(), (ROOT / original).read_bytes())
+        shutil.rmtree(self.source)
+        result = command("python3", folder / "scripts/compose.py",
+                         folder / "assets/bear-and-moose/templates/sequence.svg",
+                         "--project", "Local", "--logo", ROOT / "pages/images/bmforge.png",
+                         "--output", self.project / "sequence.svg", cwd=self.project)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertTrue((self.project / "sequence.svg").is_file())
+        self.assertEqual(self.run_manager("verify").returncode, 0)
+
+    def test_graphics_artwork_is_pinned_and_checked(self):
+        self.bootstrap("bmforge-graphics")
+        lock = (self.project / module.LOCK).read_bytes()
+        asset = Path("assets/bear-and-moose/background.png")
+        installed = self.project / ".agents/skills/bmforge-graphics" / asset
+        before = installed.read_bytes()
+        (self.source / "skills/bmforge-graphics" / asset).write_bytes(b"upstream change")
+        self.commit_source()
+        check = self.run_manager("check")
+        self.assertEqual(check.returncode, 0, check.stderr)
+        self.assertIn("UPDATE AVAILABLE bmforge-graphics", check.stdout)
+        self.assertEqual(installed.read_bytes(), before)
+        self.assertEqual((self.project / module.LOCK).read_bytes(), lock)
+        installed.write_bytes(b"local edit")
+        verify = self.run_manager("verify")
+        self.assertEqual(verify.returncode, 1)
+        self.assertIn("LOCALLY MODIFIED bmforge-graphics", verify.stdout)
+
+    def test_graphics_requires_complete_bundle_before_writing(self):
+        (self.source / "skills/bmforge-graphics/assets/bear-and-moose/header.svg").unlink()
+        self.commit_source()
+        result = self.run_manager("attach", "--components", "bmforge-graphics")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("header.svg", result.stderr)
+        self.assertFalse((self.project / ".agents").exists())
 
     def test_full_catalog_installable(self):
         selection = ",".join(k for k in module.SKILLS if k not in module.BASE_SKILLS)

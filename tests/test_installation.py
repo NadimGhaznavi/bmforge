@@ -28,16 +28,25 @@ starter = load('starter_installation', ROOT / 'templates/project/scripts/install
 
 class InstallationTests(unittest.TestCase):
     def setUp(self):
+        # These tests exercise file ownership. Real browser dependency and
+        # database readiness checks have their own integration coverage.
+        runtime = patch.object(installer, 'REQUIREMENTS_FILE', None)
+        runtime.start()
+        self.addCleanup(runtime.stop)
         temporary = TemporaryDirectory(prefix='bmforge-install-')
         self.addCleanup(temporary.cleanup)
         self.root = Path(temporary.name)
+        command_directory = patch.object(installer, 'COMMAND_DIR', self.root / 'bin')
+        command_directory.start()
+        self.addCleanup(command_directory.stop)
         self.checkout = self.root / 'checkout'
         self.destination = self.root / 'installed'
         self.checkout.mkdir()
         for name in installer.COPY_TREES:
             shutil.copytree(ROOT / name, self.checkout / name,
                             ignore=shutil.ignore_patterns('__pycache__', '*.pyc'))
-        for name in installer.COPY_FILES:
+        for name in (*installer.COPY_FILES, 'requirements.txt'):
+            (self.checkout / name).parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(ROOT / name, self.checkout / name)
         self.constants = self.checkout / 'bmforge/constants/DBMForge.py'
         self.version = self.operation().metadata['VERSION']
@@ -56,8 +65,61 @@ class InstallationTests(unittest.TestCase):
     def test_checks_do_not_create_installation(self):
         self.operation().apply('install', check=True)
         self.assertFalse(self.destination.exists())
+        self.assertFalse((self.root / 'bin').exists())
         self.operation().apply('uninstall', check=True)
         self.assertFalse(self.destination.exists())
+
+    def test_command_is_owned_reused_and_removed_during_lifecycle(self):
+        command = self.root / 'bin/bmforge'
+        self.operation().apply('install')
+        self.assertTrue(command.is_symlink())
+        self.assertEqual(command.readlink(), self.destination / 'scripts/bmforge')
+        self.assertTrue(os.access(command, os.X_OK))
+        record = json.loads((self.destination / installer.MANIFEST).read_text())['command']
+        self.assertEqual(record, {'path': str(command), 'target': str(self.destination / 'scripts/bmforge')})
+        self.operation().apply('install')
+        self.change_version()
+        self.operation().apply('upgrade')
+        self.assertEqual(command.readlink(), self.destination / 'scripts/bmforge')
+        self.operation().apply('uninstall', check=True)
+        self.assertTrue(command.is_symlink())
+        self.operation().apply('uninstall')
+        self.assertFalse(os.path.lexists(command))
+        self.operation().apply('uninstall')
+
+    def test_unowned_commands_and_broken_links_are_preserved(self):
+        command = self.root / 'bin/bmforge'
+        command.parent.mkdir()
+        command.write_text('Unrelated executable')
+        with self.assertRaisesRegex(ValueError, 'unowned or replaced command'):
+            self.operation().apply('install')
+        self.assertFalse(self.destination.exists())
+        self.assertEqual(command.read_text(), 'Unrelated executable')
+        command.unlink()
+        command.symlink_to(self.root / 'absent-target')
+        with self.assertRaisesRegex(ValueError, 'unowned or replaced command'):
+            self.operation().apply('install', check=True)
+        self.operation().apply('uninstall')
+        self.assertEqual(command.readlink(), self.root / 'absent-target')
+
+    def test_replaced_owned_command_stops_uninstall_before_deleting_payload(self):
+        self.operation().apply('install')
+        command = self.root / 'bin/bmforge'
+        command.unlink()
+        command.write_text('Replacement owned by someone else')
+        with self.assertRaisesRegex(ValueError, 'unowned or replaced command'):
+            self.operation().apply('uninstall')
+        self.assertTrue((self.destination / 'scripts/bmforge').exists())
+        self.assertEqual(self.marker(), self.version)
+        self.assertEqual(command.read_text(), 'Replacement owned by someone else')
+
+    def test_missing_readlink_is_a_read_only_preflight_failure(self):
+        real_which = shutil.which
+        with patch.object(installer.shutil, 'which', side_effect=lambda name: None if name == 'readlink' else real_which(name)):
+            with self.assertRaisesRegex(ValueError, 'readlink'):
+                self.operation().apply('install', check=True)
+        self.assertFalse(self.destination.exists())
+        self.assertFalse((self.root / 'bin').exists())
 
     def test_install_and_reinstall_publish_readable_cmdb_metadata(self):
         self.operation().apply('install')
@@ -76,7 +138,7 @@ class InstallationTests(unittest.TestCase):
         old.write_text('Old managed documentation')
         self.operation().apply('install')
         saved = self.destination / 'conf/local-settings.json'
-        saved.parent.mkdir()
+        saved.parent.mkdir(exist_ok=True)
         saved.write_text('Keep this')
         old.unlink()
         self.change_version()
