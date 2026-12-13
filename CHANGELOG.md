@@ -9,6 +9,17 @@ permalink: /CHANGELOG/
 
 ## [Unreleased]
 
+### Summary
+
+Projects can now share the Bear & Moose landscape and diagram conventions while
+keeping their own logo, labels and connections editable.
+
+### Added
+
+- Optional `bmforge-graphics` skill and `bmforge.graphics` 0.1.0 specification
+  with pinned artwork, four SVG templates, a standalone SVG composer, worked
+  examples and checks for installation, integrity and diagram composition.
+
 ## [0.23.1] - 2026-11-10 @ 17:57
 
 ### Summary

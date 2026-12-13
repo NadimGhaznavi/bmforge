@@ -25,6 +25,7 @@ Optional, selected by requirement:
 - `bmforge-db-server`: canonical MariaDB manager and domain data-access interfaces.
 - `bmforge-git`: Git commit and managed-file publishing.
 - `bmforge-github-pages`: project documentation sites with the shared dark theme, required logo, canonical configuration and publishing scaffold; no HTTP or Git component prerequisite.
+- `bmforge-graphics`: static architecture diagrams, flows, sequences, deployment views, illustrations and logos using the Bear & Moose artwork. Select independently of the site and runtime visualization skills.
 - `bmforge-visualization`: Plotly.js charts, Leaflet maps and Cytoscape.js graphs.
 - `bmforge-gif-animation`: Pillow GIF generation from rendered frames.
 - `bmforge-rca`: read-only production evidence collection and local root-cause analysis.
