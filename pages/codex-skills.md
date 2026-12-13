@@ -38,6 +38,12 @@ The pinned manager offers two read-only checks: `python3 .agents/bmforge/manage.
 
 For a producer-only integration, select **`bmforge-security-events`** alone. It pins the [security-event producer]({{ site.baseurl }}{% link pages/component-security-events.md %}) and its small Python template: application code emits a named event, while the trusted request ingress and systemd journal handle address attribution and delivery. It does not select ZMQ, Fail2ban, nftables or a new logging service. The blocking project separately selects Fail2ban and its required ZMQ skill.
 
+For diagrams, select **`bmforge-graphics`** on its own. Ask for a view such as
+“Draw the current request path using this project’s logo.” The skill packages
+[the graphics standard and examples]({{ site.baseurl }}{% link pages/component-graphics.md %}),
+the Bear & Moose landscape and editable SVG templates. Attaching it leaves
+existing artwork and site configuration unchanged.
+
 For a project website, select **`bmforge-github-pages`**. It pins the
 [GitHub Pages standard]({{ site.baseurl }}{% link pages/jekyll-setup.md %}),
 configuration, Markdown templates and publishing workflow. The standard uses

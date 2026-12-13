@@ -9,6 +9,15 @@ permalink: /decisions/
 
 # BMForge decision record
 
+## 2026-12-13 — Pin the Bear & Moose artwork with the graphics specification
+
+A description alone gave projects inconsistent diagrams. Ship one landscape,
+a common header and editable vector content with the optional `bmforge-graphics`
+skill. The project supplies its logo and owns its diagram sources. Embed all
+artwork in each finished SVG so the file travels without the skill or a website.
+Use the existing pin and update checks for the entire bundle. Keep runtime
+visualization libraries and site publishing separate.
+
 ## 2026-11-21: BMForge's own incremental desktop browser
 
 Expose the installed desktop application through `/usr/local/bin/bmforge`,

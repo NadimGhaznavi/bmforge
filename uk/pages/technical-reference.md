@@ -43,6 +43,7 @@ $skill-installer install https://github.com/NadimGhaznavi/bmforge/tree/main/skil
 | Централізація констант | [Стандарт констант]({{ site.baseurl }}{% link pages/component-constants.md %}) |
 | Локалізація інтерфейсів | [Локалізація застосунків]({{ site.baseurl }}{% link pages/component-localization.md %}) |
 | Вибір графіків, карт і графів зв’язків | [Схвалені візуалізації]({{ site.baseurl }}{% link pages/component-visualization.md %}) |
+| Створення схем архітектури, діяльності, послідовності чи розгортання | [Статичні схеми й ілюстрації (англійською)]({{ site.baseurl }}{% link pages/component-graphics.md %}) (`bmforge-graphics`) |
 | Експорт кадрів до анімованого GIF | [GIF-анімація]({{ site.baseurl }}{% link pages/component-gif-animation.md %}) |
 | Налаштування служби | [Конфігурація виконання]({{ site.baseurl }}{% link pages/runtime-configuration.md %}) і [мережева конфігурація]({{ site.baseurl }}{% link pages/network-configuration.md %}) |
 | Інтеграція з CMDB | [Відповідність CMDB]({{ site.baseurl }}{% link pages/cmdb-compliance.md %}) |
@@ -67,6 +68,7 @@ $skill-installer install https://github.com/NadimGhaznavi/bmforge/tree/main/skil
 | Git | `bmforge.git` | [Публікація й коміти]({{ site.baseurl }}{% link pages/component-git.md %}) |
 | Візуалізації | `bmforge.visualization` | [Plotly.js, Leaflet, Cytoscape.js]({{ site.baseurl }}{% link pages/component-visualization.md %}) |
 | Редагування часових шкал | `bmforge.timeline` | [vis-timeline (потребує HTTP)]({{ site.baseurl }}{% link pages/component-timeline.md %}) |
+| Статичні схеми й ілюстрації (англійською) | `bmforge.graphics` | [Статичні схеми й ілюстрації (англійською)]({{ site.baseurl }}{% link pages/component-graphics.md %}) |
 | GIF-анімація | `bmforge.gif-animation` | [Кодувальник GIF-кадрів Pillow]({{ site.baseurl }}{% link pages/component-gif-animation.md %}) |
 | Константи | `bmforge.constants` | [Фіксовані значення за доменами]({{ site.baseurl }}{% link pages/component-constants.md %}) |
 | Локалізація застосунків | `bmforge.localization` | [Англійський каталог і багатомовний інтерфейс]({{ site.baseurl }}{% link pages/component-localization.md %}) |

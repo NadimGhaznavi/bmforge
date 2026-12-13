@@ -15,6 +15,8 @@ Introduce BMForge's own desktop browser with a first, read-only use-case view
 and an installed `bmforge` command managed through its installation lifecycle.
 Keep the locally installed entry-point skill aligned with the published source
 so new ZeroMQ skill bundles include the complete technical contract.
+Projects can now share the Bear & Moose landscape and diagram conventions while
+keeping their own logo, labels and connections editable.
 
 ### Added
 
@@ -28,6 +30,9 @@ so new ZeroMQ skill bundles include the complete technical contract.
   ownership boundary and the intentionally incremental browser scope.
 - Cover database read-only access, actual Qt/Mermaid rendering, keyboard
   navigation, and offline installation lifecycle with focused browser tests.
+- Optional `bmforge-graphics` skill and `bmforge.graphics` 0.1.0 specification
+  with pinned artwork, four SVG templates, a standalone SVG composer, worked
+  examples and checks for installation, integrity and diagram composition.
 
 ### Changed
 
