@@ -9,6 +9,17 @@ permalink: /CHANGELOG/
 
 ## [Unreleased]
 
+### Summary
+
+Projects can publish a release image to BMConHub with one command and
+manage their data separately using the same scripts across projects.
+
+### Added
+
+- Optional `bmforge-containerization` 0.1.0 skill, release recipe, diagnostic
+  runbook and tested scripts for verified publication, repeatable provisioning
+  and complete removal of owned data while retaining credentials.
+
 ## [0.24.0] - 2026-12-13 @ 04:44
 
 ### Summary

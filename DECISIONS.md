@@ -9,6 +9,19 @@ permalink: /decisions/
 
 # BMForge decision record
 
+## 2026-12-13 — Separate image publication from resource ownership
+
+Pin one optional `bmforge-containerization` bundle. Projects own a release
+recipe and diagnostic runbook. Keep the scripts identical across projects
+so an approved upgrade replaces the same files. Sally publishes immutable
+release tags using the existing BMConHub recorder. Neither publication nor
+skill attachment provisions resources or changes a workload.
+
+Explicit container resource removal destroys the dedicated application
+database and filesystem tree. Preserve credentials outside both. Ordinary
+installation lifecycle uninstall retains its existing data policy. It must
+never invoke this destructive operation.
+
 ## 2026-12-13 — Pin the Bear & Moose artwork with the graphics specification
 
 A description alone gave projects inconsistent diagrams. Ship one landscape,

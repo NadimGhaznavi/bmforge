@@ -44,6 +44,7 @@ Read the [engineering contract]({{ site.baseurl }}{% link pages/engineering-cont
 | Editing timeline objects | [Timeline Editing (requires HTTP)]({{ site.baseurl }}{% link pages/component-timeline.md %}) |
 | Publishing an application security event without blocking dependencies | [Security Event Producer]({{ site.baseurl }}{% link pages/component-security-events.md %}): journald and trusted request context |
 | Blocking malicious IPs on one host from security events | [Fail2ban journal detection]({{ site.baseurl }}{% link pages/component-fail2ban.md %}) and [nftables timed bans]({{ site.baseurl }}{% link pages/component-nftables.md %}) |
+| Building, publishing or provisioning containers | [Containerization]({{ site.baseurl }}{% link pages/component-containerization.md %}) (`bmforge-containerization`) |
 | Drawing architecture, activity, sequence or deployment diagrams | [Static diagrams and artwork]({{ site.baseurl }}{% link pages/component-graphics.md %}) (`bmforge-graphics`) |
 | Exporting rendered frames as an animated GIF | [GIF Animation]({{ site.baseurl }}{% link pages/component-gif-animation.md %}) |
 | Configuring a service | [Runtime configuration]({{ site.baseurl }}{% link pages/runtime-configuration.md %}) and [network configuration]({{ site.baseurl }}{% link pages/network-configuration.md %}) |
@@ -70,6 +71,7 @@ Each contract specifies behaviour, a **fixed approved runtime-module inventory**
 | Git | `bmforge.git` | [Publish and Commit]({{ site.baseurl }}{% link pages/component-git.md %}) |
 | Display visualizations | `bmforge.visualization` | [Plotly.js, Leaflet, Cytoscape.js]({{ site.baseurl }}{% link pages/component-visualization.md %}) |
 | Timeline editing | `bmforge.timeline` | [vis-timeline (requires HTTP)]({{ site.baseurl }}{% link pages/component-timeline.md %}) |
+| Containerization | `bmforge.containerization` | [Release publication and resource provisioning]({{ site.baseurl }}{% link pages/component-containerization.md %}) |
 | Static diagrams and artwork | `bmforge.graphics` | [Static diagrams and artwork]({{ site.baseurl }}{% link pages/component-graphics.md %}) |
 | GIF animation | `bmforge.gif-animation` | [Pillow GIF frame encoder]({{ site.baseurl }}{% link pages/component-gif-animation.md %}) |
 | Constants | `bmforge.constants` | [Domain-grouped fixed values]({{ site.baseurl }}{% link pages/component-constants.md %}) |
