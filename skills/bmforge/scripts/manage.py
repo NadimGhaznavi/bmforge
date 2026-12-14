@@ -317,6 +317,13 @@ def root_agents():
 This project uses **pinned BMForge Codex skills**. These are project-owned copies,
 not live imports from BMForge or another application.
 
+Use the existing local checkout at `/opt/dev/<repo>` directly for project
+work. Respect the actual directory name and case. Use a different workspace
+or a separate Git worktree only when the user explicitly requests it.
+Do not create an isolated checkout by default. Check the repository root,
+current branch and local changes before editing. Preserve unrelated work.
+If the local checkout is unavailable, report that before creating a copy.
+
 Before the first BMForge-related edit in a Codex session, run the **read-only**,
 **offline** update check from the repository root:
 

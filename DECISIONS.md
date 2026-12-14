@@ -18,6 +18,14 @@ artwork in each finished SVG so the file travels without the skill or a website.
 Use the existing pin and update checks for the entire bundle. Keep runtime
 visualization libraries and site publishing separate.
 
+## 2026-12-13 — Work in the local development checkout
+
+Use `/opt/dev/<repo>` directly for development. Codex should see the
+operator's current branch and local edits. Creating an isolated checkout
+or worktree requires an explicit request. Keep the default in the entry
+point, core project skill and generated instructions. Existing project
+files remain under the owner's control when attaching skills.
+
 ## 2026-11-21: BMForge's own incremental desktop browser
 
 Expose the installed desktop application through `/usr/local/bin/bmforge`,

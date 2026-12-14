@@ -124,6 +124,20 @@ class SkillBootstrapTests(unittest.TestCase):
         self.assertIn("## Implementation authorization gate", contract)
         self.assertIn("Discussion is not authorization to implement.", contract)
 
+    def test_default_workspace_guidance_reaches_new_projects(self):
+        before = git(self.project, "worktree", "list", "--porcelain")
+        self.bootstrap("")
+        for path in (ROOT / "skills/bmforge/SKILL.md",
+                     self.project / ".agents/skills/bmforge-project/SKILL.md",
+                     self.project / "AGENTS.md"):
+            with self.subTest(path=path):
+                text = path.read_text()
+                self.assertIn("/opt/dev/<repo>", text)
+                self.assertIn("Git worktree only when the user explicitly requests it", text)
+                self.assertIn("Do not create an isolated checkout by default", text)
+                self.assertIn("Preserve unrelated work", text)
+        self.assertEqual(git(self.project, "worktree", "list", "--porcelain"), before)
+
     def test_creates_pinned_local_skills_and_no_application(self):
         result = self.bootstrap()
         self.assertIn("Installed 6 pinned", result.stdout)

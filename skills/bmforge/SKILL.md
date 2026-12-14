@@ -7,6 +7,15 @@ description: Bootstrap new applications or attach selected, pinned engineering s
 
 This is BMForge's **single user-level skill**, invoked with `$bmforge` in Codex and installed at `~/.agents/skills/bmforge/`. The other BMForge skills are **not** global prerequisites. Discover them from this catalogue and install only those selected into the project's `.agents/skills/`. Use `init` for a new application or `attach` for an established one.
 
+## Default project workspace
+
+Use the existing local checkout at `/opt/dev/<repo>` directly for project
+work. Respect the actual directory name and case. Use a different workspace
+or a separate Git worktree only when the user explicitly requests it.
+Do not create an isolated checkout by default. Check the repository root,
+current branch and local changes before editing. Preserve unrelated work.
+If the local checkout is unavailable, report that before creating a copy.
+
 ## Available skills
 
 Always installed **for new-project bootstrap only**:

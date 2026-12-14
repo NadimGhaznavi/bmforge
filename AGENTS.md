@@ -4,6 +4,13 @@ BMForge contains an **engineering specification library and its own desktop brow
 
 For the desktop application, follow [BMForge Browser](pages/bmforge-browser.md). The first increment is a read-only MariaDB-backed use-case view in PySide6 Qt WebEngine, with Mermaid diagrams and the existing dark web presentation contract. Author model changes in VS Code. Trust the model; do not build a model validator or editor. Keep application-specific model data separate from reusable library specifications. Add further views and skill generation only in later explicitly selected increments.
 
+## Default project workspace
+
+Use the local `/opt/dev/bmforge` checkout directly. Verify the repository,
+branch and existing changes before editing. Preserve unrelated changes.
+Use a different workspace or create a separate Git worktree only when the
+user explicitly requests it.
+
 ## Repository boundary and skill adoption
 
 Develop and review BMForge specifications, templates, skills, and their tests **in

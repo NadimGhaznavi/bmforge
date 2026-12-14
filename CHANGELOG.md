@@ -8,6 +8,9 @@ permalink: /CHANGELOG/
 ---
 
 ## [Unreleased]
+Codex now works directly in `/opt/dev/<repo>` by default. The BMForge
+entry point, core project skill and generated instructions reserve
+separate worktrees for explicit requests.
 
 ## [0.24.0] - 2026-12-13 @ 04:44
 
