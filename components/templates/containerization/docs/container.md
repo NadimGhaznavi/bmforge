@@ -25,9 +25,15 @@ with the original publication evidence. Report failures without secrets.
 
 ## Resource troubleshooting
 
-Run `scripts/provision.sh --check` or `scripts/remove.sh --check` as the
+Run `scripts/install.sh --check` or `scripts/uninstall.sh --check` as the
 resource owner. For a database, supply `--dba-file` with the private MariaDB
 client options file. Check the target, account host, ownership markers,
 mounts and effective permissions before retrying. Preserve credentials
-outside the resource tree. Removal permanently destroys the entire owned
+outside the resource tree. Uninstall permanently destroys the entire owned
 database and resource directory. Quiesce the application separately first.
+
+Plain uninstall preserves credentials. Verify the original manifest and
+preview `scripts/uninstall.sh --decommission --check` before permanent
+retirement. The same command without `--check` requires project-name
+confirmation and revokes owned credentials last. Keep external issuers,
+the operator login and shared infrastructure outside this operation.

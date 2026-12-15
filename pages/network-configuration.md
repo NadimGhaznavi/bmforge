@@ -56,7 +56,7 @@ The declaration describes default inventory. Production JSON and CLI overrides c
 
 ## Integrate Installation and Restart
 
-Extend the project's [Installation Scripts]({{ site.baseurl }}{% link pages/installation-scripts.md %}) to create readable production JSON from the declaration only when the file is missing. Preserve existing configuration on reinstall and upgrade. Validate it before stopping services. Retain live configuration during uninstall under BMForge's lifecycle contract unless the project explicitly documents another policy.
+Extend the project's [Installation Scripts]({{ site.baseurl }}{% link pages/installation-scripts.md %}) to create readable production JSON from the declaration only when the file is missing. Preserve existing configuration on reinstall and upgrade. Validate it before stopping services. Remove the owned live configuration on uninstall. Preserve credentials separately.
 
 Provide a restart entry point for applications with services. Validate configuration first, then apply all affected settings, including generated proxy configuration or router mappings where present. Health checks must use the same resolved settings as the services. Complete and verify this project-specific work before enabling the starter installer's `DEPLOYMENT_READY` flag; the starter does not provide a runtime resolver or manage network JSON.
 
