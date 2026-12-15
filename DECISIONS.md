@@ -9,6 +9,19 @@ permalink: /decisions/
 
 # BMForge decision record
 
+## 2026-12-15 — One uninstall path and a separate credential lifetime
+
+Adopt `bmforge.credentials` as the fifth baseline skill. Keep a non-secret
+declaration in the project and use FreeIPA Vault at provisioning time.
+Credentials survive removal and are reusable on a fresh install.
+
+Installation owns the only uninstall entry point. It erases the application's
+configuration, persistent data, schema and grants in both deployment models.
+Only confirmed `--decommission` also revokes dedicated credentials. Preserve
+external resources in both modes. A delayed decommission uses the source
+manifest and independently verified credential ownership. This supersedes
+the separate container removal policy below.
+
 ## 2026-12-13 — Separate image publication from resource ownership
 
 Pin one optional `bmforge-containerization` bundle. Projects own a release
@@ -17,10 +30,7 @@ so an approved upgrade replaces the same files. Sally publishes immutable
 release tags using the existing BMConHub recorder. Neither publication nor
 skill attachment provisions resources or changes a workload.
 
-Explicit container resource removal destroys the dedicated application
-database and filesystem tree. Preserve credentials outside both. Ordinary
-installation lifecycle uninstall retains its existing data policy. It must
-never invoke this destructive operation.
+The original container resource removal policy was superseded on 2026-12-15.
 
 ## 2026-12-13 — Pin the Bear & Moose artwork with the graphics specification
 

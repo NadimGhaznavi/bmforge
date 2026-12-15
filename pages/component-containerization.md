@@ -4,7 +4,7 @@ lang: en
 locale: en-US
 language_name: English
 component_id: "bmforge.containerization"
-spec_version: "0.1.0"
+spec_version: "0.2.0"
 spec_status: "draft"
 translation_key: bmforge-component-containerization
 ---
@@ -13,13 +13,13 @@ translation_key: bmforge-component-containerization
 
 Select `bmforge-containerization` independently. Sally builds an image from
 an existing GitHub release tag, publishes it to BMConHub and records its
-provenance. Provisioning and removal are separate, explicit operations.
+provenance. Publication never provisions or uninstalls resources.
 This skill has no K3s client, workload lifecycle or deployment step.
 
 ## Project files
 
 The pinned bundle contains the files in `components/templates/containerization/`.
-Copy the four scripts unchanged. Make the shell scripts executable. The
+Copy the three container scripts unchanged. Make the shell scripts executable. The
 project owns the following inputs and supplies its own Containerfile.
 
 | Project file | Purpose |
@@ -28,7 +28,8 @@ project owns the following inputs and supplies its own Containerfile.
 | `Containerfile` and `.containerignore` | Digest-pinned base, locked dependencies, explicit runtime payload, unprivileged entry point and no credentials or developer files |
 | `docs/container.md` | Diagnostic runbook linked to the exact source commit in the catalog |
 | `scripts/container_tool.py` | Standard implementation and literal component marker |
-| `scripts/publish-container.sh`, `scripts/provision.sh`, `scripts/remove.sh` | Stable operator entry points |
+| `scripts/publish-container.sh`, `scripts/provision.sh` | Publish a release or provision resources for an existing login |
+| Project lifecycle wrappers | Install, check upgrades and uninstall through `bmforge-installation` |
 
 The release recipe supplies `test` as a complete argument array and `smoke` as
 arguments to the image entry point. Neither undergoes shell expansion. Use
@@ -37,7 +38,7 @@ test setup in the project's ordinary test command. Keep the runbook for
 diagnosis. An operator should never have to replay its internal steps.
 
 For upgrades, compare the project's scripts with the prior pinned files,
-resolve any drift, then replace all four from the approved pin and test.
+resolve any drift, then replace all three from the approved pin and test.
 Project-owned inputs stay separate. No dependency on an installed BMForge
 package, per-project forks or automatic upgrades.
 
@@ -77,7 +78,7 @@ uses the matching receipt in
 pushing and repeats verification and recording. Reconcile unknown existing
 tags, missing evidence or changed inputs manually. Never overwrite a tag.
 
-## Provision and remove
+## Install and uninstall
 
 Run independently on the Linux host as the resource owner. The resource
 directory is `~/.local/share/bmcontainers/REPOSITORY/`. It holds a private
@@ -87,8 +88,11 @@ remain in their original private stores. Never place credentials in this
 tree or the recipe.
 
 ```sh
-scripts/provision.sh --check
-scripts/provision.sh
+scripts/install.sh --check
+scripts/install.sh
+scripts/upgrade.sh --check
+scripts/uninstall.sh --check
+scripts/uninstall.sh --decommission --check
 ```
 
 Set `database` to `null` for a filesystem-only project. For a dedicated
@@ -102,28 +106,33 @@ MariaDB schema, replace that value with an object like this one.
 }
 ```
 
-Supply `--dba-file /absolute/path/to/private.cnf` to both resource commands,
-including checks. Use operator-owned mode 0600 client options with the CA
-and DBA login. The DBA needs visibility of schemas, account and grant
-metadata, plus permission to manage this dedicated schema and its grants.
-The existing credential is a dedicated MariaDB login matching `name` at
-`account_host`. Use a lowercase alphanumeric schema name starting with a
-letter to avoid SQL grant wildcards. Provisioning creates the database
-with `utf8mb4` and `utf8mb4_unicode_ci`, records ownership and grants
-SELECT, INSERT, UPDATE and DELETE. Application table definitions and
-migrations belong to the project's DB contract. Authentication and
-credential rotation remain with the credential owner.
+Use the [installation lifecycle]({{ site.baseurl }}{% link pages/component-installation.md %})
+with `CONTAINER_RESOURCES = True`. Match the repository to the credential
+project. For a database, declare the same three fields in one `mariadb`
+entry in [credentials.json]({{ site.baseurl }}{% link pages/component-credentials.md %}).
+Supply `--dba-file /absolute/path/to/private.cnf` on install, provisioning
+and uninstall, including previews. Use operator-owned mode 0600 options
+with the CA and DBA login outside the resource tree. Require schema,
+grant and login visibility and only the necessary management privileges.
 
-**Removal permanently destroys application data.** Stop writers and
-unmount resources separately. Preview the targets with
-`scripts/remove.sh --check`, then use `scripts/remove.sh` for explicit removal. The command
-checks ownership, revokes the dedicated account's schema grants, drops
-the entire owned database and removes the complete owned filesystem tree.
-Keep the login and credentials. Never invoke removal from publication or
-ordinary uninstall. Shared databases and directories are unsupported.
-Missing resources are already removed. A mismatch or incomplete ownership
-marker needs investigation before retrying. MariaDB DDL and filesystem
-changes are separate operations and can fail partway through.
+Install provisions or verifies the login first. The resource helper creates
+the dedicated schema with `utf8mb4` and `utf8mb4_unicode_ci`, records ownership
+and grants SELECT, INSERT, UPDATE and DELETE. Use a lowercase alphanumeric
+schema name beginning with a letter to avoid grant wildcards. Table definitions
+and migrations belong to the application. `scripts/provision.sh` runs only
+the resource step with an existing login. Upgrade checks the existing
+resource identity and credential delivery without provisioning or changing
+the workload.
+
+**Uninstall destroys the dedicated database and all owned files.** Stop
+writers and unmount separately. Check the inventory, then run
+`scripts/uninstall.sh`. It validates ownership, revokes the schema grants,
+drops the database and deletes the private tree. It preserves credentials
+for reuse. Only `scripts/uninstall.sh --decommission` also retires the login
+and other owned credentials after confirmation, including after prior removal.
+Never remove shared schemas or unowned paths. Investigate mismatched markers
+or partial failures before retrying. No publication or workload command
+may trigger removal.
 
 ## Approved runtime modules
 
@@ -143,8 +152,8 @@ Ask before extending the inventory.
 3. Simulate a recorder outage. A repeat must record the original digest
    without a second build or push. Confirm that publication never provisions.
 4. Prove both checks are read-only. Provision twice, retain edited settings,
-   remove twice, verify the entire owned database and tree are gone, then
-   reprovision using the retained login. Refuse unowned paths and schemas.
+   uninstall twice, verify the entire owned database and tree are gone, then
+   reprovision using the retained login. Refuse unowned paths and schemas. Verify delayed decommission and cancellation.
 5. In a separately authorized disposable environment, verify the pinned image,
    live registry digest, catalog links, MariaDB grants, deletion and credential
    reuse. Report simulated checks separately from live verification.

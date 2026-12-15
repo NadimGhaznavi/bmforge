@@ -9,6 +9,29 @@ permalink: /CHANGELOG/
 
 ## [Unreleased]
 
+## [0.26.0] - 2026-12-15 @ 18:21
+
+### Summary
+
+Native and container projects now share one uninstall command. Uninstall
+destroys application data and keeps credentials for reuse. Operators can
+also retire owned credentials immediately or after a previous uninstall.
+
+### Added
+
+- Pin `bmforge-credentials` 0.1.0 for new projects. Include a non-secret
+  manifest and scripts for FreeIPA Vault, dedicated MariaDB accounts,
+  protected files and K3s Secrets. Support explicit adoption in existing projects.
+
+### Changed
+
+- Installation and containerization 0.2.0 use `scripts/uninstall.sh` for
+  destructive cleanup. Remove the separate container removal script. Preview
+  with `--check` and confirm `--decommission` before revoking credentials.
+  Cover ownership, cancellation, repeated removal and reuse with local fixtures.
+- Remove the browser's installed settings on uninstall while preserving the
+  administrator's original configuration, database and login.
+
 ## [0.25.0] - 2026-12-15 @ 03:13
 Codex now works directly in `/opt/dev/<repo>` by default. The BMForge
 entry point, core project skill and generated instructions reserve

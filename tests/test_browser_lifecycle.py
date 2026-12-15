@@ -81,7 +81,8 @@ class BrowserLifecycleTests(unittest.TestCase):
                 self.assertFalse((destination / '.venv').exists())
                 self.assertFalse(marker.exists())
                 self.assertFalse(os.path.lexists(command))
-                self.assertEqual(live_config.read_bytes(), original_configuration)
+                self.assertFalse(live_config.exists())
+                self.assertEqual(configuration.read_bytes(), original_configuration)
 
                 from bmforge.interface.Configuration import Configuration
                 from bmforge.interface.DbMgr import DbMgr

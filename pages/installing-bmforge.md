@@ -98,12 +98,13 @@ sudo scripts/uninstall.sh
 Uninstallation removes the owned `bmforge` command, manifest's managed files,
 owned virtual environment and successful-version marker, then removes empty
 managed directories. If the command has been replaced, uninstall stops before
-removing the application or the replacement. Live
-connection configuration, unowned files and directories are retained, along
-with an empty ownership record when retained state remains. The externally
-administered model database is preserved. This allows repeated removal and
-later reinstallation without adopting an unrelated directory. The source
-checkout and hosted GitHub Pages site are unaffected.
+removing the application or the replacement. The installed copy of the connection settings is removed. The original
+operator file, external login, separately administered model database,
+source checkout and hosted site are outside the installation. Both
+`scripts/uninstall.sh --check` and `scripts/uninstall.sh --decommission --check`
+show the inventory. The browser owns no external credentials to revoke.
+Decommission still requires project-name confirmation. Reinstall using the
+original configuration file. Unrelated files retain an empty ownership record.
 
 If deployment fails, the script reports an error. It does not roll back files already copied. Inspect the installation before retrying; the ownership manifest accounts for partial copies, and `.deployment-version` records the last completed deployment when one exists.
 

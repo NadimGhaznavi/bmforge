@@ -22,7 +22,8 @@ Always installed **for new-project bootstrap only**:
 - `bmforge-project`: engineering contract, application architecture and changelog discipline.
 - `bmforge-constants`: typed, domain-grouped identifiers.
 - `bmforge-localization`: English message keys and optional runtime translations.
-- `bmforge-installation`: application-owned install, upgrade and uninstall lifecycle.
+- `bmforge-installation`: one install, upgrade and uninstall lifecycle. Uninstall deletes owned state and preserves credentials. Confirmed `--decommission` also retires owned credentials.
+- `bmforge-credentials`: non-secret manifest, FreeIPA Vault provisioning, delivery and explicit rotation or revocation for native and container projects.
 
 Optional, selected by requirement:
 - `bmforge-http`: standard-library HTTP server and optional Jinja2 display.
@@ -74,6 +75,10 @@ Implementation permission does not authorize commits, pushes or deployments.
 5. Commit or push nothing without user authorization. After the user reviews and commits the scaffold on local `main`, a separately approved `python3 .agents/bmforge/manage.py setup-branches --project . --dry-run` may be followed by `setup-branches` to create local `dev` and a feature branch. No remote refs or releases are created automatically.
 
 ## Attach skills to an existing project
+
+An existing project can explicitly select `bmforge-installation` and
+`bmforge-credentials` to adopt the lifecycle. Attachment only pins guidance
+and assets. Adapting project files requires its own authorization.
 
 Existing applications keep their own architecture, coding guidelines, dependencies, branches, changelog and release process. Do not run `init`, overwrite `AGENTS.md` or replace an existing `.agents/` tree. **Do not install the greenfield baseline automatically.** Ask which optional skills the user actually needs; `bmforge-rca` may be installed alone.
 
