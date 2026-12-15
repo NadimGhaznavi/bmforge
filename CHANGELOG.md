@@ -9,6 +9,8 @@ permalink: /CHANGELOG/
 
 ## [Unreleased]
 
+## [0.26.0] - 2026-12-15 @ 18:21
+
 ### Summary
 
 Native and container projects now share one uninstall command. Uninstall
