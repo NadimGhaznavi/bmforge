@@ -58,6 +58,7 @@ class SkillBootstrapTests(unittest.TestCase):
             path.write_text(f"# {path.name}\n")
         for original in (*module.RELEASE_TEMPLATES.values(),
                          *module.GITHUB_PAGES_ASSETS.values(),
+                         *module.CONTAINER_FILES.values(),
                          *module.GRAPHICS_FILES.values(),
                          "skills/bmforge-github-pages/agents/openai.yaml"):
             path = self.source / original
@@ -123,6 +124,20 @@ class SkillBootstrapTests(unittest.TestCase):
         self.assertIn("Permission to implement does not authorize", agents)
         self.assertIn("## Implementation authorization gate", contract)
         self.assertIn("Discussion is not authorization to implement.", contract)
+
+    def test_default_workspace_guidance_reaches_new_projects(self):
+        before = git(self.project, "worktree", "list", "--porcelain")
+        self.bootstrap("")
+        for path in (ROOT / "skills/bmforge/SKILL.md",
+                     self.project / ".agents/skills/bmforge-project/SKILL.md",
+                     self.project / "AGENTS.md"):
+            with self.subTest(path=path):
+                text = path.read_text()
+                self.assertIn("/opt/dev/<repo>", text)
+                self.assertIn("Git worktree only when the user explicitly requests it", text)
+                self.assertIn("Do not create an isolated checkout by default", text)
+                self.assertIn("Preserve unrelated work", text)
+        self.assertEqual(git(self.project, "worktree", "list", "--porcelain"), before)
 
     def test_creates_pinned_local_skills_and_no_application(self):
         result = self.bootstrap()
@@ -954,6 +969,36 @@ class SkillBootstrapTests(unittest.TestCase):
         self.assertIn("Missing regular BMForge source file", result.stderr)
         self.assertFalse((self.project / ".agents").exists())
         self.assertFalse((self.project / "_config.yml").exists())
+
+    def test_containerization_attaches_alone_with_every_script_pinned(self):
+        agents = self.project / "AGENTS.md"
+        agents.write_text("Keep my workspace rules")
+        result = self.run_manager("attach", "--components", "bmforge-containerization")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        lock = json.loads((self.project / module.LOCK).read_text())
+        self.assertEqual(set(lock["skills"]), {"bmforge-containerization"})
+        self.assertEqual(lock["skills"]["bmforge-containerization"]["spec_version"], "0.1.0")
+        self.assertEqual(agents.read_text(), "Keep my workspace rules")
+        self.assertFalse((self.project / "scripts").exists())
+        folder = self.project / ".agents/skills/bmforge-containerization"
+        for destination, original in module.CONTAINER_FILES.items():
+            self.assertEqual((folder / destination).read_bytes(), (ROOT / original).read_bytes())
+        self.assertEqual(self.run_manager("verify").returncode, 0)
+        (folder / "assets/scripts/remove.sh").write_text("drift")
+        self.assertEqual(self.run_manager("verify").returncode, 1)
+
+    def test_containerization_add_and_check_leave_recipe_unchanged(self):
+        self.bootstrap("")
+        recipe = self.project / "container.json"
+        recipe.write_text("existing configuration")
+        result = self.run_manager("add", "--components", "bmforge-containerization")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        script = "assets/scripts/container_tool.py"
+        (self.source / module.CONTAINER_FILES[script]).write_text("new release")
+        self.commit_source()
+        self.assertIn("UPDATE AVAILABLE bmforge-containerization", self.run_manager("check").stdout)
+        self.assertEqual(recipe.read_text(), "existing configuration")
+        self.assertEqual(self.run_manager("verify").returncode, 0)
 
     def test_graphics_attaches_alone_and_composes_offline(self):
         existing = self.project / "AGENTS.md"

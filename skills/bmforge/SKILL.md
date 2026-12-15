@@ -7,6 +7,15 @@ description: Bootstrap new applications or attach selected, pinned engineering s
 
 This is BMForge's **single user-level skill**, invoked with `$bmforge` in Codex and installed at `~/.agents/skills/bmforge/`. The other BMForge skills are **not** global prerequisites. Discover them from this catalogue and install only those selected into the project's `.agents/skills/`. Use `init` for a new application or `attach` for an established one.
 
+## Default project workspace
+
+Use the existing local checkout at `/opt/dev/<repo>` directly for project
+work. Respect the actual directory name and case. Use a different workspace
+or a separate Git worktree only when the user explicitly requests it.
+Do not create an isolated checkout by default. Check the repository root,
+current branch and local changes before editing. Preserve unrelated work.
+If the local checkout is unavailable, report that before creating a copy.
+
 ## Available skills
 
 Always installed **for new-project bootstrap only**:
@@ -25,6 +34,7 @@ Optional, selected by requirement:
 - `bmforge-db-server`: canonical MariaDB manager and domain data-access interfaces.
 - `bmforge-git`: Git commit and managed-file publishing.
 - `bmforge-github-pages`: project documentation sites with the shared dark theme, required logo, canonical configuration and publishing scaffold; no HTTP or Git component prerequisite.
+- `bmforge-containerization`: publish release images to BMConHub with Podman, provision resources separately and remove app data while preserving credentials. No runtime management.
 - `bmforge-graphics`: static architecture diagrams, flows, sequences, deployment views, illustrations and logos using the Bear & Moose artwork. Select independently of the site and runtime visualization skills.
 - `bmforge-visualization`: Plotly.js charts, Leaflet maps and Cytoscape.js graphs.
 - `bmforge-gif-animation`: Pillow GIF generation from rendered frames.

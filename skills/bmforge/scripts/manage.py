@@ -82,6 +82,7 @@ SKILLS = {
     "bmforge-nftables": ("pages/component-nftables.md", ()),
     "bmforge-fail2ban": ("pages/component-fail2ban.md", ()),
     "bmforge-security-events": ("pages/component-security-events.md", ()),
+    "bmforge-containerization": ("pages/component-containerization.md", ()),
     "bmforge-graphics": ("pages/component-graphics.md", ()),
     "bmforge-github-pages": ("pages/jekyll-setup.md", ()),
     "bmforge-rca": (None, ()),
@@ -127,6 +128,13 @@ GITHUB_PAGES_ASSETS = {
 }
 GITHUB_PAGES_GUIDES = ("pages/github-pages-publishing.md",
                       "pages/multilingual-documentation.md")
+CONTAINER_FILES = {
+    "assets/" + path: "components/templates/containerization/" + path for path in (
+        "container.json", "docs/container.md", "scripts/container_tool.py",
+        "scripts/publish-container.sh", "scripts/provision.sh", "scripts/remove.sh",
+    )
+}
+CONTAINER_FILES["agents/openai.yaml"] = "skills/bmforge-containerization/agents/openai.yaml"
 GRAPHICS_FILES = {
     path: "skills/bmforge-graphics/" + path for path in (
         "agents/openai.yaml",
@@ -225,6 +233,8 @@ def bundle(source, name):
     if name == "bmforge-installation":
         for guide in INSTALLATION_GUIDES:
             files["references/" + Path(guide).name] = guide
+    if name == "bmforge-containerization":
+        files.update(CONTAINER_FILES)
     if name == "bmforge-graphics":
         files.update(GRAPHICS_FILES)
     if name == "bmforge-github-pages":
@@ -316,6 +326,13 @@ def root_agents():
 
 This project uses **pinned BMForge Codex skills**. These are project-owned copies,
 not live imports from BMForge or another application.
+
+Use the existing local checkout at `/opt/dev/<repo>` directly for project
+work. Respect the actual directory name and case. Use a different workspace
+or a separate Git worktree only when the user explicitly requests it.
+Do not create an isolated checkout by default. Check the repository root,
+current branch and local changes before editing. Preserve unrelated work.
+If the local checkout is unavailable, report that before creating a copy.
 
 Before the first BMForge-related edit in a Codex session, run the **read-only**,
 **offline** update check from the repository root:
