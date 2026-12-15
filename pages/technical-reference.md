@@ -51,6 +51,7 @@ Read the [engineering contract]({{ site.baseurl }}{% link pages/engineering-cont
 | Integrating an installed application with CMDB | [CMDB compliance]({{ site.baseurl }}{% link pages/cmdb-compliance.md %}) |
 | Making an application monitorable | [Application health checks]({{ site.baseurl }}{% link pages/health-checks.md %}) |
 | Investigating a production defect | [RCA skill](https://github.com/NadimGhaznavi/bmforge/blob/main/skills/bmforge-rca/SKILL.md): collect evidence read-only and troubleshoot locally |
+| Provisioning application credentials | [FreeIPA Vault and delivery]({{ site.baseurl }}{% link pages/component-credentials.md %}) (`bmforge-credentials`) |
 | Installing, upgrading or uninstalling | [Installation Lifecycle contract]({{ site.baseurl }}{% link pages/component-installation.md %}), [installation scripts]({{ site.baseurl }}{% link pages/installation-scripts.md %}) and [deployment impact]({{ site.baseurl }}{% link pages/deployment-impact-tracking.md %}) |
 | Publishing a release | [Release setup]({{ site.baseurl }}{% link pages/release-setup.md %}), [creating a release]({{ site.baseurl }}{% link pages/creating-a-release.md %}), [changelog maintenance]({{ site.baseurl }}{% link pages/changelog-maintenance.md %}) |
 | Creating or publishing a project website | [Project GitHub Pages standard]({{ site.baseurl }}{% link pages/jekyll-setup.md %}) (`bmforge-github-pages`), [publishing]({{ site.baseurl }}{% link pages/github-pages-publishing.md %}), [multilingual documentation]({{ site.baseurl }}{% link pages/multilingual-documentation.md %}) |
@@ -76,6 +77,7 @@ Each contract specifies behaviour, a **fixed approved runtime-module inventory**
 | GIF animation | `bmforge.gif-animation` | [Pillow GIF frame encoder]({{ site.baseurl }}{% link pages/component-gif-animation.md %}) |
 | Constants | `bmforge.constants` | [Domain-grouped fixed values]({{ site.baseurl }}{% link pages/component-constants.md %}) |
 | Application localization | `bmforge.localization` | [English source and multilingual runtime UI]({{ site.baseurl }}{% link pages/component-localization.md %}) |
+| Application credentials | `bmforge.credentials` | [Provision, verify, rotate and revoke]({{ site.baseurl }}{% link pages/component-credentials.md %}) |
 | Installation lifecycle | `bmforge.installation` | [Install/upgrade/uninstall, versioned footprint and client/server roles]({{ site.baseurl }}{% link pages/component-installation.md %}) |
 
 ## Traceability and improvement

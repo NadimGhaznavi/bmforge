@@ -44,6 +44,7 @@ SKILLS = {
         "components/reference/devlog/tests/test_deployment.py",
         "components/reference/devlog/docs/architecture.md",
     )),
+    "bmforge-credentials": ("pages/component-credentials.md", ()),
     "bmforge-http": ("pages/component-http.md", (
         "components/reference/bmgeoip/bmgeoip/server/BMGeoIPServer.py",
         "components/reference/bmgeoip/bmgeoip/server/BMGeoIPHandler.py",
@@ -87,7 +88,8 @@ SKILLS = {
     "bmforge-github-pages": ("pages/jekyll-setup.md", ()),
     "bmforge-rca": (None, ()),
 }
-BASE_SKILLS = ("bmforge-project", "bmforge-constants", "bmforge-localization", "bmforge-installation")
+BASE_SKILLS = ("bmforge-project", "bmforge-constants", "bmforge-localization", "bmforge-installation",
+               "bmforge-credentials")
 REQUIRES = {
     "bmforge-timeline": ("bmforge-http",),
     "bmforge-fail2ban": ("bmforge-zmq",),
@@ -128,10 +130,15 @@ GITHUB_PAGES_ASSETS = {
 }
 GITHUB_PAGES_GUIDES = ("pages/github-pages-publishing.md",
                       "pages/multilingual-documentation.md")
+CREDENTIAL_FILES = {
+    "assets/" + path: "components/templates/credentials/" + path for path in (
+        "credentials.json", "scripts/credentials.py", "scripts/credentials.sh",
+    )
+}
 CONTAINER_FILES = {
     "assets/" + path: "components/templates/containerization/" + path for path in (
         "container.json", "docs/container.md", "scripts/container_tool.py",
-        "scripts/publish-container.sh", "scripts/provision.sh", "scripts/remove.sh",
+        "scripts/publish-container.sh", "scripts/provision.sh",
     )
 }
 CONTAINER_FILES["agents/openai.yaml"] = "skills/bmforge-containerization/agents/openai.yaml"
@@ -200,11 +207,14 @@ def project_root(project):
     return root
 
 
-def selected_names(value):
+def selected_names(value, *, existing=False):
     names = [p.strip() for p in value.split(",") if p.strip()] if value else []
     if len(names) != len(set(names)):
         raise SetupError("Duplicate component selection")
-    unknown = sorted(set(names) - (set(SKILLS) - set(BASE_SKILLS)))
+    allowed = set(SKILLS) - set(BASE_SKILLS)
+    if existing:
+        allowed.update(("bmforge-credentials", "bmforge-installation"))
+    unknown = sorted(set(names) - allowed)
     if unknown:
         raise SetupError("Unknown component(s): " + ", ".join(unknown))
     return names
@@ -231,8 +241,14 @@ def bundle(source, name):
         for guide in RELEASE_GUIDES:
             files["references/" + Path(guide).name] = guide
     if name == "bmforge-installation":
+        for path, source_path in RELEASE_TEMPLATES.items():
+            if path in ("scripts/install.py", "scripts/install.sh", "scripts/upgrade.sh",
+                        "scripts/uninstall.sh", "scripts/check-cmdb.py"):
+                files["assets/" + path] = source_path
         for guide in INSTALLATION_GUIDES:
             files["references/" + Path(guide).name] = guide
+    if name == "bmforge-credentials":
+        files.update(CREDENTIAL_FILES)
     if name == "bmforge-containerization":
         files.update(CONTAINER_FILES)
     if name == "bmforge-graphics":
@@ -356,10 +372,14 @@ updates**, reinstall skills, or replace approved technologies without explicit
 user authorization. Continue using the pinned skills unless instructed otherwise.
 
 Read `.agents/skills/bmforge-project/SKILL.md` for architecture. Every new app
-also follows the pinned `bmforge-constants`, `bmforge-localization` and
-`bmforge-installation` skills: centralize programmatic identifiers, prepare
+also follows the pinned `bmforge-constants`, `bmforge-localization`,
+`bmforge-installation` and `bmforge-credentials` skills. Always centralize programmatic identifiers, prepare
 English localization keys from its first user-facing feature, and implement
 the installation lifecycle for the actual application before the first release.
+Declare credentials in credentials.json without values. Provision through
+scripts/credentials.sh. Use scripts/uninstall.sh for native and container
+removal. It destroys owned data and configuration. Only --decommission
+also revokes owned credentials after confirmation. Preview with --check.
 Add translations only when requested, never by guessing. Invoke other
 components as needed.
 Follow each selected skill's local
@@ -426,6 +446,9 @@ def release_scaffold(bundles, name, subtype):
         if "__PROJECT_" in text:
             raise SetupError(f"Unresolved project placeholder in {destination}")
         files[destination] = text.encode("utf-8")
+    for asset in CREDENTIAL_FILES:
+        content = bundles["bmforge-credentials"][asset]
+        files[asset.removeprefix("assets/")] = content.replace(b"__PROJECT_SLUG__", slug.encode())
     template = bundles["bmforge-constants"]["assets/DProject.py"].decode("utf-8")
     if template.count("class DProject:") != 1 or template.count('"__PROJECT_SUBTYPE__"') != 1:
         raise SetupError("Canonical project constants template has changed unexpectedly")
@@ -525,7 +548,7 @@ def start_init(args):
 def start_attach(args):
     """Pin selected skills in an existing repository without adopting its architecture."""
     root = project_root(args.project)
-    names = selected_names(args.components)
+    names = selected_names(args.components, existing=True)
     if not names:
         raise SetupError("Select at least one component to attach")
     require_components(names)
@@ -607,7 +630,7 @@ def load_lock(root):
 def start_add(args):
     root = project_root(args.project)
     lock = load_lock(root)
-    names = selected_names(args.components)
+    names = selected_names(args.components, existing=True)
     if not names:
         raise SetupError("Select at least one additional component")
     require_components(names, lock["skills"])

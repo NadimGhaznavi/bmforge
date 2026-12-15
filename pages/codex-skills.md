@@ -48,9 +48,16 @@ Open Codex in an established Git repository and enter `$bmforge`. Choose only th
 
 The pinned manager offers two read-only checks: `python3 .agents/bmforge/manage.py verify --project .` confirms **local hashes only, without Git or network**, while `... check --project .` also uses Git to compare against a separately refreshed local BMForge cache. Neither changes pins or application files.
 
+New projects pin five core skills for project structure, constants,
+localization, installation and [credentials]({{ site.baseurl }}{% link pages/component-credentials.md %}).
+They include an empty `credentials.json` and `scripts/credentials.sh`.
+An existing project can select `bmforge-installation,bmforge-credentials`
+explicitly. Attachment leaves existing scripts and infrastructure untouched.
+
 Select [`bmforge-containerization`]({{ site.baseurl }}{% link pages/component-containerization.md %})
 independently for Podman builds and BMConHub publication. It bundles the
-standard publisher, resource provisioning and destructive removal scripts.
+publisher and resource provisioning helper. The standard `scripts/uninstall.sh`
+erases owned data. Use `--decommission` only to retire credentials too.
 Attaching the skill leaves application files and infrastructure untouched.
 
 For a producer-only integration, select **`bmforge-security-events`** alone. It pins the [security-event producer]({{ site.baseurl }}{% link pages/component-security-events.md %}) and its small Python template: application code emits a named event, while the trusted request ingress and systemd journal handle address attribution and delivery. It does not select ZMQ, Fail2ban, nftables or a new logging service. The blocking project separately selects Fail2ban and its required ZMQ skill.

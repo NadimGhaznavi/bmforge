@@ -5,7 +5,7 @@ description: Prepare a release image for BMConHub using Podman, standard scripts
 
 # Containerization
 
-Read `references/specification.md` (bmforge.containerization 0.1.0),
+Read `references/specification.md` (bmforge.containerization 0.2.0),
 `references/engineering-contract.md` and the project's own instructions.
 Treat the bundled assets as the pinned implementation. Skill installation
 never authorizes publication, provisioning, removal or application edits.
@@ -15,12 +15,15 @@ never authorizes publication, provisioning, removal or application edits.
 1. Inspect the project, existing release tags, test command, runtime inputs,
    data and credential ownership. Confirm the project, repository, platform
    and any dedicated database. Resolve conflicting paths before writing.
-2. When authorized, copy all four files from `assets/scripts/` to `scripts/`
-   verbatim. Set the three shell entry points executable (0755). Keep the
+2. When authorized, copy all three files from `assets/scripts/` to `scripts/`
+   verbatim. Set the two shell entry points executable (0755). Keep the
    Python helper beside them. Copy `assets/container.json` to the project
    root and `assets/docs/container.md` to `docs/container.md`. Customize only
-   the recipe, runbook and application build inputs. Never put credentials
-   into these files, tests, source control or build context.
+   the recipe, runbook and application build inputs. Use the existing
+   installation wrappers with `CONTAINER_RESOURCES = True` and declare the
+   exact login in `credentials.json`. Adopt the installation and credentials
+   skills explicitly for resource management in an existing application.
+   Keep credentials out of files, tests, source control and build context.
 3. Write the application's root `Containerfile` and `.containerignore`.
    Pin the base image by digest and dependencies by version and hash.
    Copy only required runtime files. Run as a non-root user. Match the
@@ -34,12 +37,13 @@ never authorizes publication, provisioning, removal or application edits.
 ## Keeping the standard
 
 On an approved skill upgrade, compare installed scripts against the previous
-pin first. Report drift and resolve it deliberately. Replace the four files
+pin first. Report drift and resolve it deliberately. Replace the three files
 together from the new pin. Keep project settings and rerun the same checks.
 If a requirement exceeds this contract, bring it back to BMForge rather than
 adding per-project switches or a second publishing path.
 
 Use the existing BMConHub recorder CLI only. Do not edit BMConHub or copy
-its database client. Keep provisioning and destructive removal separate
-from publishing and ordinary uninstall. Runtime deployment, migration,
+its database client. Keep provisioning and destructive cleanup separate
+from publishing. Only `scripts/uninstall.sh` removes owned resources. Keep
+credentials unless the operator confirms `--decommission`. Runtime deployment, migration,
 start/stop, health monitoring and rollback belong to a separate process.

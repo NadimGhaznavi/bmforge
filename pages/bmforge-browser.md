@@ -107,8 +107,9 @@ installs pinned dependencies, imports deployed modules, and reads the actual
 project view through the deployed `bmforge` command before advancing the successful
 version marker. A failure preserves the previous success marker. `--check`
 performs prerequisite checks without installing packages or opening the GUI.
-Uninstall removes the owned command, virtual environment and managed files, preserving
-live connection configuration and the separately administered database.
+Uninstall removes the owned command, virtual environment, deployed files and
+installed connection settings. The operator owns the original settings,
+external login and model database. Both removal modes leave them intact.
 
 Follow [installing BMForge](./installing-bmforge.md) for the commands and
 [installation lifecycle](./component-installation.md) for ownership rules.
@@ -122,7 +123,7 @@ renderer, keyboard selection, inert text presentation and a narrow window.
 An additional offline lifecycle check passed with the actual pinned wheels:
 install, reinstall, failed upgrade without a false success marker, successful
 upgrade, execution with the source checkout unavailable, and repeat uninstall
-preserving model data and live configuration.
+preserving the external model and removing installed configuration.
 
 The deployed-command checks also cover ownership, refusal to overwrite an
 unrelated executable or broken link, read-only preflight, upgrades, and command

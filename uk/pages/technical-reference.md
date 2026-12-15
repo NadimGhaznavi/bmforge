@@ -72,6 +72,7 @@ $skill-installer install https://github.com/NadimGhaznavi/bmforge/tree/main/skil
 | GIF-анімація | `bmforge.gif-animation` | [Кодувальник GIF-кадрів Pillow]({{ site.baseurl }}{% link pages/component-gif-animation.md %}) |
 | Константи | `bmforge.constants` | [Фіксовані значення за доменами]({{ site.baseurl }}{% link pages/component-constants.md %}) |
 | Локалізація застосунків | `bmforge.localization` | [Англійський каталог і багатомовний інтерфейс]({{ site.baseurl }}{% link pages/component-localization.md %}) |
+| Облікові дані застосунку | `bmforge.credentials` | [Надання, перевірка, ротація та відкликання]({{ site.baseurl }}{% link pages/component-credentials.md %}) |
 | Життєвий цикл встановлення | `bmforge.installation` | [Установлення, оновлення, видалення та ролі клієнта/сервера]({{ site.baseurl }}{% link pages/component-installation.md %}) |
 
 ## Простежуваність і вдосконалення
