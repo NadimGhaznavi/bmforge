@@ -8,6 +8,18 @@ translation_key: bmforge-codex-skills
 
 BMForge gives Codex selectable engineering skills for new and existing applications. **Install one entry-point skill** and select only the capabilities your project needs.
 
+## Default project workspace
+
+Codex works directly in the local `/opt/dev/<repo>` checkout unless you
+explicitly request another workspace or Git worktree. Existing changes
+stay in place. This applies to development work. The upstream skill cache,
+temporary test fixtures and clean release build directories have separate
+purposes.
+
+New projects receive the default in `AGENTS.md` and `bmforge-project`.
+Attaching optional skills preserves existing project instructions.
+The manager still respects an explicit `--project` path.
+
 ## 1. Install BMForge once
 
 In a **Codex chat**, enter:
