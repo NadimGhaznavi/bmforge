@@ -6,10 +6,12 @@ import os
 from pathlib import Path
 import shutil
 import subprocess
+import sys
 import zipfile
 from tempfile import TemporaryDirectory
 import unittest
-from unittest.mock import patch
+from types import SimpleNamespace
+from unittest.mock import Mock, patch
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -164,6 +166,74 @@ class InstallationTests(unittest.TestCase):
         self.assertEqual(saved.read_text(), 'Keep this')
         self.assertEqual(self.marker(), self.version)
 
+    def test_browser_removes_only_owned_connection_settings(self):
+        self.operation().apply('install')
+        target = self.destination / 'conf/bmforge.json'
+        target.write_text('operator settings')
+        with self.assertRaisesRegex(ValueError, "ownership"):
+            self.operation().apply('uninstall')
+        self.assertTrue(target.exists())
+        manifest = self.destination / installer.MANIFEST
+        record = json.loads(manifest.read_text())
+        record['configuration_owned'] = True
+        manifest.write_text(json.dumps(record))
+        self.operation().apply('uninstall', check=True)
+        self.assertTrue(target.exists())
+        self.operation().apply('uninstall')
+        self.assertFalse(target.exists())
+        self.assertFalse(self.destination.exists())
+
+    def test_uninstall_rejects_redirected_or_unrecorded_state_before_cleanup(self):
+        with patch.multiple(starter, PROJECT_NAME="BMForge", DEPLOYMENT_READY=True,
+                            COPY_TREES=(), COPY_FILES=("bmforge/constants/DBMForge.py",)):
+            operation = starter.Installation(self.checkout, destination=self.destination)
+            operation.apply("install")
+            state = self.destination / "data"
+            state.symlink_to(self.checkout, target_is_directory=True)
+            with self.assertRaisesRegex(ValueError, "symbolic link"):
+                operation.apply("uninstall")
+            state.unlink()
+            state.mkdir()
+            manifest = self.destination / starter.MANIFEST
+            record = json.loads(manifest.read_text())
+            record["state_dirs"] = ["conf"]
+            manifest.write_text(json.dumps(record))
+            with self.assertRaisesRegex(ValueError, "ownership"):
+                operation.apply("uninstall")
+            self.assertTrue(state.exists())
+            self.assertTrue(self.constants.exists())
+            self.assertEqual(self.marker(), self.version)
+
+    def test_native_preflight_and_confirmation_precede_data_and_credential_removal(self):
+        credentials = Mock(PROJECT="bmforge")
+        credentials.prepare.return_value = [Mock()]
+        revoke = credentials.prepare.return_value[0]
+        args = SimpleNamespace(action="uninstall", decommission=True, check=True, dba_file=None)
+        with patch.multiple(starter, PROJECT_NAME="BMForge", DEPLOYMENT_READY=True,
+                            COPY_TREES=(), COPY_FILES=("bmforge/constants/DBMForge.py",)):
+            native = starter.Installation(self.checkout, destination=self.destination)
+            native.apply("install")
+            data = self.destination / "data"
+            data.mkdir()
+            (data / "owned").touch()
+            with patch.object(starter, "Installation", return_value=native), patch.object(
+                    starter, "load_helper", return_value=credentials):
+                starter.lifecycle(args)
+                credentials.confirm.assert_not_called()
+                revoke.assert_not_called()
+                args.check = False
+                credentials.confirm.side_effect = ValueError("cancelled")
+                with self.assertRaisesRegex(ValueError, "cancelled"):
+                    starter.lifecycle(args)
+                self.assertTrue((data / "owned").exists())
+                revoke.assert_not_called()
+                credentials.confirm.side_effect = None
+                revoke.side_effect = lambda: self.assertFalse(self.destination.exists())
+                starter.lifecycle(args)
+                revoke.assert_called_once()
+                starter.lifecycle(args)
+                self.assertEqual(revoke.call_count, 2)
+
     def test_complete_removal_is_repeatable(self):
         self.operation().apply('install')
         self.operation().apply('uninstall')
@@ -270,13 +340,19 @@ class InstallationTests(unittest.TestCase):
             operation.apply('upgrade')
             self.assertEqual((self.destination / starter.VERSION_MARKER).read_text().strip(), '9.9.9')
             self.assertEqual(retained.read_text(), '{"locale":"fr"}')
+            data = self.destination / "data"
+            data.mkdir()
+            (data / "records").write_text("owned data")
+            operation.apply("uninstall", check=True)
+            self.assertTrue(retained.exists())
+            self.assertTrue(data.exists())
             operation.apply('uninstall')
             self.assertFalse((self.destination / starter.VERSION_MARKER).exists())
             self.assertFalse((self.destination / source).exists())
-            self.assertEqual(retained.read_text(), '{"locale":"fr"}')
-            manifest = json.loads((self.destination / starter.MANIFEST).read_text())
-            self.assertTrue(manifest['removed'])
-            self.assertEqual(manifest['files'], [])
+            self.assertFalse(retained.exists())
+            self.assertFalse(data.exists())
+            self.assertFalse(self.destination.exists())
+            operation.apply('uninstall')
 
 
     def test_starter_production_venv_is_optional_and_managed(self):
@@ -468,8 +544,9 @@ class InstallationTests(unittest.TestCase):
              patch.object(starter, 'PROJECT_NAME', 'BMForge'), \
              patch.object(starter, 'DEPLOYMENT_READY', True), \
              patch.object(starter, 'COPY_TREES', ()), \
-             patch.object(starter, 'COPY_FILES', ('bmforge/constants/DBMForge.py',)), \
+             patch.object(starter, 'COPY_FILES', ('bmforge/__init__.py', 'bmforge/constants/DBMForge.py')), \
              patch.object(starter, 'REQUIREMENTS_FILE', 'requirements.txt'), \
+             patch.object(starter, 'SYSTEM_PYTHON', sys._base_executable), \
              patch.object(starter, 'RUNTIME_IMPORTS', ('bmforge', 'forge_smoke')):
             operation = starter.Installation(self.checkout, destination=self.destination)
             operation.apply('install', check=True)
@@ -557,7 +634,7 @@ class InstallationTests(unittest.TestCase):
 
     def test_starter_declares_installation_component_marker(self):
         self.assertEqual(starter.BMFORGE_COMPONENT,
-                         {"id": "bmforge.installation", "spec_version": "0.1.3"})
+                         {"id": "bmforge.installation", "spec_version": "0.2.0"})
 
     def test_entry_point_help_works_from_another_directory(self):
         for name in ['install.sh', 'upgrade.sh', 'uninstall.sh']:

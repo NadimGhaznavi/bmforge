@@ -10,7 +10,7 @@ import subprocess
 import sys
 import tempfile
 
-BMFORGE_COMPONENT = {"id": "bmforge.containerization", "spec_version": "0.1.0"}
+BMFORGE_COMPONENT = {"id": "bmforge.containerization", "spec_version": "0.2.0"}
 ROOT = Path(__file__).resolve().parent.parent
 REGISTRY = "registry.lab.osoyalce.com"
 RUNBOOK = "docs/container.md"
@@ -137,10 +137,10 @@ def sql(client, statement):
                           stdout=subprocess.PIPE, timeout=60).stdout.strip()
 
 
-def database_plan(db, dba, identity, remove):
-    """Validate ownership before any change. Only a pre-existing login may receive grants."""
-    require(dba and dba.is_file() and dba.stat().st_uid == os.geteuid() and
-            not dba.stat().st_mode & 0o077, "Supply a private, operator-owned --dba-file")
+def database_plan(db, dba, identity, remove, creating_login=False):
+    """Validate ownership before any change. Grant only after credential provisioning."""
+    require(dba and dba.is_absolute() and dba.resolve() == dba and dba.is_file()
+            and dba.stat().st_uid == os.geteuid() and dba.stat().st_mode & 0o777 == 0o600, "Supply a private, operator-owned --dba-file")
     client = ["mariadb", f"--defaults-file={dba.resolve()}", "--protocol=tcp",
               f"--host={db['host']}", "--ssl-verify-server-cert", "--batch", "--skip-column-names"]
     name, host = db["name"], db["account_host"]
@@ -170,14 +170,14 @@ def database_plan(db, dba, identity, remove):
         if schema:
             statements.append(f"DROP DATABASE `{name}`")
     else:
-        require(sql(client, f"SELECT 1 FROM mysql.user WHERE {criteria}") == "1",
+        require(creating_login or sql(client, f"SELECT 1 FROM mysql.user WHERE {criteria}") == "1",
                 "Missing dedicated MariaDB login. Provision its credential first")
         statements.append(f"GRANT SELECT, INSERT, UPDATE, DELETE ON `{name}`.* TO {account}")
     return client, statements
 
 
-def resources(cfg, args):
-    remove = args.action == "remove"
+def resources(cfg, action, dba_file, *, check, creating_login=False):
+    remove = action == "uninstall"
     repo, db = cfg["repository"], cfg["database"]
     root = Path.home() / ".local/share/bmcontainers" / repo
     identity = json.dumps([cfg["project"], repo, db], sort_keys=True)
@@ -185,11 +185,13 @@ def resources(cfg, args):
     conf, data = root / "conf", root / "data"
     settings = conf / f"{repo}.json"
     require(root.resolve() == root and not root.is_symlink(), "Refusing redirected resource path")
-    if args.dba_file:
+    if dba_file:
         require(db, "Unexpected --dba-file for a filesystem-only project")
-        require(not args.dba_file.absolute().is_relative_to(root)
-                and not args.dba_file.resolve().is_relative_to(root),
+        require(not dba_file.absolute().is_relative_to(root)
+                and not dba_file.resolve().is_relative_to(root),
                 "Credentials must live outside the provisioned tree")
+    if action == "upgrade":
+        require(root.exists(), "No installation to upgrade")
     if root.exists():
         require(marker.is_file() and not marker.is_symlink() and marker.read_text() == identity,
                 f"Unowned resource directory {root}")
@@ -205,11 +207,13 @@ def resources(cfg, args):
                 require(not path.is_symlink(), f"Refusing symlink {path}")
             require(all(not path.exists() or path.is_dir() for path in (conf, data)) and
                     (not settings.exists() or settings.is_file()), "Invalid configuration or data path")
-    if db:
-        client, statements = database_plan(db, args.dba_file, identity, remove)
-        print(f"Database {db['name']} on {db['host']}: {len(statements)} SQL operations")
-    print(f"{'Would ' if args.check else ''}{args.action} {root}", flush=True)
-    if args.check:
+    if db and action != "upgrade":
+        client, statements = database_plan(db, dba_file, identity, remove, creating_login)
+        print(f"Database {db['name']} on {db['host']} as {db['name']}@{db['account_host']}")
+        for statement in statements:
+            print("  ", statement.split(" VALUES")[0])
+    print(f"{'Would ' if check else ''}{action} {root}", flush=True)
+    if check or action == "upgrade":
         return
     if db:
         for statement in statements:
@@ -237,19 +241,16 @@ def main():
     actions = parser.add_subparsers(dest="action", required=True)
     publisher = actions.add_parser("publish", help="Build and publish an existing GitHub release")
     publisher.add_argument("tag")
-    for name in ("provision", "remove"):
-        action = actions.add_parser(name, description=(
-            "Permanently drop the dedicated database and remove all provisioned files. Keep credentials."
-            if name == "remove" else "Prepare private application resources without starting a workload."))
-        action.add_argument("--check", action="store_true", help="Read-only preflight")
-        action.add_argument("--dba-file", type=Path, help="Private MariaDB client options for database projects")
+    action = actions.add_parser("provision", help="Prepare resources for an existing login")
+    action.add_argument("--check", action="store_true", help="Read-only preflight")
+    action.add_argument("--dba-file", type=Path, help="Private MariaDB client options")
     args = parser.parse_args()
     os.umask(0o077)
     cfg = recipe(ROOT)
     if args.action == "publish":
         publish(cfg, args.tag, os.getenv("BMCONHUB_RECORDER"))
     else:
-        resources(cfg, args)
+        resources(cfg, args.action, args.dba_file, check=args.check)
 
 
 if __name__ == "__main__":

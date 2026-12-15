@@ -59,6 +59,7 @@ class SkillBootstrapTests(unittest.TestCase):
         for original in (*module.RELEASE_TEMPLATES.values(),
                          *module.GITHUB_PAGES_ASSETS.values(),
                          *module.CONTAINER_FILES.values(),
+                         *module.CREDENTIAL_FILES.values(),
                          *module.GRAPHICS_FILES.values(),
                          "skills/bmforge-github-pages/agents/openai.yaml"):
             path = self.source / original
@@ -141,11 +142,11 @@ class SkillBootstrapTests(unittest.TestCase):
 
     def test_creates_pinned_local_skills_and_no_application(self):
         result = self.bootstrap()
-        self.assertIn("Installed 6 pinned", result.stdout)
+        self.assertIn("Installed 7 pinned", result.stdout)
         lock = json.loads((self.project / module.LOCK).read_text())
         self.assertEqual(set(lock["skills"]), {"bmforge-project", "bmforge-constants",
                                                "bmforge-localization", "bmforge-installation",
-                                               "bmforge-http", "bmforge-db-server"})
+                                               "bmforge-credentials", "bmforge-http", "bmforge-db-server"})
         self.assertEqual(len(lock["source_commit"]), 40)
         self.assertEqual(lock["skills"]["bmforge-http"]["source_commit"], lock["source_commit"])
         self.assertTrue((self.project / "AGENTS.md").is_file())
@@ -254,6 +255,35 @@ class SkillBootstrapTests(unittest.TestCase):
         self.bootstrap("")
         lock = json.loads((self.project / module.LOCK).read_text())
         self.assertEqual(set(lock["skills"]), set(module.BASE_SKILLS))
+
+    def test_credential_baseline_scaffolds_no_secrets_and_tracks_drift(self):
+        self.bootstrap("")
+        root = self.project
+        self.assertEqual(json.loads((root / "credentials.json").read_text()),
+                         {"project": "acmeapp", "credentials": {}})
+        wrapper = root / "scripts/credentials.sh"
+        self.assertTrue(os.access(wrapper, os.X_OK))
+        for action in ("provision", "status", "verify"):
+            result = command(wrapper, action, "--check")
+            self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("bmforge-credentials", (root / "AGENTS.md").read_text())
+        self.assertFalse((root / "scripts/remove.sh").exists())
+        skill = root / ".agents/skills/bmforge-credentials"
+        for dest, original in module.CREDENTIAL_FILES.items():
+            self.assertEqual((skill / dest).read_bytes(), (ROOT / original).read_bytes())
+        (skill / "assets/scripts/credentials.py").write_text("changed")
+        self.assertEqual(self.run_manager("verify").returncode, 1)
+
+    def test_explicit_lifecycle_attachment_does_not_rewrite_existing_scripts(self):
+        script = self.project / "scripts/uninstall.sh"
+        script.parent.mkdir()
+        script.write_text("operator-owned")
+        result = self.run_manager("attach", "--components", "bmforge-installation,bmforge-credentials")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(script.read_text(), "operator-owned")
+        self.assertFalse((self.project / "credentials.json").exists())
+        self.assertEqual(set(json.loads((self.project / module.LOCK).read_text())["skills"]),
+                         {"bmforge-installation", "bmforge-credentials"})
 
     def test_read_only_check_is_idempotent(self):
         self.bootstrap()
@@ -706,7 +736,7 @@ class SkillBootstrapTests(unittest.TestCase):
         self.assertEqual(local.read_bytes(), frozen)
 
     def test_default_skills_are_not_selectable_twice(self):
-        for name in ("bmforge-localization", "bmforge-installation"):
+        for name in ("bmforge-localization", "bmforge-installation", "bmforge-credentials"):
             result = self.run_manager("init", "--components", name)
             self.assertEqual(result.returncode, 2)
             self.assertIn("Unknown component", result.stderr)
@@ -984,7 +1014,8 @@ class SkillBootstrapTests(unittest.TestCase):
         for destination, original in module.CONTAINER_FILES.items():
             self.assertEqual((folder / destination).read_bytes(), (ROOT / original).read_bytes())
         self.assertEqual(self.run_manager("verify").returncode, 0)
-        (folder / "assets/scripts/remove.sh").write_text("drift")
+        self.assertFalse((folder / "assets/scripts/remove.sh").exists())
+        (folder / "assets/scripts/provision.sh").write_text("drift")
         self.assertEqual(self.run_manager("verify").returncode, 1)
 
     def test_containerization_add_and_check_leave_recipe_unchanged(self):

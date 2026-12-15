@@ -1,6 +1,7 @@
 """Verify the installation component contract and frozen DevLog role references."""
 
 import ast
+import importlib.util
 from hashlib import sha1
 from pathlib import Path
 import unittest
@@ -28,7 +29,7 @@ class InstallationContractTests(unittest.TestCase):
     def test_installation_is_baseline_and_component_is_versioned(self):
         spec = SPEC.read_text()
         self.assertIn('component_id: "bmforge.installation"', spec)
-        self.assertIn('spec_version: "0.1.3"', spec)
+        self.assertIn('spec_version: "0.2.0"', spec)
         self.assertIn("## Approved implementation technology", spec)
         self.assertIn("install-server.sh", spec)
         self.assertIn(".deployment-version", spec)
@@ -38,7 +39,7 @@ class InstallationContractTests(unittest.TestCase):
         self.assertIn("library", spec)
         self.assertIn("not contain", spec.lower())
         self.assertIn('DEPLOYMENT_READY = False', spec)
-        self.assertIn("pages/component-installation.md", (ROOT / "index.md").read_text())
+        self.assertIn("pages/component-installation.md", (ROOT / "pages/technical-reference.md").read_text())
         agent = (ROOT / "AGENTS.md").read_text()
         self.assertIn("pages/component-installation.md", agent)
 
@@ -55,7 +56,7 @@ class InstallationContractTests(unittest.TestCase):
                          {"argparse", "importlib.util", "json", "os", "pathlib",
                           "shutil", "subprocess", "tempfile"})
         self.assertIn(
-            'BMFORGE_COMPONENT = {"id": "bmforge.installation", "spec_version": "0.1.3"}',
+            'BMFORGE_COMPONENT = {"id": "bmforge.installation", "spec_version": "0.2.0"}',
             program)
         self.assertIn("DEPLOYMENT_READY = False", program)
         self.assertIn('VERSION_MARKER = ".deployment-version"', program)
@@ -109,8 +110,12 @@ class InstallationContractTests(unittest.TestCase):
     def test_baseline_skill_bundles_spec_and_reference(self):
         manager = (ROOT / "skills/bmforge/scripts/manage.py").read_text()
         self.assertIn('"bmforge-installation": ("pages/component-installation.md"', manager)
-        self.assertIn('BASE_SKILLS = ("bmforge-project", "bmforge-constants", '
-                      '"bmforge-localization", "bmforge-installation")', manager)
+        spec = importlib.util.spec_from_file_location("manager", ROOT / "skills/bmforge/scripts/manage.py")
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        self.assertEqual(module.BASE_SKILLS, ("bmforge-project", "bmforge-constants",
+                                            "bmforge-localization", "bmforge-installation",
+                                            "bmforge-credentials"))
         self.assertIn("INSTALLATION_GUIDES", manager)
         self.assertIn("def start_check(args):", manager)
         self.assertNotIn("def start_upgrade(", manager)

@@ -73,7 +73,7 @@ Integrate configuration into [Installation Scripts]({{ site.baseurl }}{% link pa
 
 - On first installation, create the production JSON only when missing, using defaults from constants rather than a second hardcoded copy.
 - Preserve existing files on reinstall and upgrade. Validate them against the incoming release before stopping services. Handle schema changes through explicit migrations that retain operator choices.
-- Keep live JSON outside copied source artifacts and managed-file cleanup. Retain it on uninstall under the standard lifecycle contract unless the project documents another policy.
+- Keep live JSON outside copied source artifacts, register it as owned configuration and remove it on uninstall. Keep credentials separate.
 - Resolve settings once per process and document that edits require a restart. Provide a restart entry point that validates configuration before applying changes to all affected services and generated configuration.
 - Run health checks with the same resolved settings as the application. Include configuration code, defaults, and operational consumers in [Deployment Impact Tracking]({{ site.baseurl }}{% link pages/deployment-impact-tracking.md %}) when enabled.
 
@@ -83,7 +83,7 @@ The starter installer does not supply an application runtime resolver or manage 
 
 Check missing and partial files, explicit overrides, invocation precedence, and changed release defaults. Verify malformed, unreadable, and invalid configuration fails before service changes. Confirm application consumers and operational tools resolve the same values.
 
-Verify first installation, reinstall, upgrade, and uninstall preserve the intended configuration. After editing JSON and restarting, check effective application behavior and confirm CMDB reports the corresponding deployment settings. Keep configuration examples and the setting-to-constant mapping current as the schema evolves.
+Verify upgrades and in-place reinstall preserve operator settings. Uninstall deletes owned settings. A fresh install restores defaults. After editing JSON and restarting, check effective application behavior and confirm CMDB reports the corresponding deployment settings. Keep configuration examples and the setting-to-constant mapping current as the schema evolves.
 
 ---
 

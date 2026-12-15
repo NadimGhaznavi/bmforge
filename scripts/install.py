@@ -11,7 +11,7 @@ import subprocess
 import tempfile
 
 
-BMFORGE_COMPONENT = {"id": "bmforge.installation", "spec_version": "0.1.3"}
+BMFORGE_COMPONENT = {"id": "bmforge.installation", "spec_version": "0.2.0"}
 
 PROJECT_NAME = "BMForge"
 # Turn this on only after implementing the project's full deployment contract.
@@ -134,6 +134,16 @@ class Installation:
                     raise ValueError(f"New managed file would overwrite an unowned file: {name}")
         self.preflight_python(action)
         self.preflight_command(action, previous)
+        if action == 'uninstall' and previous:
+            live = self.destination / 'conf/bmforge.json'
+            reject_symlinks(live)
+            if live.exists():
+                record = json.loads((self.destination / MANIFEST).read_text())
+                if not live.is_file() or record.get('configuration_owned') is not True:
+                    raise ValueError('Cannot establish ownership of the live configuration')
+                previous = [*previous, 'conf/bmforge.json']
+            if self.command_owned:
+                print(f"Remove command {self.command}")
         if action != 'uninstall' and REQUIREMENTS_FILE is not None:
             self.preflight_configuration()
         return previous, current
@@ -172,6 +182,10 @@ class Installation:
     def preflight_configuration(self) -> None:
         target = self.destination / 'conf/bmforge.json'
         reject_symlinks(target)
+        if target.exists():
+            ownership = json.loads((self.destination / MANIFEST).read_text())
+            if ownership.get('configuration_owned') is not True:
+                raise ValueError("Refusing unowned installed configuration")
         source = target if target.exists() else self.configuration_source
         if source is None:
             raise ValueError('First browser installation requires --config PATH to the database configuration')
@@ -290,6 +304,12 @@ class Installation:
 
     def apply(self, action: str, *, check: bool = False) -> None:
         previous, names = self.plan(action)
+        if check and action == 'uninstall' and previous is not None:
+            print(f"Remove owned files, installation record and version under {self.destination}")
+            for name in previous:
+                print("  ", name)
+            if self.venv_owned():
+                print("  ", VENV_DIR)
         if check:
             print(f"{action}: checks passed for {self.destination}; no files changed.")
             return
@@ -311,7 +331,7 @@ class Installation:
                     # repeated removal or reinstallation can recognize it.
                     removed = {'project': PROJECT_NAME, 'files': [], 'removed': True}
                     self.atomic_write(self.destination / MANIFEST, (json.dumps(removed, indent=2) + '\n').encode())
-            print(f"Removed managed {PROJECT_NAME} files; unowned files and persistent data are retained.")
+            print(f"Removed managed {PROJECT_NAME} files; unowned files are retained.")
             return
         self.destination.mkdir(parents=True, exist_ok=True)
         self.destination.chmod(0o755)
@@ -321,6 +341,7 @@ class Installation:
         previous_venv = self.venv_owned() if previous is not None else False
         ownership = {'project': PROJECT_NAME, 'files': owned,
                      'venv_owned': REQUIREMENTS_FILE is not None or previous_venv,
+                     'configuration_owned': REQUIREMENTS_FILE is not None,
                      'command': self.command_record()}
         self.atomic_write(self.destination / MANIFEST, (json.dumps(ownership, indent=2) + '\n').encode())
         # Existing managed files may change before success; this is not rollback.
@@ -338,17 +359,28 @@ class Installation:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument('action', choices=('install', 'upgrade', 'uninstall'))
     parser.add_argument('--check', action='store_true', help='Validate the operation without changing files')
     parser.add_argument('--config', type=Path,
                         help='Database configuration for a first browser installation; existing configuration is preserved')
+    parser.add_argument('--decommission', action='store_true',
+                        help='Uninstall only. Also revoke owned credentials after confirmation')
     args = parser.parse_args()
+    if args.decommission and args.action != 'uninstall':
+        parser.error('--decommission requires uninstall')
     if not args.check and os.geteuid() != 0:
         parser.error('Run deployment as root; --check and --help do not require root')
     try:
-        Installation(Path(__file__).resolve().parents[1], configuration=args.config).apply(args.action, check=args.check)
-    except (OSError, ValueError, TypeError, SyntaxError, subprocess.SubprocessError) as error:
+        installation = Installation(Path(__file__).resolve().parents[1], configuration=args.config)
+        if args.action == 'uninstall':
+            print('Keep the separately administered model database and external login.')
+        if args.decommission and not args.check:
+            installation.apply('uninstall', check=True)
+            if input('Type BMForge to confirm decommission: ') != PROJECT_NAME:
+                raise ValueError('Confirmation required. No changes made')
+        installation.apply(args.action, check=args.check)
+    except (EOFError, OSError, ValueError, TypeError, SyntaxError, subprocess.SubprocessError) as error:
         parser.exit(1, f"Deployment failed: {error}\n")
     return 0
 
