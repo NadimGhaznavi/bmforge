@@ -1,0 +1,24 @@
+{
+  "project": "relay",
+  "credentials": {
+    "gmail": {"type": "external", "vault": "relay-gmail-config"},
+    "primary-cert": {"type": "external", "vault": "relay-primary-chain"},
+    "primary-key": {"type": "external", "vault": "relay-primary-key"},
+    "backup-cert": {"type": "external", "vault": "relay-backup-chain"},
+    "backup-key": {"type": "external", "vault": "relay-backup-key"}
+  },
+  "deliveries": {
+    "gmail": {
+      "type": "files",
+      "fields": {"msmtprc": "gmail"}
+    },
+    "primary": {
+      "type": "tls",
+      "fields": {"tls.crt": "primary-cert", "tls.key": "primary-key"}
+    },
+    "backup": {
+      "type": "tls",
+      "fields": {"tls.crt": "backup-cert", "tls.key": "backup-key"}
+    }
+  }
+}

@@ -4,7 +4,7 @@ lang: en
 locale: en-US
 language_name: English
 component_id: "bmforge.installation"
-spec_version: "0.2.0"
+spec_version: "0.3.0"
 spec_status: "draft"
 translation_key: bmforge-component-installation
 ---
@@ -100,13 +100,13 @@ An application supporting both a client and a server on **different machines** m
 - **Uninstall is destructive.** Stop writers, revoke schema grants, drop dedicated databases and remove all other application-owned resources for this role. Keep credentials, including logins, service identities, vaults and their delivery. Never delete shared infrastructure, an operator's DBA file, another role's resources or the source checkout. A reinstall after removal starts with fresh application data.
 - **Decommission** through the same command with `--decommission`. Preview the entire inventory with `--check`. Verify ownership on both sides and require the operator to enter the project name before the first change. Revoke credentials last. Permit decommission after ordinary uninstall from the separate source checkout. Missing resources are already removed. Fail visibly on unverifiable ownership, failure or partial completion.
 
-## One entry point for both deployment models
+## Choose the installation profile
 
 Use the [credentials skill]({{ site.baseurl }}{% link pages/component-credentials.md %})
 and its independent source manifest. Install provisions missing credentials
-before granting access. Verify existing delivery on upgrade. A plain uninstall
-must work without access to Vault. Keep application credentials outside
-configuration and data trees.
+before granting access. Upgrade verifies Vault sources and any native files.
+A plain uninstall must work without access to Vault. Keep application
+credentials outside configuration and data trees.
 
 The native template records exclusive `STATE_DIRS` (initially `conf` and
 `data`) before deployment. Do not adopt pre-existing trees or derive deletion
@@ -115,21 +115,33 @@ mounts before recursive cleanup. Implement and test any additional resources
 owned by the actual application, including service units and dedicated
 schemas, before enabling deployment.
 
-For a [container resource owner]({{ site.baseurl }}{% link pages/component-containerization.md %}),
-set `CONTAINER_RESOURCES = True` and use the same wrappers. The container
-helper manages the private tree and optional dedicated schema under the
-resource owner's identity. The workload and its versioned image are deployed
-separately. Do not install a second native application on the provisioner.
-Never put cleanup into publication or implement another removal command.
+Set `INSTALLATION_PROFILE` in `scripts/install.py`. Keep the same wrappers.
+
+| Profile | Work on the provisioner |
+| --- | --- |
+| `native` (default) | Install the native payload, record its version and manage private credential files. |
+| `credentials-only` | Use the five core skills to provision and verify sources for a stateless workload. No container recipe, local deployment, database or resource tree is required. |
+| `container` | Use the [container recipe]({{ site.baseurl }}{% link pages/component-containerization.md %}) to manage only explicitly selected configuration, data and a dedicated database. |
+
+Both container profiles use named `deliveries` for nonempty credential
+declarations. Uninstall with no owned resources leaves all credentials in
+place. Confirmed decommission can still retire owned sources. Infrastructure
+alone delivers and retires cluster copies, quiesces writers, operates pods
+and containers, and verifies rollout. No application command may call K3s.
+
+Keep image assembly separate. A Dockerfile or Containerfile copies the
+runtime payload or calls a dedicated build helper. Never invoke operator
+wrappers, access Vault or embed credentials during a build. A successful
+image build does not establish deployment or readiness.
 
 ## Application-build workflow
 
 1. **At bootstrap**, install the canonical release/lifecycle templates and this pinned skill. Keep `DEPLOYMENT_READY = False`; never execute an installer, create `/opt/prod` directories or modify the host while merely preparing a repository.
-2. **When application requirements are known**, decide installation topology: single-role, library/CLI-only or client/server. Use the original `scripts/install.py` for simple file deployments. Where explicitly needed, adapt DevLog's role-aware Python `deploy.py` pattern and tiny shell wrappers, not its product-specific commands or credentials.
-3. Configure the application-owned payload, `BASE_DIR`, role marker if applicable, dependency groups and the state paths owned exclusively by the application. Only then enable readiness and implement **all three** lifecycle operations and any selected `install-server.sh`.
+2. **When application requirements are known**, decide installation topology: native, credentials-only or container. For native deployments select single-role, library/CLI-only or client/server. Use the original `scripts/install.py` for simple file deployments. Where explicitly needed, adapt DevLog's role-aware Python `deploy.py` pattern and tiny shell wrappers, not its product-specific commands or credentials.
+3. Declare credential sources and any required filenames. For a native installation configure the application-owned payload, `BASE_DIR`, role marker if applicable, dependency groups and the state paths owned exclusively by the application. Only then enable readiness and implement **all three** lifecycle operations and any selected `install-server.sh`.
 4. Add tests for each role and each operation in disposable directories. Simulate failure after staging and before readiness, and check the marker/version and rollback boundary. For any real systemd/database changes, test in an explicitly disposable environment.
 5. Before the **first release**, verify that deployment is truly enabled, source files are committed, all mandatory entry points are executable, `--help` works without privilege, and normal install/upgrade/uninstall plus `--check` semantics are tested. `new-release.sh` only checks some preflight mechanics: its success does **not** prove the installer was implemented.
-6. Apply the literal `BMFORGE_COMPONENT = {"id": "bmforge.installation", "spec_version": "0.2.0"}` marker in the owning installation Python module. A marker alone does not certify readiness.
+6. Apply the literal `BMFORGE_COMPONENT = {"id": "bmforge.installation", "spec_version": "0.3.0"}` marker in the owning installation Python module. A marker alone does not certify readiness.
 
 ## Frozen reference examples
 

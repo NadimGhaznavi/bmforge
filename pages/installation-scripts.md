@@ -12,16 +12,22 @@ Every project provides executable `scripts/install.sh`, `scripts/upgrade.sh`, an
 
 | Script | Responsibility |
 | --- | --- |
-| `install.sh` | Validate prerequisites, provision required resources, deploy the application, configure owned services and schedules, and verify the result |
-| `upgrade.sh` | Update an existing installation while retaining configuration, credentials, and persistent data; apply required migrations and restart affected services |
-| `uninstall.sh` | Stop owned services and remove all owned resources, including configuration, persistent data, grants and databases. Keep credentials |
+| `install.sh` | Validate prerequisites, provision resources, deploy any native payload and verify the result |
+| `upgrade.sh` | Verify sources and declared resources. Update native installations while retaining configuration, credentials and persistent data |
+| `uninstall.sh` | Stop owned native services and remove all owned resources, including configuration, persistent data, grants and databases. Keep credentials |
 | `uninstall.sh --decommission` | Also revoke owned credentials after project-name confirmation. Works after an earlier uninstall |
 
 All three scripts support `--help` without privileges or changes. Validate arguments and prerequisites before modifying the host. Operations under `/opt/prod` require root. Run from a separate source checkout, regardless of the caller's working directory. Scripts report failures with a nonzero exit status and support a read-only `--check` including the complete removal inventory.
 
 Keep shared deployment mechanics in one helper instead of duplicating them across the entry points. Reuse provisioning only when it is safe during upgrades. Document prerequisites, retained state, and any project-specific behavior in the project's installation guide.
 
-## Mandatory installed identity and minimal library installs
+Use `INSTALLATION_PROFILE = "credentials-only"` for a stateless container
+with just the five core skills. Select `"container"` to manage resources
+from `container.json`. Both profiles run on the provisioner and skip the
+native footprint. Keep these wrappers out of image builds. Infrastructure
+owns deployed credentials and all workload operations.
+
+## Mandatory native identity and minimal library installs
 
 **Every successfully installed native BMForge-derived project owns `D<Name>.BASE_DIR`**, normally `/opt/prod/<lowercase-name>`. This applies even when there is no server, no local database and no executable beyond a custom Python library or CLI. A successful installation must leave:
 
@@ -68,7 +74,7 @@ For a source-only toolkit, the baseline can be sufficient once its file lists ar
 
 ## Deploy an isolated Python runtime
 
-A Python application with dependencies owns `<BASE_DIR>/.venv` under `/opt/prod/<slug>`. The development Git checkout (e.g. `/opt/dev/<slug>`) is **not** an installation and is never a runtime path. Configure the **existing** `scripts/install.py` template:
+A native Python application with dependencies owns `<BASE_DIR>/.venv` under `/opt/prod/<slug>`. The development Git checkout (e.g. `/opt/dev/<slug>`) is **not** an installation and is never a runtime path. Configure the **existing** `scripts/install.py` template:
 
 ```python
 REQUIREMENTS_FILE = "requirements.txt"
@@ -90,7 +96,7 @@ For applications with listeners, implement [Network Configuration]({{ site.baseu
 
 ## Track ownership and deployment identity
 
-Deploy to the literal `BASE_DIR` and install readable constants at the path specified by [CMDB Compliance]({{ site.baseurl }}{% link pages/cmdb-compliance.md %}). Directory permissions must allow the inventory account to traverse the path and read the metadata. Credentials stay outside public source files.
+For native installations, deploy to the literal `BASE_DIR` and install readable constants at the path specified by [CMDB Compliance]({{ site.baseurl }}{% link pages/cmdb-compliance.md %}). Directory permissions must allow the inventory account to traverse the path and read the metadata. Credentials stay outside public source files.
 
 Use explicit managed file lists or an ownership manifest. Keep persistent data and live configuration outside copied source trees. The baseline does not infer protected data paths from CMDB declarations; configure and test that separation explicitly. Refuse unexpected paths and symlinks, preserve unowned files, and remove only project-owned resources. Uninstall deletes the entire declared state trees. Store credentials separately.
 

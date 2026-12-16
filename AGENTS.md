@@ -49,7 +49,7 @@ The user-facing [BMForge skill](pages/codex-skills.md) lives under `skills/bmfor
 
 1. Read `pages/engineering-contract.md` and `pages/classification.md` first. Build the smallest clear implementation that satisfies the requirement, and fail visibly when internal contracts cannot be met.
 2. Follow `pages/component-constants.md` for stable domain-grouped identifiers and `pages/component-localization.md` for runtime UI/CLI messages from the first user-facing feature. These are **different** from `pages/multilingual-documentation.md` (Jekyll documentation).
-3. The [Installation Lifecycle](pages/component-installation.md) is mandatory: after implementing an application, complete and test install/upgrade/uninstall, preserve client/server roles if present, and produce a successful-version/CMDB identity under `BASE_DIR`, including library-only installations. DevLog is a reference, not a runtime dependency.
+3. The [Installation Lifecycle](pages/component-installation.md) is mandatory: after implementing an application, complete and test install/upgrade/uninstall, preserve client/server roles if present, and produce a successful-version/CMDB identity under `BASE_DIR` for native deployments, including library-only installations. DevLog is a reference, not a runtime dependency.
 4. Use `index.md` to find the relevant process. For components, read `pages/component-blueprints.md` and only the needed component specifications. For chart, map or graph capabilities, also read `pages/component-visualization.md`. For animated GIF encoding, read `pages/component-gif-animation.md`. For editing timeline objects, read `pages/component-timeline.md` and require the HTTP skill; use its pinned vis-timeline standard.
 5. Treat each selected component specification's **Approved runtime modules** section as a fixed implementation inventory. Copy/adapt only from that list. If it cannot meet the requirement, **pause and ask the user before adding packages or changing technologies**; don't silently swap in another framework.
 6. Use locally pinned reference examples for understanding, not runtime imports. HTTP/ZeroMQ may adapt `components/reference/bmgeoip/`; **DB Server must copy `components/templates/db-server/interface/DbMgr.py` unchanged**, passing app configuration and implementing domain `*Db` interfaces around it. Never fetch moving examples or transplant source-app business logic.
@@ -65,8 +65,10 @@ For image publishing, select `bmforge-containerization` and read
 Follow `pages/component-credentials.md` for all credential ownership.
 Native and container projects share `scripts/uninstall.sh`. It destroys
 owned application data, configuration and databases. Only confirmed
-`--decommission` also retires owned credentials. Keep publication and
-workload control independent.
+`--decommission` also retires owned credentials. Keep operator scripts
+out of image builds. Declare required filenames and verify Vault sources.
+Infrastructure alone delivers, verifies and retires cluster copies and
+operates K3s, pods and containers.
 
 For static diagrams and project artwork, select `bmforge-graphics` independently.
 Read `pages/component-graphics.md` and the skill's visual references. Keep

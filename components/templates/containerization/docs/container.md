@@ -25,12 +25,20 @@ with the original publication evidence. Report failures without secrets.
 
 ## Resource troubleshooting
 
+Check `container.json` first. Only a configuration object or `data: true`
+creates a resource tree. A stateless or database-only service has none.
+`scripts/credentials.sh verify` checks declared Vault sources. If a deployed
+file is missing, stale or unusable, ask infrastructure to check the delivery
+group, mounted filenames and application health. Keep cluster operations
+and operator commands out of image builds.
+
 Run `scripts/install.sh --check` or `scripts/uninstall.sh --check` as the
 resource owner. For a database, supply `--dba-file` with the private MariaDB
 client options file. Check the target, account host, ownership markers,
 mounts and effective permissions before retrying. Preserve credentials
 outside the resource tree. Uninstall permanently destroys the entire owned
-database and resource directory. Quiesce the application separately first.
+database and resource directory when selected. Infrastructure must quiesce
+the application first.
 
 Plain uninstall preserves credentials. Verify the original manifest and
 preview `scripts/uninstall.sh --decommission --check` before permanent

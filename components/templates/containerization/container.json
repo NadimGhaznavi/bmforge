@@ -4,6 +4,7 @@
   "platform": "linux/amd64",
   "test": ["python3", "-B", "-m", "unittest", "discover", "-s", "tests"],
   "smoke": ["--help"],
-  "config": {},
+  "config": null,
+  "data": false,
   "database": null
 }

@@ -10,6 +10,12 @@ Make every new project discoverable by the CMDB. Establish its application name,
 
 This process follows CMDB's [App Discovery Settings](https://github.com/NadimGhaznavi/cmdb/blob/main/pages/app-discovery.md) and individual setting guides, reviewed against `/opt/dev/cmdb/pages` on 2026-10-21. CMDB's scanner requires only a literal `VERSION`; BMForge additionally requires the release metadata and installation root below. Follow [Runtime Configuration]({{ site.baseurl }}{% link pages/runtime-configuration.md %}) to make deployment settings discoverable through constants and production JSON.
 
+The installation path and host discovery steps below apply to native
+deployments. Keep the source constants and release metadata for container
+projects. A credentials-only or container provisioner has no installed
+application to register. Infrastructure verifies the deployed image and
+effective workload separately.
+
 ## Name the Application
 
 Choose one canonical application name matching `[A-Za-z_][A-Za-z0-9_]*`. Spaces and hyphens are unsupported by application discovery. Preserve the name's capitalization in the constants filename and use its lowercase form for the package and installation directory.

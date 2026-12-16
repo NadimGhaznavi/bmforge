@@ -18,7 +18,7 @@ Display-visualization libraries are selected by requested **capability** (chart,
 
 Use the [Codex bootstrap]({{ site.baseurl }}{% link pages/codex-skills.md %}) to install selected skills under the consuming application's `.agents/skills/`. Each skill packages the relevant, immutable local reference snapshot and the authoritative contract as it was at installation. Pinned skills remain unchanged until the user approves an update; the installed manager only **checks and notifies**.
 
-Installing the Codex skills does not install an application. After requirements are known, the **installation** skill requires Codex to complete and test all three lifecycle operations before the first release, with a versioned `/opt/prod` footprint even for a custom library or client-only program. Use DevLog's frozen role-aware example only when a genuine split client/server topology is required.
+Installing the Codex skills does not install an application. After requirements are known, the **installation** skill requires Codex to complete and test all three lifecycle operations before the first release, with a versioned `/opt/prod` footprint for native installs including a custom library or client-only program. Container profiles manage only declared resources and credential sources. Use DevLog's frozen role-aware example only when a genuine split client/server topology is required.
 
 The optional [Timeline Editing component]({{ site.baseurl }}{% link pages/component-timeline.md %}) requires HTTP. Select both skills explicitly, or add timeline to a project with HTTP already pinned; the manager checks the prerequisite before writing files.
 

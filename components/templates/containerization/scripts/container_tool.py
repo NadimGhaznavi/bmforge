@@ -10,7 +10,7 @@ import subprocess
 import sys
 import tempfile
 
-BMFORGE_COMPONENT = {"id": "bmforge.containerization", "spec_version": "0.2.0"}
+BMFORGE_COMPONENT = {"id": "bmforge.containerization", "spec_version": "0.3.0"}
 ROOT = Path(__file__).resolve().parent.parent
 REGISTRY = "registry.lab.osoyalce.com"
 RUNBOOK = "docs/container.md"
@@ -25,7 +25,7 @@ def require(condition, message):
 
 def recipe(root):
     cfg = json.loads((root / "container.json").read_text())
-    require(set(cfg) == {"project", "repository", "platform", "test", "smoke", "config", "database"},
+    require(set(cfg) == {"project", "repository", "platform", "test", "smoke", "config", "data", "database"},
             "Use the documented container.json keys")
     require(re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9-]*/[A-Za-z0-9][A-Za-z0-9_.-]*", cfg["project"]),
             "Expected a GitHub owner/project")
@@ -35,7 +35,8 @@ def recipe(root):
     for key in ("test", "smoke"):
         require(isinstance(cfg[key], list) and cfg[key] and
                 all(isinstance(x, str) and x for x in cfg[key]), f"Invalid {key} argument list")
-    require(isinstance(cfg["config"], dict), "Expected a non-secret config object")
+    require(cfg["config"] is None or isinstance(cfg["config"], dict), "Expected a config object or null")
+    require(type(cfg["data"]) is bool, "Expected a boolean data declaration")
     db = cfg["database"]
     if db is not None:
         require(set(db) == {"name", "host", "account_host"} and
@@ -176,26 +177,29 @@ def database_plan(db, dba, identity, remove, creating_login=False):
     return client, statements
 
 
-def resources(cfg, action, dba_file, *, check, creating_login=False):
-    remove = action == "uninstall"
-    repo, db = cfg["repository"], cfg["database"]
+def filesystem_plan(cfg, action, dba_file):
+    """Validate just the declared paths before any SQL or filesystem change."""
+    repo = cfg["repository"]
     root = Path.home() / ".local/share/bmcontainers" / repo
-    identity = json.dumps([cfg["project"], repo, db], sort_keys=True)
     marker = root / ".bmforge-owner"
-    conf, data = root / "conf", root / "data"
-    settings = conf / f"{repo}.json"
+    settings = root / "conf" / f"{repo}.json"
+    directories = []
+    if cfg["config"] is not None:
+        directories.append(settings.parent)
+    if cfg["data"]:
+        directories.append(root / "data")
     require(root.resolve() == root and not root.is_symlink(), "Refusing redirected resource path")
     if dba_file:
-        require(db, "Unexpected --dba-file for a filesystem-only project")
         require(not dba_file.absolute().is_relative_to(root)
                 and not dba_file.resolve().is_relative_to(root),
                 "Credentials must live outside the provisioned tree")
+    owner = json.dumps([cfg["project"], repo, cfg["database"], [p.name for p in directories]], sort_keys=True)
     if action == "upgrade":
         require(root.exists(), "No installation to upgrade")
     if root.exists():
-        require(marker.is_file() and not marker.is_symlink() and marker.read_text() == identity,
+        require(marker.is_file() and not marker.is_symlink() and marker.read_text() == owner,
                 f"Unowned resource directory {root}")
-        if remove:
+        if action == "uninstall":
             # A bind mount can share the parent device. Check mount points before rmtree.
             target = str(root).replace("\\", "\\134").replace(" ", "\\040")
             for line in Path("/proc/self/mountinfo").read_text().splitlines():
@@ -203,37 +207,59 @@ def resources(cfg, action, dba_file, *, check, creating_login=False):
                 require(mount != target and not mount.startswith(target + "/"),
                         f"Unmount resources before removal: {mount}")
         else:
-            for path in (conf, data, settings):
-                require(not path.is_symlink(), f"Refusing symlink {path}")
-            require(all(not path.exists() or path.is_dir() for path in (conf, data)) and
-                    (not settings.exists() or settings.is_file()), "Invalid configuration or data path")
-    if db and action != "upgrade":
-        client, statements = database_plan(db, dba_file, identity, remove, creating_login)
+            for path in directories:
+                require(not path.is_symlink() and (not path.exists() or path.is_dir()),
+                        f"Invalid resource directory {path}")
+            if cfg["config"] is not None:
+                require(not settings.is_symlink() and (not settings.exists() or settings.is_file()),
+                        "Invalid configuration file")
+            if action == "upgrade":
+                require(all(path.is_dir() for path in directories)
+                        and (cfg["config"] is None or settings.is_file()), "Missing declared resources")
+    print(f"{action} owned tree {root} ({', '.join(path.name for path in directories)})", flush=True)
+
+    def apply():
+        if action == "uninstall":
+            if root.exists():
+                shutil.rmtree(root)
+            return
+        if not root.exists():
+            root.mkdir(parents=True, mode=0o700)
+            marker.write_text(owner)
+        root.chmod(0o700)
+        for path in directories:
+            path.mkdir(mode=0o700, exist_ok=True)
+            path.chmod(0o700)
+        if cfg["config"] is not None:
+            if not settings.exists():
+                with settings.open("x") as stream:
+                    json.dump(cfg["config"], stream, indent=2)
+                    stream.write("\n")
+            settings.chmod(0o600)
+    return apply
+
+
+def resources(cfg, action, dba_file, *, check, creating_login=False):
+    db = cfg["database"]
+    require(db or not dba_file, "Unexpected --dba-file without a database")
+    identity = json.dumps([cfg["project"], cfg["repository"], db], sort_keys=True)
+    filesystem = None
+    if cfg["config"] is not None or cfg["data"]:
+        filesystem = filesystem_plan(cfg, action, dba_file)
+    if action == "upgrade":
+        return
+    if db:
+        client, statements = database_plan(db, dba_file, identity, action == "uninstall", creating_login)
         print(f"Database {db['name']} on {db['host']} as {db['name']}@{db['account_host']}")
         for statement in statements:
             print("  ", statement.split(" VALUES")[0])
-    print(f"{'Would ' if check else ''}{action} {root}", flush=True)
-    if check or action == "upgrade":
+    if check:
         return
     if db:
         for statement in statements:
             sql(client, statement)
-    if remove:
-        if root.exists():
-            shutil.rmtree(root)
-        return
-    if not root.exists():
-        root.mkdir(parents=True, mode=0o700)
-        marker.write_text(identity)
-    root.chmod(0o700)
-    for path in (conf, data):
-        path.mkdir(mode=0o700, exist_ok=True)
-        path.chmod(0o700)
-    if not settings.exists():
-        with settings.open("x") as stream:
-            json.dump(cfg["config"], stream, indent=2)
-            stream.write("\n")
-    settings.chmod(0o600)
+    if filesystem:
+        filesystem()
 
 
 def main():

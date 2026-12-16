@@ -23,7 +23,7 @@ Always installed **for new-project bootstrap only**:
 - `bmforge-constants`: typed, domain-grouped identifiers.
 - `bmforge-localization`: English message keys and optional runtime translations.
 - `bmforge-installation`: one install, upgrade and uninstall lifecycle. Uninstall deletes owned state and preserves credentials. Confirmed `--decommission` also retires owned credentials.
-- `bmforge-credentials`: non-secret manifest, FreeIPA Vault provisioning, delivery and explicit rotation or revocation for native and container projects.
+- `bmforge-credentials`: FreeIPA Vault sources, native private files, named container inputs and explicit rotation or revocation. Infrastructure alone delivers cluster credentials and manages workloads.
 
 Optional, selected by requirement:
 - `bmforge-http`: standard-library HTTP server and optional Jinja2 display.

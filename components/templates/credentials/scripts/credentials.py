@@ -1,6 +1,5 @@
 """Provision project credentials with an existing Kerberos ticket. Never print values."""
 import argparse
-import base64
 import hashlib
 import json
 import os
@@ -11,7 +10,7 @@ import subprocess
 import sys
 import tempfile
 
-BMFORGE_COMPONENT = {"id": "bmforge.credentials", "spec_version": "0.1.0"}
+BMFORGE_COMPONENT = {"id": "bmforge.credentials", "spec_version": "0.2.0"}
 ROOT = Path(__file__).resolve().parents[1]
 PROJECT = "__PROJECT_SLUG__"
 FILE_ROOT = (Path("/etc") / PROJECT / "credentials" if os.geteuid() == 0
@@ -30,12 +29,34 @@ def unique(pairs):
     return result
 
 
+def validate_deliveries(groups, entries):
+    """Logical filenames and Vault source references only. Placement belongs to infrastructure."""
+    require(isinstance(groups, dict) and groups, "Expected nonempty delivery groups")
+    used = set()
+    for name, group in groups.items():
+        require(re.fullmatch("[a-z][a-z0-9-]{0,62}", name)
+                and isinstance(group, dict) and set(group) == {"type", "fields"}
+                and group["type"] in ("files", "tls"), "Invalid delivery group")
+        fields = group["fields"]
+        require(isinstance(fields, dict) and fields, "Missing delivery fields")
+        for field, key in fields.items():
+            require(re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,126}", field)
+                    and isinstance(key, str) and key in entries, "Invalid filename or credential reference")
+            used.add(key)
+        if group["type"] == "tls":
+            require(set(fields) == {"tls.crt", "tls.key"} and len(set(fields.values())) == 2
+                    and all(entries[key]["type"] == "external" for key in fields.values()),
+                    "TLS requires a distinct issuer-managed certificate chain and private key")
+    require(used == entries.keys(), "Every infrastructure credential must have a delivery field")
+
+
 def manifest():
     path = ROOT / "credentials.json"
     require(path.is_file() and not path.is_symlink(), "Missing regular credentials.json")
     cfg = json.loads(path.read_text(), object_pairs_hook=unique)
-    require(set(cfg) == {"project", "credentials"} and cfg["project"] == PROJECT
-            and isinstance(cfg["credentials"], dict), "Credential project or manifest mismatch")
+    require(isinstance(cfg, dict) and set(cfg) <= {"project", "credentials", "deliveries"}
+            and cfg.get("project") == PROJECT and isinstance(cfg.get("credentials"), dict),
+            "Credential project or manifest mismatch")
     entries = cfg["credentials"]
     vaults, accounts = set(), set()
     for key, item in entries.items():
@@ -54,14 +75,12 @@ def manifest():
             account = (item["name"], item["host"].lower(), item["account_host"].lower())
             require(account not in accounts, "Duplicate database account")
             accounts.add(account)
-        if "namespace" in item:
-            fields.add("namespace")
-            require(re.fullmatch(r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?", item["namespace"])
-                    and re.fullmatch("[a-z][a-z0-9-]*", PROJECT), "Invalid K3s name")
         require(set(item) == fields and re.fullmatch("[a-z][a-z0-9_-]{0,123}", item["vault"])
                 and item["vault"] not in vaults, "Invalid fields or duplicate vault")
         vaults.add(item["vault"])
-    return entries
+    if "deliveries" in cfg:
+        validate_deliveries(cfg["deliveries"], entries)
+    return entries, cfg.get("deliveries")
 
 
 def command(args, *, data=b"", fd=None, find=False):
@@ -182,51 +201,36 @@ def file_target(key, owner):
     return str(path), current, write
 
 
-def cluster_target(key, namespace, owner):
-    name = f"{PROJECT}-{key}"
-    cli = ["kubectl", "--namespace", namespace]
-    raw = command([*cli, "get", "secret", name, "--ignore-not-found", "-o", "json"])
-    metadata = {"name": name, "namespace": namespace, "annotations": {"bmforge/owner": owner}}
-    current = None
-    if raw:
-        obj = json.loads(raw)
-        meta = obj["metadata"]
-        require(meta.get("annotations", {}).get("bmforge/owner") == owner
-                and obj["type"] == "Opaque" and set(obj["data"]) == {"value"}
-                and not obj.get("immutable") and not meta.get("ownerReferences"),
-                "Refusing an unowned, shared or immutable Secret")
-        metadata = meta
-        current = base64.b64decode(obj["data"]["value"], validate=True)
-
-    def write(value):
-        if value is None:
-            if current is not None:
-                command([*cli, "delete", "secret", name, "--wait=true", "--timeout=45s"])
-        elif current != value:
-            obj = {"apiVersion": "v1", "kind": "Secret", "type": "Opaque", "metadata": metadata,
-                   "data": {"value": base64.b64encode(value).decode()}}
-            command([*cli, "replace" if raw else "create", "-f", "-"], data=json.dumps(obj).encode())
-    return f"Secret {namespace}/{name}", current, write
-
-
-def plan(key, item, action, dba_file):
+def plan(key, item, action, dba_file, *, infrastructure):
     vault, external = item["vault"], item["type"] == "external"
     if action == "retain":
-        print(f"Keep {key}, {vault} and delivered credentials")
+        print(f"Keep {key}, {vault} and existing deliveries")
         return
     identity = json.dumps([PROJECT, key, item], sort_keys=True).encode()
     owner = "bmforge-" + hashlib.sha256(identity).hexdigest()[:32]
-    target, delivered, write = (cluster_target(key, item["namespace"], owner)
-                                if "namespace" in item else file_target(key, owner))
-    current = None if external and action == "revoke" else lookup(item, owner)
-    print(f"{action} {key}: {vault} ({'external' if external else 'owned'}) -> {target}")
+    delivered = write = None
+    if not infrastructure:
+        target, delivered, write = file_target(key, owner)
+        print(f"Private credential file {target}")
     if external and action == "revoke":
-        print(f"Keep issuer-owned vault {vault}. Remove delivery only")
+        print(f"Keep issuer-owned vault {vault}")
+        return (lambda: write(None)) if write else None
+    current = lookup(item, owner)
+    print(f"{action} {key} from {vault} ({'external' if external else 'owned'})")
     if action == "status":
-        print("missing" if current is None else "ready" if current == delivered else "delivery differs")
+        if current is None:
+            print("missing")
+        elif infrastructure:
+            print("Vault source present")
+        else:
+            print("ready" if current == delivered else "delivery differs")
         return
     if action == "verify":
-        require(current and current == delivered, "Missing or inconsistent delivery")
+        require(current, "Missing source vault")
+        if not infrastructure:
+            require(current == delivered, "Missing or inconsistent delivery")
+        elif item["type"] == "mariadb":
+            require(re.fullmatch(rb"[a-f0-9]{64}", current), "Incomplete database credential rotation")
         return
     if action == "rotate":
         require(current and not external, "Only an existing owned secret can be rotated")
@@ -243,8 +247,9 @@ def plan(key, item, action, dba_file):
         if action == "revoke":
             if db:
                 db(None)
-            write(None)
-            if current and not external:
+            if write:
+                write(None)
+            if current:
                 command(["ipa", "vault-del", vault, "--shared"])
             return
         value = selected
@@ -260,19 +265,37 @@ def plan(key, item, action, dba_file):
             db(value)
             if action == "rotate" or current != selected:
                 vault_data(vault, value)
-        write(value)
+        if write:
+            write(value)
     return apply
 
 
-def prepare(action, dba_file=None, key=None, *, expected_database=None):
-    entries = manifest()
-    if expected_database:
-        require(any(item["type"] == "mariadb" and all(item[k] == v for k, v in expected_database.items())
-                    for item in entries.values()), "Declare the exact container database login in credentials.json")
+def prepare(action, dba_file=None, key=None, *, expected_database=None, infrastructure=None):
+    entries, groups = manifest()
+    if entries and infrastructure is not None:
+        require(infrastructure == bool(groups), "Credential delivery does not match the installation profile")
+    if groups:
+        for name, group in groups.items():
+            for field, source in group["fields"].items():
+                if key is None or key == source:
+                    print(f"Infrastructure delivery {name}/{field} from {source}")
+        print("Infrastructure owns delivery and verification. No deployed copies are checked or changed here.")
+    if infrastructure:
+        logins = [item for item in entries.values() if item["type"] == "mariadb"]
+        if expected_database:
+            require(len(logins) == 1 and all(logins[0][k] == v for k, v in expected_database.items()),
+                    "Declare the exact container database login in credentials.json")
+        else:
+            require(not logins, "A dedicated database login requires a matching container recipe")
     if key is not None:
         require(key in entries, "Unknown credential")
         entries = {key: entries[key]}
-    return [plan(name, item, action, dba_file) for name, item in entries.items()]
+    steps = []
+    for name, item in entries.items():
+        step = plan(name, item, action, dba_file, infrastructure=bool(groups))
+        if step is not None:
+            steps.append(step)
+    return steps
 
 
 def confirm(action):
