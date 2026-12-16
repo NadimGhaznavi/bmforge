@@ -24,6 +24,7 @@ Always installed **for new-project bootstrap only**:
 - `bmforge-localization`: English message keys and optional runtime translations.
 - `bmforge-installation`: one install, upgrade and uninstall lifecycle. Uninstall deletes owned state and preserves credentials. Confirmed `--decommission` also retires owned credentials.
 - `bmforge-credentials`: non-secret manifest, FreeIPA Vault provisioning, delivery and explicit rotation or revocation for native and container projects.
+- `bmforge-up-docs`: Unified Process Documentation. Trace use cases through analysis and design to project files and checks. New projects receive an editable `docs/up/README.md` and one scenario per selected skill.
 
 Optional, selected by requirement:
 - `bmforge-http`: standard-library HTTP server and optional Jinja2 display.
@@ -71,10 +72,16 @@ Implementation permission does not authorize commits, pushes or deployments.
    ```
 
    Omit `--components` for a baseline-only project. Prefer `--source "$HOME/.cache/bmforge-upstream"` when that local BMForge checkout exists and is clean; otherwise the first bootstrap can clone BMForge `main` once. No app code, services, databases or deployments are generated.
-4. Verify the resulting `AGENTS.md`, pinned skills, `.agents/bmforge/lock.json`, local manager and release scaffold. Report the installed skills and pinned revision. The scaffold prepares, but **does not run**, release or deployment operations.
+4. Verify the resulting `AGENTS.md`, pinned skills, `.agents/bmforge/lock.json`, local manager, release scaffold and `docs/up/` scenarios. Report the installed skills and pinned revision. The scaffold prepares, but **does not run**, release or deployment operations.
 5. Commit or push nothing without user authorization. After the user reviews and commits the scaffold on local `main`, a separately approved `python3 .agents/bmforge/manage.py setup-branches --project . --dry-run` may be followed by `setup-branches` to create local `dev` and a feature branch. No remote refs or releases are created automatically.
 
 ## Attach skills to an existing project
+
+An existing project can explicitly select `bmforge-up-docs` on its own.
+Attachment and subsequent additions to attached projects only pin assets.
+When authorized to document the application, run
+`python3 .agents/bmforge/manage.py docs --project .` to create missing
+starters offline, then apply the skill to the agreed scenarios.
 
 An existing project can explicitly select `bmforge-installation` and
 `bmforge-credentials` to adopt the lifecycle. Attachment only pins guidance
@@ -95,6 +102,8 @@ Existing applications keep their own architecture, coding guidelines, dependenci
 4. Subsequent `add` and read-only `check` work for attached projects. `setup-branches` is **new-project-only**; never run it on an established repository. Attachment never authorizes remote access, production changes, application edits, commits, pushes or deployments.
 
 ## Subsequent work
+
+- In a bootstrapped project, `add` creates a new editable scenario for each new skill. Explain this before setup. Preserve existing pages. Follow `bmforge-up-docs` to bind the scenario to actual project code and tests during implementation.
 
 - When the user requests another component for a BMForge-managed project (new or attached), explain it and obtain explicit permission to add it before using `python3 .agents/bmforge/manage.py add --project . --components <selected-name>`. Refuse to overwrite installed skills. The user need not know manager syntax.
 - Before the first BMForge-derived edit in a Codex session, use `python3 .agents/bmforge/manage.py check --project .` for Git-based **offline update discovery** against the clean cached `~/.cache/bmforge-upstream` source. It never fetches or upgrades. For projects that forbid Git entirely, use `python3 .agents/bmforge/manage.py verify --project .` instead; it verifies locally pinned files and the manager using hashes **without Git, network or writes**, but makes **no claim about upstream currency**. A missing or stale cache does not invalidate installed skills.

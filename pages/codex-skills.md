@@ -48,11 +48,26 @@ Open Codex in an established Git repository and enter `$bmforge`. Choose only th
 
 The pinned manager offers two read-only checks: `python3 .agents/bmforge/manage.py verify --project .` confirms **local hashes only, without Git or network**, while `... check --project .` also uses Git to compare against a separately refreshed local BMForge cache. Neither changes pins or application files.
 
-New projects pin five core skills for project structure, constants,
-localization, installation and [credentials]({{ site.baseurl }}{% link pages/component-credentials.md %}).
+New projects pin six core skills for project structure, constants,
+localization, installation, [credentials]({{ site.baseurl }}{% link pages/component-credentials.md %})
+and [Unified Process Documentation]({{ site.baseurl }}{% link pages/component-up-docs.md %}).
 They include an empty `credentials.json` and `scripts/credentials.sh`.
 An existing project can select `bmforge-installation,bmforge-credentials`
 explicitly. Attachment leaves existing scripts and infrastructure untouched.
+
+## 4. Review a scenario
+
+Open `docs/up/README.md` and choose a goal. Try asking Codex, “Use
+`$bmforge-up-docs` to trace a rejected edit back to the use case. Show
+me where the design and code disagree. Leave the files unchanged.”
+
+New projects receive an editable page for each selected skill. Adding a
+component creates its page. Existing projects can attach `bmforge-up-docs`
+alone, then authorize `python3 .agents/bmforge/manage.py docs --project .`
+to create missing pages from local pins. Edit the project copies, keeping
+the pinned templates intact.
+
+## Other components
 
 Select [`bmforge-containerization`]({{ site.baseurl }}{% link pages/component-containerization.md %})
 independently for Podman builds and BMConHub publication. It bundles the
