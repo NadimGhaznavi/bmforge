@@ -9,6 +9,8 @@ permalink: /CHANGELOG/
 
 ## [Unreleased]
 
+## [0.27.0] - 2026-12-16 @ 04:33
+
 ### Summary
 
 Architects can follow a use case through analysis and design to the project
