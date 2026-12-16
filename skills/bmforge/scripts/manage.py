@@ -130,6 +130,7 @@ GITHUB_PAGES_ASSETS = {
 }
 GITHUB_PAGES_GUIDES = ("pages/github-pages-publishing.md",
                       "pages/multilingual-documentation.md")
+CREDENTIAL_EXAMPLE = "skills/bmforge-credentials/examples/relay.json"
 CREDENTIAL_FILES = {
     "assets/" + path: "components/templates/credentials/" + path for path in (
         "credentials.json", "scripts/credentials.py", "scripts/credentials.sh",
@@ -249,6 +250,7 @@ def bundle(source, name):
             files["references/" + Path(guide).name] = guide
     if name == "bmforge-credentials":
         files.update(CREDENTIAL_FILES)
+        files["examples/relay.json"] = CREDENTIAL_EXAMPLE
     if name == "bmforge-containerization":
         files.update(CONTAINER_FILES)
     if name == "bmforge-graphics":
@@ -376,8 +378,10 @@ also follows the pinned `bmforge-constants`, `bmforge-localization`,
 `bmforge-installation` and `bmforge-credentials` skills. Always centralize programmatic identifiers, prepare
 English localization keys from its first user-facing feature, and implement
 the installation lifecycle for the actual application before the first release.
-Declare credentials in credentials.json without values. Provision through
-scripts/credentials.sh. Use scripts/uninstall.sh for native and container
+Declare credential sources and required filenames in credentials.json without
+values or cluster settings. Use scripts/credentials.sh on the provisioner.
+Infrastructure alone manages cluster delivery and workloads. Keep operator
+scripts out of image builds. Use scripts/uninstall.sh for native and container
 removal. It destroys owned data and configuration. Only --decommission
 also revokes owned credentials after confirmation. Preview with --check.
 Add translations only when requested, never by guessing. Invoke other
@@ -416,8 +420,10 @@ Maintain one Summary heading per section. Follow the pinned
 Bootstrap provided `scripts/new-release.sh` with metadata, changelog and
 deployment-disabled install/upgrade/uninstall stubs. Complete and test these
 stubs through `bmforge-installation` once the application topology is known.
-Every successful installation must create the application-owned BASE_DIR and
-last-successful `.deployment-version`, even for a client or custom library.
+Every successful native installation must create the application-owned
+BASE_DIR and last-successful `.deployment-version`, even for a client or
+custom library. Container profiles skip this native footprint. For a stateless
+workload with only credential sources, use `INSTALLATION_PROFILE = "credentials-only"`.
 Do not run release or deployment tools, commit, tag or push without explicit
 user authorization. Once the user reviews and commits the scaffold on local
 main, use `python3 .agents/bmforge/manage.py setup-branches --project . --dry-run`

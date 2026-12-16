@@ -4,7 +4,7 @@ lang: en
 locale: en-US
 language_name: English
 component_id: "bmforge.containerization"
-spec_version: "0.2.0"
+spec_version: "0.3.0"
 spec_status: "draft"
 translation_key: bmforge-component-containerization
 ---
@@ -14,7 +14,10 @@ translation_key: bmforge-component-containerization
 Select `bmforge-containerization` independently. Sally builds an image from
 an existing GitHub release tag, publishes it to BMConHub and records its
 provenance. Publication never provisions or uninstalls resources.
-This skill has no K3s client, workload lifecycle or deployment step.
+The application supplies its runtime payload and health interface.
+Infrastructure alone manages K3s, Secrets, workloads, pods and containers.
+A local, isolated Podman smoke test only exercises the release image.
+Never invoke operator installation or credential commands inside a build.
 
 ## Project files
 
@@ -24,7 +27,7 @@ project owns the following inputs and supplies its own Containerfile.
 
 | Project file | Purpose |
 | --- | --- |
-| `container.json` | One GitHub `owner/project`, lowercase image repository, platform, test command, smoke arguments, initial non-secret configuration and optional database |
+| `container.json` | One GitHub `owner/project`, lowercase image repository, platform, test command, smoke arguments, optional configuration, data directory and database |
 | `Containerfile` and `.containerignore` | Digest-pinned base, locked dependencies, explicit runtime payload, unprivileged entry point and no credentials or developer files |
 | `docs/container.md` | Diagnostic runbook linked to the exact source commit in the catalog |
 | `scripts/container_tool.py` | Standard implementation and literal component marker |
@@ -80,12 +83,21 @@ tags, missing evidence or changed inputs manually. Never overwrite a tag.
 
 ## Install and uninstall
 
-Run independently on the Linux host as the resource owner. The resource
-directory is `~/.local/share/bmcontainers/REPOSITORY/`. It holds a private
-`data/` directory, initial `conf/REPOSITORY.json` and an ownership marker.
-Provisioning preserves existing settings and data. External credentials
-remain in their original private stores. Never place credentials in this
-tree or the recipe.
+Run independently on the Linux provisioner as the resource owner. Choose
+each resource explicitly in `container.json`.
+
+| Field | Default | When selected |
+| --- | --- | --- |
+| `config` | `null` | A JSON object, including `{}`, seeds `conf/REPOSITORY.json` once. |
+| `data` | `false` | `true` creates a private persistent `data/` directory. |
+| `database` | `null` | A database object selects a dedicated schema and grants. |
+
+Only configuration or data creates `~/.local/share/bmcontainers/REPOSITORY/`.
+Its ownership marker binds the project, repository, database and selected
+directories. Preserve existing settings and data during provisioning. Retire
+owned resources using the original declaration before removing it. Keep
+credentials outside this tree and the recipe. A stateless service and a
+database-only service both leave the local filesystem free of resource trees.
 
 ```sh
 scripts/install.sh --check
@@ -95,8 +107,7 @@ scripts/uninstall.sh --check
 scripts/uninstall.sh --decommission --check
 ```
 
-Set `database` to `null` for a filesystem-only project. For a dedicated
-MariaDB schema, replace that value with an object like this one.
+For a dedicated MariaDB schema, set `database` to the following shape.
 
 ```json
 {
@@ -107,8 +118,10 @@ MariaDB schema, replace that value with an object like this one.
 ```
 
 Use the [installation lifecycle]({{ site.baseurl }}{% link pages/component-installation.md %})
-with `CONTAINER_RESOURCES = True`. Match the repository to the credential
-project. For a database, declare the same three fields in one `mariadb`
+with `INSTALLATION_PROFILE = "container"` for recipe-managed resources.
+With credentials alone, `"credentials-only"` needs only the baseline skills.
+Match the repository to the credential project. Declare required filenames
+in `deliveries`. For a database, declare the same three fields in one `mariadb`
 entry in [credentials.json]({{ site.baseurl }}{% link pages/component-credentials.md %}).
 Supply `--dba-file /absolute/path/to/private.cnf` on install, provisioning
 and uninstall, including previews. Use operator-owned mode 0600 options
@@ -121,8 +134,8 @@ and grants SELECT, INSERT, UPDATE and DELETE. Use a lowercase alphanumeric
 schema name beginning with a letter to avoid grant wildcards. Table definitions
 and migrations belong to the application. `scripts/provision.sh` runs only
 the resource step with an existing login. Upgrade checks the existing
-resource identity and credential delivery without provisioning or changing
-the workload.
+local resource identity and Vault sources. Infrastructure separately
+checks deployed credentials and workload health.
 
 **Uninstall destroys the dedicated database and all owned files.** Stop
 writers and unmount separately. Check the inventory, then run
@@ -151,7 +164,8 @@ Ask before extending the inventory.
    rejection of missing tags, unknown registry state or mismatched receipts.
 3. Simulate a recorder outage. A repeat must record the original digest
    without a second build or push. Confirm that publication never provisions.
-4. Prove both checks are read-only. Provision twice, retain edited settings,
+4. Test stateless, configuration-only, data-only and database-only recipes.
+   Prove checks are read-only. Provision twice, retain edited settings,
    uninstall twice, verify the entire owned database and tree are gone, then
    reprovision using the retained login. Refuse unowned paths and schemas. Verify delayed decommission and cancellation.
 5. In a separately authorized disposable environment, verify the pinned image,

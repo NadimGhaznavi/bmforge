@@ -9,6 +9,21 @@ permalink: /decisions/
 
 # BMForge decision record
 
+## 2026-12-16 — Infrastructure owns cluster delivery and workloads
+
+Applications declare Vault sources, logical groups and the filenames they
+consume. Authorized provisioners manage owned sources and validate issuer
+inputs. Source ownership is independent of who delivers the files.
+Infrastructure alone creates, verifies, refreshes and retires K3s Secrets
+and operates the cluster, pods and containers. A source check cannot prove
+that a running workload received a credential.
+
+Keep image assembly separate from operator commands. The five baseline
+skills support a stateless workload with credentials alone. Select the
+container recipe for publication or explicit resources. Create configuration,
+data and dedicated schemas only when declared. Ordinary uninstall preserves
+credentials. Decommission retires only owned sources after confirmation.
+
 ## 2026-12-15 — One uninstall path and a separate credential lifetime
 
 Adopt `bmforge.credentials` as the fifth baseline skill. Keep a non-secret

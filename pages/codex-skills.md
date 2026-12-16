@@ -51,6 +51,9 @@ The pinned manager offers two read-only checks: `python3 .agents/bmforge/manage.
 New projects pin five core skills for project structure, constants,
 localization, installation and [credentials]({{ site.baseurl }}{% link pages/component-credentials.md %}).
 They include an empty `credentials.json` and `scripts/credentials.sh`.
+A stateless relay can use `credentials-only` and the pinned
+`bmforge-credentials/examples/relay.json` as a guide. Infrastructure
+handles delivery and workloads.
 An existing project can select `bmforge-installation,bmforge-credentials`
 explicitly. Attachment leaves existing scripts and infrastructure untouched.
 

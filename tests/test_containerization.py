@@ -59,21 +59,8 @@ if tool == "ipa":
         vault.unlink()
     else:
         raise AssertionError(args)
-elif tool == "kubectl":
-    assert option("--namespace") == "tools"
-    secret = home / "secret"
-    if "get" in args:
-        if secret.exists():
-            print(secret.read_text())
-    elif "create" in args or "replace" in args:
-        assert ("replace" in args) == secret.exists()
-        obj = json.load(sys.stdin)
-        assert obj["metadata"]["name"] == "example-token"
-        secret.write_text(json.dumps(obj))
-    elif "delete" in args:
-        secret.unlink()
-    else:
-        raise AssertionError(args)
+elif tool in ("kubectl", "k3s", "helm"):
+    sys.exit("Unexpected infrastructure operation")
 elif tool == "curl":
     assert "--cert" in args and "--key" in args and "--cacert" in args
     assert args[-1].endswith("/v2/example/manifests/v1.2.3")
@@ -164,20 +151,22 @@ class ContainerizationTests(unittest.TestCase):
             path.write_text(path.read_text().replace("__PROJECT_NAME__", "Example")
                             .replace("__PROJECT_SLUG__", "example")
                             .replace("DEPLOYMENT_READY = False", "DEPLOYMENT_READY = True")
-                            .replace("CONTAINER_RESOURCES = False", "CONTAINER_RESOURCES = True"))
+                            .replace('INSTALLATION_PROFILE = "native"', 'INSTALLATION_PROFILE = "container"'))
         # Keep test delivery inside the fixture even when run by root.
         helper = self.app / "scripts/credentials.py"
         helper.write_text(helper.read_text().replace('if os.geteuid() == 0', 'if False'))
         self.credentials = self.app / "credentials.json"
         self.config = self.app / "container.json"
         self.cfg = json.loads(self.config.read_text())
+        self.cfg.update(config={}, data=True)
+        self.config.write_text(json.dumps(self.cfg))
         self.state = self.home / ".local/share/bmcontainers/example"
         self.dba = self.home / "client.cnf"
         self.dba.write_text("[client]\npassword=private-sentinel\n")
         self.dba.chmod(0o600)
         tools = self.home / "tools"
         tools.mkdir()
-        for name in ("podman", "record-publication", "mariadb", "curl", "ipa", "kubectl"):
+        for name in ("podman", "record-publication", "mariadb", "curl", "ipa", "kubectl", "k3s", "helm"):
             command = tools / name
             command.write_text(LAB_CLI)
             command.chmod(0o755)
@@ -191,10 +180,14 @@ class ContainerizationTests(unittest.TestCase):
         self.assertEqual(result.returncode == 0, success, result.stderr + result.stdout)
         self.assertNotIn("private-sentinel", result.stderr + result.stdout + self.log())
         self.assertNotIn("secret-diagnostic", result.stderr + result.stdout)
+        self.assertNotRegex(self.log(), r"(?m)^(kubectl|k3s|helm)\b")
         return result
 
-    def declare(self, entries):
-        self.credentials.write_text(json.dumps({"project": "example", "credentials": entries}))
+    def declare(self, entries, deliveries=None):
+        manifest = {"project": "example", "credentials": entries}
+        if deliveries is not None:
+            manifest["deliveries"] = deliveries
+        self.credentials.write_text(json.dumps(manifest))
 
     def log(self):
         path = self.home / "calls"
@@ -224,7 +217,8 @@ class ContainerizationTests(unittest.TestCase):
         self.cfg["database"] = {"name": "example", "host": "db.example.org",
                                 "account_host": "192.0.2.4"}
         self.config.write_text(json.dumps(self.cfg))
-        self.declare({"db": {"type": "mariadb", "vault": "example-db", **self.cfg["database"]}})
+        self.declare({"db": {"type": "mariadb", "vault": "example-db", **self.cfg["database"]}},
+                     {"database": {"type": "files", "fields": {"password": "db"}}})
         return "--dba-file", self.dba
 
     def test_publish_resumes_recording_from_receipt(self):
@@ -243,6 +237,7 @@ class ContainerizationTests(unittest.TestCase):
         self.assertIn("--runbook docs/container.md", log)
         self.assertFalse(self.state.exists())
         self.assertNotIn("mariadb", log)
+        self.assertNotIn("ipa ", log)
         digest = self.home / ".local/state/bmconhub/publications/example" / TAG / "digest"
         digest.write_text("invalid")
         self.invoke("publish-container", TAG, success=False)
@@ -349,8 +344,7 @@ class ContainerizationTests(unittest.TestCase):
         self.assertNotIn("CREATE", self.log())
         self.invoke("install", *args)
         original = vault.read_text()
-        self.assertEqual(target.read_text(), original)
-        self.assertEqual(target.stat().st_mode & 0o777, 0o600)
+        self.assertFalse(target.exists())
         self.invoke("install", *args)
         self.assertEqual(self.log().count("CREATE USER"), 1)
         self.assertEqual(self.log().count("ipa vault-archive"), 1)
@@ -375,7 +369,7 @@ class ContainerizationTests(unittest.TestCase):
         self.assertFalse(self.state.exists())
         self.assertFalse((self.home / "schema").exists())
         self.assertTrue((self.home / "verifier").exists())
-        self.assertEqual(target.read_text(), original)
+        self.assertEqual(vault.read_text(), original)
         outage.unlink()
         self.invoke("install", *args)
         self.assertEqual(vault.read_text(), original)
@@ -445,6 +439,9 @@ class ContainerizationTests(unittest.TestCase):
         self.invoke("credentials", "provision")
         vault = self.home / "example-api"
         value = vault.read_text()
+        local = self.home / ".config/bmcredentials/example/api/value"
+        self.assertEqual(local.stat().st_mode & 0o777, 0o600)
+        self.assertEqual(local.read_text(), value)
         self.invoke("credentials", "verify")
         self.invoke("credentials", "rotate", success=False)
         self.invoke("credentials", "rotate", "--key", "api", "--check")
@@ -460,32 +457,144 @@ class ContainerizationTests(unittest.TestCase):
         self.assertFalse(vault.exists())
         self.invoke("credentials", "verify", success=False)
 
-    def test_external_vault_k3s_delivery_keeps_provider_and_rejects_foreign_secret(self):
+    def test_stateless_relay_requires_only_baseline_and_does_not_operate_delivery(self):
+        # Operate from the core scaffold without an image recipe, workload or container helper.
+        installer = self.app / "scripts/install.py"
+        installer.write_text(installer.read_text().replace('INSTALLATION_PROFILE = "container"',
+                                                          'INSTALLATION_PROFILE = "credentials-only"'))
+        (self.app / "scripts/container_tool.py").unlink()
+        self.config.unlink()
+        fixture = json.loads((ROOT / "skills/bmforge-credentials/examples/relay.json").read_text())
+        entries, groups = fixture["credentials"], fixture["deliveries"]
+        for key, source in entries.items():
+            vault = self.home / source["vault"]
+            vault.write_text("private-sentinel-" + key)
+            vault.with_suffix(".desc").write_text("issuer")
+        # A separately owned generated credential exercises delayed decommission.
+        entries["signing"] = {"type": "secret", "vault": "example-signing"}
+        groups["application"] = {"type": "files", "fields": {"key": "signing"}}
+        self.declare(entries, groups)
+        secret = self.home / "example-signing"
+        preview = self.invoke("install", "--check")
+        self.assertIn("gmail/msmtprc from gmail", preview.stdout)
+        for name in ("primary", "backup"):
+            self.assertIn(f"{name}/tls.crt from {name}-cert", preview.stdout)
+            self.assertIn(f"{name}/tls.key from {name}-key", preview.stdout)
+        self.assertFalse(secret.exists())
+        self.invoke("install", "--dba-file", self.dba, success=False)
+        self.invoke("install")
+        original = secret.read_text()
+        self.invoke("install")
+        self.assertEqual(self.log().count("ipa vault-archive"), 1)
+        self.assertEqual(self.log().count("ipa vault-add"), 1)
+        result = self.invoke("upgrade")
+        self.assertIn("Infrastructure owns delivery", result.stdout)
+        self.assertNotIn("ready", self.invoke("credentials", "status").stdout)
+        missing = self.home / "relay-primary-key.desc"
+        missing.unlink()
+        self.invoke("upgrade", success=False)
+        missing.write_text("issuer")
+        (self.home / "ipa-offline").touch()
+        self.invoke("uninstall")
+        self.assertEqual(secret.read_text(), original)
+        (self.home / "ipa-offline").unlink()
+        self.invoke("install")
+        self.assertEqual(original, secret.read_text())
+        self.invoke("uninstall")
+        self.invoke("uninstall", "--decommission", "--check")
+        self.invoke("uninstall", "--decommission", answer="cancel\n", success=False)
+        self.assertTrue(secret.exists())
+        self.invoke("uninstall", "--decommission", answer="example\n")
+        self.invoke("uninstall", "--decommission", answer="example\n")
+        self.assertFalse(secret.exists())
+        self.assertEqual(self.log().count("ipa vault-del"), 1)
+        for key, source in entries.items():
+            if source["type"] == "external":
+                self.assertEqual((self.home / source["vault"]).read_text(), "private-sentinel-" + key)
+        self.assertFalse(self.state.exists())
+        self.assertFalse((self.home / ".config").exists())
+        self.assertNotIn(original, self.log())
+        self.assertNotIn("mariadb", self.log())
+        self.assertNotIn("podman", self.log())
+
+    def test_delivery_contract_is_validated_before_provider_access(self):
+        entries = {"cert": {"type": "external", "vault": "chain"},
+                   "key": {"type": "external", "vault": "key"}}
+        for group in ({"type": "tls", "fields": {"tls.crt": "cert"}},
+                      {"type": "tls", "fields": {"tls.crt": "cert", "tls.key": "cert"}},
+                      {"type": "tls", "fields": {"tls.crt": "cert", "tls.key": "missing"}},
+                      {"type": "files", "fields": {"../token": "cert", "key": "key"}},
+                      {"type": "files", "fields": {"cert": "cert", "key": "key"}, "namespace": "test"},
+                      {"type": "files", "fields": {"cert": "cert"}},
+                      {"type": "files", "fields": {}}, {"type": "unknown", "fields": {}}):
+            with self.subTest(group=group):
+                self.declare(entries, {"server": group})
+                self.invoke("install", success=False)
         self.declare({"token": {"type": "external", "vault": "issued-token", "namespace": "tools"}})
+        self.invoke("credentials", "provision", success=False)
+        self.declare(entries)
+        self.invoke("install", success=False)
+        self.assertEqual(self.log(), "")
+        self.assertFalse(self.state.exists())
+
+    def test_container_rejects_unselected_login_before_provisioning_or_cleanup(self):
+        self.database()
+        self.cfg["database"] = None
+        self.config.write_text(json.dumps(self.cfg))
+        self.invoke("install", success=False)
+        self.invoke("uninstall", "--decommission", answer="example\n", success=False)
+        self.assertEqual(self.log(), "")
+        self.assertFalse(self.state.exists())
+
+    def test_native_external_revocation_removes_only_private_copy(self):
+        self.declare({"token": {"type": "external", "vault": "issued-token"}})
         vault = self.home / "issued-token"
         vault.write_text("private-sentinel")
         (self.home / "issued-token.desc").write_text("issuer")
-        secret = self.home / "secret"
-        self.invoke("install", "--check")
-        self.assertFalse(secret.exists())
-        self.invoke("install")
-        self.invoke("install")
-        self.assertEqual(self.log().count("tools create"), 1)
-        self.invoke("credentials", "verify")
+        self.invoke("credentials", "provision")
+        local = self.home / ".config/bmcredentials/example/token/value"
+        self.assertEqual(local.read_bytes(), vault.read_bytes())
         self.invoke("credentials", "rotate", "--key", "token", success=False)
-        original = secret.read_text()
-        obj = json.loads(original)
-        obj["metadata"]["annotations"].clear()
-        secret.write_text(json.dumps(obj))
-        self.invoke("uninstall", "--decommission", answer="example\n", success=False)
-        self.assertTrue(self.state.exists())
-        secret.write_text(original)
-        self.invoke("uninstall")
-        self.assertTrue(secret.exists())
-        self.invoke("uninstall", "--decommission", answer="example\n")
-        self.assertFalse(secret.exists())
+        self.invoke("credentials", "revoke", "--key", "token", answer="example\n")
+        self.assertFalse(local.exists())
         self.assertTrue(vault.exists())
         self.assertNotIn("vault-del", self.log())
+
+    def test_resource_selection_requires_explicit_types_and_matching_ownership(self):
+        for config, data in ((False, False), (None, "false"), (None, 1)):
+            self.config.write_text(json.dumps(dict(self.cfg, config=config, data=data)))
+            self.invoke("install", success=False)
+            self.assertFalse(self.state.exists())
+        self.config.write_text(json.dumps(self.cfg))
+        self.invoke("install")
+        self.config.write_text(json.dumps(dict(self.cfg, data=False)))
+        self.invoke("uninstall", success=False)
+        self.assertTrue((self.state / "data").is_dir())
+
+    def test_recipe_provisions_only_declared_resources(self):
+        for config, data in ((None, False), ({}, False), (None, True)):
+            with self.subTest(config=config, data=data):
+                self.cfg.update(config=config, data=data)
+                self.config.write_text(json.dumps(self.cfg))
+                self.invoke("provision", "--check")
+                self.assertFalse(self.state.exists())
+                self.invoke("install")
+                self.invoke("upgrade")
+                self.assertEqual(self.state.exists(), config is not None or data)
+                self.assertEqual((self.state / "conf/example.json").exists(), config is not None)
+                self.assertEqual((self.state / "data").exists(), data)
+                self.invoke("uninstall")
+                self.assertFalse(self.state.exists())
+        self.cfg.update(data=False, config=None)
+        args = self.database()
+        (self.home / "no-login").touch()
+        self.invoke("install", *args)
+        self.assertTrue((self.home / "schema").exists())
+        self.assertFalse(self.state.exists())
+        self.invoke("upgrade")
+        self.invoke("uninstall", "--decommission", *args, answer="example\n")
+        self.assertFalse((self.home / "schema").exists())
+        self.assertFalse((self.home / "verifier").exists())
 
     def test_rejects_literal_values_and_duplicate_keys(self):
         self.declare({"api": {"type": "secret", "vault": "api", "value": "private-sentinel"}})

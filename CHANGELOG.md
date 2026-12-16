@@ -9,6 +9,28 @@ permalink: /CHANGELOG/
 
 ## [Unreleased]
 
+### Summary
+
+Container projects declare the credential files they need. Infrastructure
+delivers them and operates the workload. Stateless services can use the
+standard operator commands without installing anything on the provisioner.
+
+### Added
+
+- Add a pinned relay example with a named Gmail configuration and two
+  independent TLS pairs. Test repeat provisioning, missing sources, offline
+  uninstall, reuse and delayed decommission without cluster access.
+
+### Changed
+
+- Credentials 0.2.0 validates named delivery groups and FreeIPA Vault
+  sources. Native installations still verify private file contents.
+  Application scripts no longer read, write or delete Kubernetes Secrets.
+- Installation 0.3.0 separates native, credentials-only and container
+  profiles. Keep image assembly independent of operator commands.
+- Containerization 0.3.0 makes configuration, persistent data and the
+  dedicated database independent choices. The default recipe creates none.
+
 ## [0.26.0] - 2026-12-15 @ 18:21
 
 ### Summary

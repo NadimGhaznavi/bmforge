@@ -11,13 +11,14 @@ import subprocess
 import tempfile
 
 
-BMFORGE_COMPONENT = {"id": "bmforge.installation", "spec_version": "0.2.0"}
+BMFORGE_COMPONENT = {"id": "bmforge.installation", "spec_version": "0.3.0"}
 
 PROJECT_NAME = "__PROJECT_NAME__"
 # Turn this on only after implementing the project's full deployment contract.
 DEPLOYMENT_READY = False
-# Select this profile only for a container resource owner. No workload control.
-CONTAINER_RESOURCES = False
+# "native" installs a payload. "credentials-only" needs just the baseline.
+# "container" adds the optional resource recipe. None controls workloads.
+INSTALLATION_PROFILE = "native"
 # Exclusive application trees under BASE_DIR, separate from copied source.
 STATE_DIRS = ("conf", "data")
 COPY_TREES = ("__PROJECT_SLUG__", "scripts")
@@ -334,7 +335,8 @@ def lifecycle(args):
             'uninstall': 'revoke' if args.decommission else 'retain'}[args.action]
     root = Path(__file__).resolve().parents[1]
     database = None
-    if CONTAINER_RESOURCES:
+    resources = None
+    if INSTALLATION_PROFILE == 'container':
         container = load_helper('container_tool')
         cfg = container.recipe(root)
         database = cfg['database']
@@ -344,7 +346,7 @@ def lifecycle(args):
         def resources(check):
             container.resources(cfg, args.action, args.dba_file, check=check,
                                 creating_login=check and args.action == 'install')
-    else:
+    elif INSTALLATION_PROFILE == 'native':
         native = Installation(root)
         # A non-root preview must inventory the same files as the root operation.
         credentials.FILE_ROOT = Path('/etc') / credentials.PROJECT / 'credentials'
@@ -354,10 +356,18 @@ def lifecycle(args):
         def resources(check):
             native.apply(args.action, check=check)
 
+    elif INSTALLATION_PROFILE == 'credentials-only':
+        if args.dba_file:
+            raise ValueError("Unexpected --dba-file without a database")
+    else:
+        raise ValueError("Unknown installation profile")
+
     # Check both sides before changing either. Credential ownership lives
     # outside the installed payload so decommission also works after removal.
-    resources(True)
-    steps = credentials.prepare(mode, args.dba_file, expected_database=database)
+    if resources:
+        resources(True)
+    steps = credentials.prepare(mode, args.dba_file, expected_database=database,
+                                infrastructure=INSTALLATION_PROFILE != 'native')
     if args.check:
         return
     if args.decommission:
@@ -365,7 +375,8 @@ def lifecycle(args):
     if mode == 'provision':
         for apply in steps:
             apply()
-    resources(False)
+    if resources:
+        resources(False)
     if mode == 'revoke':
         for apply in steps:
             apply()
@@ -381,9 +392,9 @@ def main() -> int:
     args = parser.parse_args()
     if args.decommission and args.action != 'uninstall':
         parser.error('--decommission requires uninstall')
-    if not CONTAINER_RESOURCES and not args.check and os.geteuid() != 0:
+    if INSTALLATION_PROFILE == 'native' and not args.check and os.geteuid() != 0:
         parser.error('Run deployment as root; --check and --help do not require root')
-    if CONTAINER_RESOURCES:
+    if INSTALLATION_PROFILE != 'native':
         os.umask(0o077)
     try:
         lifecycle(args)

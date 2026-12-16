@@ -59,7 +59,7 @@ class SkillBootstrapTests(unittest.TestCase):
         for original in (*module.RELEASE_TEMPLATES.values(),
                          *module.GITHUB_PAGES_ASSETS.values(),
                          *module.CONTAINER_FILES.values(),
-                         *module.CREDENTIAL_FILES.values(),
+                         *module.CREDENTIAL_FILES.values(), module.CREDENTIAL_EXAMPLE,
                          *module.GRAPHICS_FILES.values(),
                          "skills/bmforge-github-pages/agents/openai.yaml"):
             path = self.source / original
@@ -271,6 +271,12 @@ class SkillBootstrapTests(unittest.TestCase):
         skill = root / ".agents/skills/bmforge-credentials"
         for dest, original in module.CREDENTIAL_FILES.items():
             self.assertEqual((skill / dest).read_bytes(), (ROOT / original).read_bytes())
+        self.assertEqual((skill / "examples/relay.json").read_bytes(), (ROOT / module.CREDENTIAL_EXAMPLE).read_bytes())
+        self.assertFalse((root / "examples/relay.json").exists())
+        instructions = (root / "AGENTS.md").read_text()
+        self.assertIn("Infrastructure alone", instructions)
+        self.assertIn("Every successful native installation", instructions)
+        self.assertIn('INSTALLATION_PROFILE = "credentials-only"', instructions)
         (skill / "assets/scripts/credentials.py").write_text("changed")
         self.assertEqual(self.run_manager("verify").returncode, 1)
 
