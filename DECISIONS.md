@@ -9,6 +9,18 @@ permalink: /decisions/
 
 # BMForge decision record
 
+## 2026-12-16 — Keep intent and implementation traceable in each project
+
+Adopt `bmforge.up-docs` as the sixth baseline skill. Each selected skill
+owns its pinned scenario template. The application owns the editable copy
+and its links to code, configuration and tests. Keep application-specific
+goals in the same review format. Mark inferred intent for the architect
+to review so a defect cannot silently redefine a requirement.
+
+Bootstrap and subsequent component selection in new projects create
+starters. Existing projects opt in separately to create missing pages.
+Preserve project edits and keep reviews independent of runtime tooling.
+
 ## 2026-12-15 — One uninstall path and a separate credential lifetime
 
 Adopt `bmforge.credentials` as the fifth baseline skill. Keep a non-secret

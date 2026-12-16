@@ -4,6 +4,7 @@ import importlib.util
 import json
 import os
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import tempfile
@@ -48,6 +49,8 @@ class SkillBootstrapTests(unittest.TestCase):
             folder.mkdir(parents=True)
             original = ROOT / "skills" / name / "SKILL.md"
             (folder / "SKILL.md").write_bytes(original.read_bytes())
+            (folder / "assets").mkdir()
+            shutil.copyfile(original.parent / "assets/up.md", folder / "assets/up.md")
         manager = self.source / "skills/bmforge/scripts/manage.py"
         manager.parent.mkdir(parents=True)
         manager.write_bytes(MANAGER.read_bytes())
@@ -60,6 +63,7 @@ class SkillBootstrapTests(unittest.TestCase):
                          *module.GITHUB_PAGES_ASSETS.values(),
                          *module.CONTAINER_FILES.values(),
                          *module.CREDENTIAL_FILES.values(),
+                         *module.UP_FILES.values(),
                          *module.GRAPHICS_FILES.values(),
                          "skills/bmforge-github-pages/agents/openai.yaml"):
             path = self.source / original
@@ -142,11 +146,12 @@ class SkillBootstrapTests(unittest.TestCase):
 
     def test_creates_pinned_local_skills_and_no_application(self):
         result = self.bootstrap()
-        self.assertIn("Installed 7 pinned", result.stdout)
+        self.assertIn("Installed 8 pinned", result.stdout)
         lock = json.loads((self.project / module.LOCK).read_text())
         self.assertEqual(set(lock["skills"]), {"bmforge-project", "bmforge-constants",
                                                "bmforge-localization", "bmforge-installation",
-                                               "bmforge-credentials", "bmforge-http", "bmforge-db-server"})
+                                               "bmforge-credentials", "bmforge-up-docs",
+                                               "bmforge-http", "bmforge-db-server"})
         self.assertEqual(len(lock["source_commit"]), 40)
         self.assertEqual(lock["skills"]["bmforge-http"]["source_commit"], lock["source_commit"])
         self.assertTrue((self.project / "AGENTS.md").is_file())
@@ -736,7 +741,7 @@ class SkillBootstrapTests(unittest.TestCase):
         self.assertEqual(local.read_bytes(), frozen)
 
     def test_default_skills_are_not_selectable_twice(self):
-        for name in ("bmforge-localization", "bmforge-installation", "bmforge-credentials"):
+        for name in module.BASE_SKILLS:
             result = self.run_manager("init", "--components", name)
             self.assertEqual(result.returncode, 2)
             self.assertIn("Unknown component", result.stderr)
@@ -1079,12 +1084,138 @@ class SkillBootstrapTests(unittest.TestCase):
         self.assertIn("header.svg", result.stderr)
         self.assertFalse((self.project / ".agents").exists())
 
+    def test_up_core_scaffolds_editable_project_traces_and_preserves_pins(self):
+        self.bootstrap("")
+        docs = self.project / "docs/up"
+        skill = self.project / ".agents/skills/bmforge-up-docs"
+        self.assertIn("docs/up/README.md", (self.project / "AGENTS.md").read_text())
+        self.assertIn("bmforge-up-docs", (ROOT / "skills/bmforge-project/SKILL.md").read_text())
+        self.assertIn("sequenceDiagram", (skill / "assets/scenario.md").read_text())
+        self.assertIn("inferred", (skill / "SKILL.md").read_text())
+        self.assertIn("UC-07", (skill / "references/example.md").read_text())
+        self.assertEqual({p.stem for p in (docs / "components").glob("*.md")},
+                         {n.removeprefix("bmforge-") for n in module.BASE_SKILLS})
+        self.assertIn("../../../acmeapp/constants/DAcmeApp.py",
+                      (docs / "components/constants.md").read_text())
+        self.assertIn("../../../scripts/install.sh", (docs / "components/installation.md").read_text())
+        page = docs / "components/credentials.md"
+        self.assertIn("../../../credentials.json", page.read_text())
+        page.write_text("Project decision retained\n")
+        index = docs / "README.md"
+        index.write_text("Local index\n")
+        result = self.run_manager("add", "--components", "bmforge-http")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertTrue((docs / "components/http.md").is_file())
+        self.assertEqual(page.read_text(), "Project decision retained\n")
+        self.assertEqual(index.read_text(), "Local index\n")
+        self.assertEqual(self.run_manager("verify").returncode, 0)
+        self.assertEqual(self.run_manager("check").returncode, 0)
+
+    def test_up_attach_requires_explicit_offline_adoption_and_preserves_edits(self):
+        (self.project / "AGENTS.md").write_text("Existing guidance\n")
+        result = self.run_manager("attach", "--components", "bmforge-up-docs,bmforge-http")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(self.run_manager("add", "--components", "bmforge-timeline").returncode, 0)
+        self.assertFalse((self.project / "docs").exists())
+        shutil.rmtree(self.source)
+        docs = self.project / "docs/up"
+        docs.mkdir(parents=True)
+        (docs / "README.md").write_text("Existing review\n")
+        result = self.run_manager("docs")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual({p.stem for p in (docs / "components").glob("*.md")},
+                         {"up-docs", "http", "timeline"})
+        page = docs / "components/http.md"
+        page.write_text("Approved local requirement")
+        self.assertIn("Created 0 files", self.run_manager("docs").stdout)
+        self.assertEqual(page.read_text(), "Approved local requirement")
+        self.assertEqual((docs / "README.md").read_text(), "Existing review\n")
+        self.assertEqual((self.project / "AGENTS.md").read_text(), "Existing guidance\n")
+        self.assertEqual(self.run_manager("verify").returncode, 0)
+
+    def test_up_docs_require_selection_and_intact_templates(self):
+        self.assertEqual(self.run_manager("attach", "--components", "bmforge-http").returncode, 0)
+        self.assertEqual(self.run_manager("docs").returncode, 2)
+        self.assertEqual(self.run_manager("add", "--components", "bmforge-up-docs").returncode, 0)
+        template = self.project / ".agents/skills/bmforge-http/assets/up.md"
+        template.write_text("Modified pin")
+        self.assertEqual(self.run_manager("verify").returncode, 1)
+        self.assertEqual(self.run_manager("docs").returncode, 2)
+        self.assertFalse((self.project / "docs").exists())
+
+    def test_up_templates_notify_without_rewriting_local_decisions(self):
+        self.bootstrap("bmforge-http")
+        page = self.project / "docs/up/components/http.md"
+        page.write_text("The application's approved HTTP behaviour")
+        template = self.source / "skills/bmforge-http/assets/up.md"
+        template.write_text(template.read_text() + "New upstream guidance\n")
+        self.commit_source()
+        result = self.run_manager("check")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("UPDATE AVAILABLE bmforge-http", result.stdout)
+        self.assertNotIn("UPDATE AVAILABLE bmforge-up-docs", result.stdout)
+        self.assertEqual(page.read_text(), "The application's approved HTTP behaviour")
+        self.assertEqual(self.run_manager("verify").returncode, 0)
+
+    def test_up_missing_template_or_collision_prevents_partial_setup(self):
+        template = self.source / "skills/bmforge-http/assets/up.md"
+        template.unlink()
+        self.assertEqual(self.run_manager("init", "--components", "bmforge-http").returncode, 2)
+        self.assertEqual(list(self.project.iterdir()), [self.project / ".git"])
+        page = self.project / "docs/up/README.md"
+        page.parent.mkdir(parents=True)
+        page.write_text("Owner's notes")
+        self.assertEqual(self.run_manager("init").returncode, 2)
+        self.assertFalse((self.project / ".agents").exists())
+        self.assertEqual(page.read_text(), "Owner's notes")
+
+    def test_up_add_collision_and_failed_lock_write_preserve_project(self):
+        self.bootstrap("")
+        old = (self.project / module.LOCK).read_bytes()
+        page = self.project / "docs/up/components/http.md"
+        page.write_text("Local design")
+        self.assertEqual(self.run_manager("add", "--components", "bmforge-http").returncode, 2)
+        self.assertEqual(page.read_text(), "Local design")
+        page.unlink()
+        args = SimpleNamespace(project=self.project, components="bmforge-http", source=self.source)
+        with mock.patch.object(module, "write_json_atomic", side_effect=OSError("full disk")):
+            with self.assertRaisesRegex(OSError, "full disk"):
+                module.start_add(args)
+        self.assertFalse(page.exists())
+        self.assertFalse((self.project / ".agents/skills/bmforge-http").exists())
+        self.assertEqual((self.project / module.LOCK).read_bytes(), old)
+
+    def test_up_docs_refuse_symlinked_parent(self):
+        self.assertEqual(self.run_manager("attach", "--components", "bmforge-up-docs").returncode, 0)
+        foreign = self.project.parent / "outside"
+        foreign.mkdir()
+        (self.project / "docs").symlink_to(foreign, target_is_directory=True)
+        self.assertEqual(self.run_manager("docs").returncode, 2)
+        self.assertEqual(list(foreign.iterdir()), [])
+
     def test_full_catalog_installable(self):
         selection = ",".join(k for k in module.SKILLS if k not in module.BASE_SKILLS)
         self.bootstrap(selection)
         self.assertEqual(set(json.loads((self.project / module.LOCK).read_text())["skills"]),
                          set(module.SKILLS))
         self.assertEqual(self.run_manager("check").returncode, 0)
+        docs = self.project / "docs/up"
+        for name in module.SKILLS:
+            page = docs / "components" / (name.removeprefix("bmforge-") + ".md")
+            body = page.read_text()
+            self.assertIn(name, body)
+            self.assertIn("UC-" + page.stem.upper(), body)
+            self.assertIn("unverified", body)
+            self.assertNotIn("__SPEC_VERSION__", body)
+            for section in ("Use case", "Analysis", "Design", "Artifacts", "Acceptance"):
+                self.assertIn("## " + section, body)
+        for page in docs.rglob("*.md"):
+            body = page.read_text()
+            for target in re.findall(r"\]\(([^)]+)\)", body):
+                if target.startswith("#"):
+                    self.assertIn("## " + target[1:].capitalize(), body)
+                else:
+                    self.assertTrue((page.parent / target).exists(), (page, target))
 
 
 if __name__ == "__main__":

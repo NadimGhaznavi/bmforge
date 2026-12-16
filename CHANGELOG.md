@@ -9,6 +9,18 @@ permalink: /CHANGELOG/
 
 ## [Unreleased]
 
+### Summary
+
+Architects can follow a use case through analysis and design to the project
+files and tests, then trace a change back to its original purpose.
+
+### Added
+
+- Include `bmforge-up-docs` 0.1.0 in the new-project baseline. Supply editable
+  scenarios for selected skills, an application template and an illustrated
+  review example. Existing projects can create missing pages offline without
+  replacing local decisions. Cover pin integrity, links and rollback in tests.
+
 ## [0.26.0] - 2026-12-15 @ 18:21
 
 ### Summary
