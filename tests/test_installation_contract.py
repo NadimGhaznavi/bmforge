@@ -115,7 +115,7 @@ class InstallationContractTests(unittest.TestCase):
         spec.loader.exec_module(module)
         self.assertEqual(module.BASE_SKILLS, ("bmforge-project", "bmforge-constants",
                                             "bmforge-localization", "bmforge-installation",
-                                            "bmforge-credentials"))
+                                            "bmforge-credentials", "bmforge-up-docs"))
         self.assertIn("INSTALLATION_GUIDES", manager)
         self.assertIn("def start_check(args):", manager)
         self.assertNotIn("def start_upgrade(", manager)
