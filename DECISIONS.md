@@ -9,6 +9,19 @@ permalink: /decisions/
 
 # BMForge decision record
 
+## 2026-12-19 — Separate public request policy from address failover
+
+Offer HAProxy and Keepalived as independent draft components. HAProxy
+terminates TLS and restricts requests within the selected application.
+A public gateway denial requires its own policy. A host firewall ban
+has wider impact. Keepalived checks local service readiness so a failed
+application pool does not move the address for every other application.
+
+VRRP moves the address without transferring connections or enforcement
+state. Require consumers to measure service interruption and document
+partition behavior. Keep host names, thresholds, credentials and network
+assignments in the consuming project.
+
 ## 2026-12-19 — Verify MariaDB transport and manage every authorized source
 
 DevLog verified the cluster certificate and TLS 1.3, but its pinned manager

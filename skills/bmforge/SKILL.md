@@ -30,6 +30,8 @@ Optional, selected by requirement:
 - `bmforge-http`: standard-library HTTP server and optional Jinja2 display.
 - `bmforge-timeline`: vis-timeline editing of dated objects and ranges; requires `bmforge-http`.
 - `bmforge-zmq`: PyZMQ REQ/REP clients and servers over TCP or named local IPC sockets.
+- `bmforge-haproxy` for TLS termination, per-application HTTP policy and healthy backend pools.
+- `bmforge-keepalived` for VRRP floating addresses and local service readiness. Select either gateway skill independently or both together.
 - `bmforge-nftables`: host-local timed IP bans, removal and inspection in one owned table.
 - `bmforge-security-events`: independent fire-and-forget security-event producer using journald and trusted request-scoped source binding; no HTTP, ZMQ, Fail2ban or nftables prerequisite.
 - `bmforge-fail2ban`: native **journald** security-event filters/jails and a thin local ban action client; requires `bmforge-zmq` in the blocking project only.

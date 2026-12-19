@@ -49,6 +49,32 @@ class DatabaseBundleTests(unittest.TestCase):
                               bundle["assets/" + asset].decode())
 
 
+class GatewayBundleTests(unittest.TestCase):
+    def test_real_gateway_contracts_are_packaged_and_discoverable(self):
+        for slug, native_check in (("haproxy", "haproxy -c -f"),
+                                   ("keepalived", "keepalived --config-test -f")):
+            with self.subTest(component=slug):
+                name = "bmforge-" + slug
+                page = f"pages/component-{slug}.md"
+                bundle = module.bundle(ROOT, name)
+                spec = bundle["references/specification.md"].decode()
+                self.assertEqual(spec, (ROOT / page).read_text())
+                self.assertEqual(module.spec_version(ROOT, name), "0.1.0")
+                self.assertIn(f'component_id: "bmforge.{slug}"', spec)
+                self.assertIn('spec_status: "draft"', spec)
+                self.assertIn("## Approved runtime modules", spec)
+                self.assertIn("## Acceptance checks", spec)
+                marker = {"id": "bmforge." + slug, "spec_version": "0.1.0"}
+                for body in (spec, bundle["SKILL.md"].decode()):
+                    self.assertIn("BMFORGE_COMPONENT = " + json.dumps(marker), body)
+                    self.assertIn(native_check, body)
+                for path in re.findall(r"{%\s*link\s+([^\s%]+)\s*%}", spec):
+                    self.assertTrue((ROOT / path).is_file(), path)
+                for guide in ("component-blueprints", "technical-reference", "codex-skills"):
+                    self.assertIn(page, (ROOT / f"pages/{guide}.md").read_text())
+                self.assertIn(name, (ROOT / "skills/bmforge/SKILL.md").read_text())
+
+
 class SkillBootstrapTests(unittest.TestCase):
     def setUp(self):
         temp = tempfile.TemporaryDirectory(prefix="bmforge-skills-")
@@ -482,6 +508,39 @@ class SkillBootstrapTests(unittest.TestCase):
                     self.assertEqual(result.returncode, 2, result.stderr)
                     self.assertIn(f"{name} requires {dependency}", result.stderr)
                     self.assertEqual(list(self.project.iterdir()), [self.project / ".git"])
+
+    def test_gateway_components_attach_independently(self):
+        for slug in ("haproxy", "keepalived"):
+            with self.subTest(component=slug):
+                name = "bmforge-" + slug
+                project = self.project.parent / slug
+                project.mkdir()
+                git(project, "init", "-q")
+                result = command("python3", MANAGER, "attach", "--project", project,
+                                 "--source", self.source, "--components", name)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                lock = json.loads((project / module.LOCK).read_text())
+                self.assertEqual(set(lock["skills"]), {name})
+                self.assertEqual(set(project.iterdir()), {project / ".git", project / ".agents"})
+                self.assertEqual(module.local_pin_integrity(project, lock), ([], False))
+
+    def test_gateway_add_preserves_first_pin_and_project_scenario(self):
+        self.bootstrap("bmforge-haproxy")
+        lock = json.loads((self.project / module.LOCK).read_text())
+        self.assertEqual(set(lock["skills"]), {*module.BASE_SKILLS, "bmforge-haproxy"})
+        docs = self.project / "docs/up/components"
+        first = docs / "haproxy.md"
+        first.write_text("Reviewed gateway policy\n")
+        result = self.run_manager("add", "--components", "bmforge-keepalived")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        updated = json.loads((self.project / module.LOCK).read_text())
+        self.assertEqual(set(updated["skills"]), {*lock["skills"], "bmforge-keepalived"})
+        for name, pin in lock["skills"].items():
+            self.assertEqual(updated["skills"][name], pin)
+        self.assertEqual(first.read_text(), "Reviewed gateway policy\n")
+        self.assertIn("UC-KEEPALIVED", (docs / "keepalived.md").read_text())
+        self.assertEqual(self.run_manager("verify").returncode, 0)
+        self.assertEqual(self.run_manager("check").returncode, 0)
 
     def test_nftables_can_attach_independently_with_an_offline_contract(self):
         (self.project / "AGENTS.md").write_text("Existing host project\n")

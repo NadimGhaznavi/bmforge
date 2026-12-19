@@ -47,6 +47,8 @@ Use `bmforge-up-docs` to connect each relevant use case, analysis and design to 
 - [HTTP Display Server]({{ site.baseurl }}{% link pages/component-http.md %})
 - [Timeline Editing: vis-timeline, requires HTTP]({{ site.baseurl }}{% link pages/component-timeline.md %})
 - [ZeroMQ Request/Reply Server]({{ site.baseurl }}{% link pages/component-zmq-contract.md %})
+- [HAProxy HTTPS gateway and application policy]({{ site.baseurl }}{% link pages/component-haproxy.md %})
+- [Keepalived floating service address and readiness]({{ site.baseurl }}{% link pages/component-keepalived.md %})
 - [Timed Host IP Bans: nftables]({{ site.baseurl }}{% link pages/component-nftables.md %})
 - [Security Event Producer: fire-and-forget journald, no prerequisites]({{ site.baseurl }}{% link pages/component-security-events.md %})
 - [Security Journal Detection: Fail2ban, requires ZMQ only in blocking project]({{ site.baseurl }}{% link pages/component-fail2ban.md %})

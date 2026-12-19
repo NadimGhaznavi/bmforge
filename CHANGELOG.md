@@ -9,6 +9,19 @@ permalink: /CHANGELOG/
 
 ## [Unreleased]
 
+### Summary
+
+Projects can now select HAProxy for HTTPS policy and load balancing,
+Keepalived for a floating service address, or both. The drafts distinguish
+application restrictions from public and host bans and define how to test
+service continuity during failover.
+
+### Added
+
+- Package independent HAProxy and Keepalived `0.1.0` specifications with
+  scenario starters, catalogue entries, acceptance checks and offline tests
+  for selection, pin integrity and project documentation.
+
 ## [0.28.0] - 2026-12-19 @ 07:55
 
 ### Summary

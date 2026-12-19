@@ -81,6 +81,9 @@ SKILLS = {
         "components/reference/snake-web-code/snakewebcode/activity/SimulationAnimation.py",
     )),
     "bmforge-timeline": ("pages/component-timeline.md", ()),
+    "bmforge-bmcyber": ("pages/component-bmcyber.md", ()),
+    "bmforge-haproxy": ("pages/component-haproxy.md", ()),
+    "bmforge-keepalived": ("pages/component-keepalived.md", ()),
     "bmforge-nftables": ("pages/component-nftables.md", ()),
     "bmforge-fail2ban": ("pages/component-fail2ban.md", ()),
     "bmforge-security-events": ("pages/component-security-events.md", ()),
@@ -268,8 +271,10 @@ def bundle(source, name):
         for guide in GITHUB_PAGES_GUIDES:
             files["references/" + Path(guide).name] = guide
         files["agents/openai.yaml"] = "skills/bmforge-github-pages/agents/openai.yaml"
-    if name in ("bmforge-http", "bmforge-zmq", "bmforge-db-server"):
+    if name in ("bmforge-http", "bmforge-zmq", "bmforge-db-server", "bmforge-bmcyber"):
         files["references/health-checks.md"] = HEALTH
+    if name == "bmforge-bmcyber":
+        files["assets/orders.json"] = "skills/bmforge-bmcyber/assets/orders.json"
     for snapshot in snapshots:
         files["references/source/" + snapshot.removeprefix("components/reference/")] = snapshot
     if name == "bmforge-db-server":
