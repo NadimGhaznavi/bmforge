@@ -47,7 +47,7 @@ model. There is no HTTP listener, background polling, automatic model update,
 content validation workflow or model editing UI. Operational `--check` reads
 the same view and required local assets without opening a window.
 
-Approved application dependencies are **PySide6 6.12.0**, **PyMySQL 1.1.2** and
+Approved application dependencies are **PySide6 6.12.0**, **PyMySQL 1.2.0** and
 the locally bundled **Mermaid 12.3.0**. The Qt application uses `QtCore`,
 `QtWidgets`, `QtWebEngineCore` and `QtWebEngineWidgets`; Python support uses
 `argparse`, `dataclasses`, `enum`, `html`, `json`, `logging`, `os`, `pathlib`,
@@ -75,9 +75,11 @@ mariadb < model/bmforge.sql
 ```
 
 Have the database administrator provision a dedicated account with **SELECT
-only** on `bmforge.*`. Copy [the connection example](../conf/bmforge.example.json)
-to `conf/bmforge.json` and set its host, port and account. For a local socket,
-also supply the absolute `database.unix_socket` path. The configuration file
+only** on `bmforge.*` and `REQUIRE SSL` for each approved TCP source. Copy [the connection example](../conf/bmforge.example.json)
+to `conf/bmforge.json`. Use `db.lab.osoyalce.com:3306` for the lab cluster
+and set `database.ssl_ca` to the absolute path of the trusted PEM CA bundle.
+TCP requires TLS 1.3 and verified server identity. For a local socket,
+replace `database.ssl_ca` with an absolute `database.unix_socket` path. The configuration file
 contains a password environment-variable name, never the password. Export that
 variable through your shell's normal secret handling before launching:
 
