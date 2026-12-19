@@ -43,7 +43,7 @@ permission.
 
 ## Codex component skills
 
-The user-facing [BMForge skill](pages/codex-skills.md) lives under `skills/bmforge/` and installs self-contained, pinned skills from `skills/bmforge-{project,constants,localization,installation,credentials,up-docs,http,timeline,zmq,nftables,fail2ban,db-server,git,containerization,github-pages,graphics,visualization,gif-animation,rca,security-events}/`. Its `manage.py check` is **read-only** and reports changes without applying them. For **new projects**, always install the project/constants/localization/installation/credentials/up-docs baseline and the canonical release-tooling scaffold. Require a canonical `--name` to configure `scripts/new-release.sh` and its existing prerequisites. For **existing projects**, use `manage.py attach` to install only the explicitly selected skills plus their lock and manager. Preserve all existing agent instructions, code, release tooling and Git refs; never implicitly impose the new-project baseline. Never run the release script, commit, tag, push or deploy during file generation. A user-authorized post-commit `manage.py setup-branches` operation may establish the local `dev`/feature branch lineage, but never alters remote branches or pushes automatically. Add other infrastructure only by explicit selection. Keep installer tests hermetic and require user consent for any upgrade.
+The user-facing [BMForge skill](pages/codex-skills.md) lives under `skills/bmforge/` and installs self-contained, pinned skills from `skills/bmforge-{project,constants,localization,installation,credentials,up-docs,http,timeline,zmq,bmcyber,haproxy,keepalived,nftables,fail2ban,db-server,git,containerization,github-pages,graphics,visualization,gif-animation,rca,security-events}/`. Its `manage.py check` is **read-only** and reports changes without applying them. For **new projects**, always install the project/constants/localization/installation/credentials/up-docs baseline and the canonical release-tooling scaffold. Require a canonical `--name` to configure `scripts/new-release.sh` and its existing prerequisites. For **existing projects**, use `manage.py attach` to install only the explicitly selected skills plus their lock and manager. Preserve all existing agent instructions, code, release tooling and Git refs; never implicitly impose the new-project baseline. Never run the release script, commit, tag, push or deploy during file generation. A user-authorized post-commit `manage.py setup-branches` operation may establish the local `dev`/feature branch lineage, but never alters remote branches or pushes automatically. Add other infrastructure only by explicit selection. Keep installer tests hermetic and require user consent for any upgrade.
 
 For [Unified Process Documentation](pages/component-up-docs.md), include an
 `assets/up.md` starter with each skill. New projects own their editable
@@ -63,6 +63,16 @@ step. Keep the documentation independent of site publishing and runtime code.
 8. When creating a BMForge-derived component, apply the literal source marker specified in `pages/specification-lifecycle.md`, using the selected specification's ID and version.
 9. For a running application, implement the on-demand checks in `pages/health-checks.md` using existing HTTP/ZeroMQ interfaces and the application's own DB layer. Never give CMDB direct MariaDB access.
 10. Run the component's acceptance checks in the destination project and report what actually passed, failed, or was not tested. A copied example is not a completed component.
+
+For applications requesting BMCyber routing or local protection, select
+[`bmforge-bmcyber`](pages/component-bmcyber.md). List explicit public method
+and path pairs. Prepare an inactive JSON handoff. Apply registrations and
+operator changes only in separately authorized BMCyber work.
+
+For a public HTTP gateway, select [HAProxy](pages/component-haproxy.md)
+for TLS and application policy. Select [Keepalived](pages/component-keepalived.md)
+independently for a floating address. Keep address ownership separate from
+backend health, application restrictions and host bans.
 
 For an application that only publishes security events, read `pages/component-security-events.md` and select `bmforge-security-events` **without** a ZMQ/Fail2ban/nftables prerequisite. Business logic emits named events only; the trusted ingress adapter binds an IP and the systemd service's journald stream carries the canonical message. For blocking services, read `pages/component-fail2ban.md` and `pages/component-nftables.md`: native journal filters/jails, a thin local ZMQ action client and timed nftables address sets. Do not clone either tool, create an application retry queue, or add a centralized controller.
 
