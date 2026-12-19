@@ -31,6 +31,24 @@ def git(repo, *args):
     return result.stdout.strip()
 
 
+class DatabaseBundleTests(unittest.TestCase):
+    def test_current_database_specs_and_packaged_implementations_agree(self):
+        for component, version, asset in (
+            ("db-server", "0.6.0", "DbMgr.py"),
+            ("credentials", "0.2.0", "scripts/credentials.py"),
+            ("containerization", "0.3.0", "scripts/container_tool.py"),
+        ):
+            name = "bmforge-" + component
+            with self.subTest(skill=name):
+                bundle = module.bundle(ROOT, name)
+                self.assertEqual(module.spec_version(ROOT, name), version)
+                self.assertIn(version, bundle["SKILL.md"].decode())
+                self.assertIn(b"db.lab.osoyalce.com", bundle["references/specification.md"])
+                marker = {"id": "bmforge." + component, "spec_version": version}
+                self.assertIn("BMFORGE_COMPONENT = " + json.dumps(marker),
+                              bundle["assets/" + asset].decode())
+
+
 class SkillBootstrapTests(unittest.TestCase):
     def setUp(self):
         temp = tempfile.TemporaryDirectory(prefix="bmforge-skills-")

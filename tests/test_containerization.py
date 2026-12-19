@@ -30,7 +30,12 @@ schema = home / "schema"
 owner = home / "owner"
 grant = home / "grant"
 if tool == "mariadb":
+    assert {"--protocol=tcp", "--host=db.lab.osoyalce.com", "--port=3306", "--ssl",
+            "--ssl-verify-server-cert", "--tls-version=TLSv1.3", f"--ssl-ca={home / 'ca.pem'}"} <= set(args)
     args = [sys.stdin.read().strip()]
+    suffix = "-second" if "198.51.100.0/255.255.255.0" in args[0] else ""
+    grant = home / ("grant" + suffix)
+    login = home / ("verifier" + suffix)
 with (home / "calls").open("a") as output:
     print(tool, *args, file=output)
 if tool == "ipa":
@@ -105,25 +110,30 @@ elif tool == "mariadb":
             print("utf8mb4\tutf8mb4_unicode_ci")
     elif "SELECT HEX" in statement:
         print(owner.read_text().upper())
-    elif statement.startswith("SELECT plugin"):
-        if (home / "verifier").exists():
-            print("mysql_native_password\t" + (home / "verifier").read_text())
-        elif not (home / "no-login").exists():
-            print("foreign")
+    elif statement.startswith("SELECT Host,plugin"):
+        for source, tail in (("192.0.2.4", ""), ("198.51.100.0/255.255.255.0", "-second")):
+            path = home / ("verifier" + tail)
+            if path.exists():
+                tls = "" if (home / ("insecure" + tail)).exists() else "ANY"
+                print(source, "mysql_native_password", path.read_text(), tls, sep="\t")
+        if not (home / "no-login").exists():
+            print("%\tmysql_native_password\tforeign\tANY")
     elif statement.startswith(("CREATE USER", "ALTER USER")):
-        if (home / "fail-alter").exists():
+        assert statement.endswith(" REQUIRE SSL;")
+        if (home / ("fail-alter" + suffix)).exists():
             sys.exit("secret-diagnostic")
         verifier = statement.split("'")[-2]
         assert re.fullmatch(r"\*[A-F0-9]{40}", verifier)
-        if statement.startswith("CREATE"):
-            (home / "no-login").unlink()
-        (home / "verifier").write_text(verifier)
+        assert login.exists() == statement.startswith("ALTER")
+        login.write_text(verifier)
     elif statement.startswith("DROP USER"):
         assert not schema.exists() and not grant.exists()
-        (home / "no-login").touch()
-        (home / "verifier").unlink()
+        if (home / ("fail-revoke" + suffix)).exists():
+            sys.exit("secret-diagnostic")
+        login.unlink()
     elif "FROM mysql.user" in statement:
-        if not (home / "no-login").exists():
+        assert "ssl_type='ANY'" in statement and "plugin='mysql_native_password'" in statement
+        if (login.exists() or not (home / "no-login").exists()) and not (home / ("insecure" + suffix)).exists():
             print(1)
     elif "FROM mysql.db" in statement:
         if grant.exists():
@@ -141,7 +151,7 @@ elif tool == "mariadb":
     elif statement.startswith("DROP DATABASE"):
         if (home / "fail-drop").exists():
             sys.exit(1)
-        assert not grant.exists()
+        assert not grant.exists() and not (home / "grant-second").exists()
         schema.unlink()
         owner.unlink()
     else:
@@ -173,7 +183,8 @@ class ContainerizationTests(unittest.TestCase):
         self.cfg = json.loads(self.config.read_text())
         self.state = self.home / ".local/share/bmcontainers/example"
         self.dba = self.home / "client.cnf"
-        self.dba.write_text("[client]\npassword=private-sentinel\n")
+        (self.home / "ca.pem").touch()
+        self.dba.write_text(f"[client]\npassword=private-sentinel\nssl-ca={self.home / 'ca.pem'}\n")
         self.dba.chmod(0o600)
         tools = self.home / "tools"
         tools.mkdir()
@@ -221,8 +232,8 @@ class ContainerizationTests(unittest.TestCase):
         self.config.write_text(json.dumps(self.cfg))
 
     def database(self):
-        self.cfg["database"] = {"name": "example", "host": "db.example.org",
-                                "account_host": "192.0.2.4"}
+        self.cfg["database"] = {"name": "example", "host": "db.lab.osoyalce.com",
+                                "account_hosts": ["192.0.2.4", "198.51.100.0/255.255.255.0"]}
         self.config.write_text(json.dumps(self.cfg))
         self.declare({"db": {"type": "mariadb", "vault": "example-db", **self.cfg["database"]}})
         return "--dba-file", self.dba
@@ -280,6 +291,8 @@ class ContainerizationTests(unittest.TestCase):
         self.assertEqual(self.log().count("CREATE DATABASE"), 1)
         self.assertIn("CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci", self.log())
         self.assertIn("TO 'example'@'192.0.2.4'", self.log())
+        self.assertIn("TO 'example'@'198.51.100.0/255.255.255.0'", self.log())
+        self.assertTrue((self.home / "grant-second").exists())
         self.invoke("uninstall", "--check", *args)
         self.assertTrue((self.state / "data/row").exists())
         self.assertNotIn("DROP", self.log())
@@ -294,6 +307,92 @@ class ContainerizationTests(unittest.TestCase):
         self.invoke("provision", *args)
         self.assertTrue((self.home / "grant").exists())
         self.assertFalse((self.state / "data/row").exists())
+
+    def test_source_validation_and_manifest_agreement_before_changes(self):
+        args = self.database()
+        for hosts in ([], "%", ["%"], ["192.0.2.%"], ["0.0.0.0/0.0.0.0"],
+                      ["192.0.2.0/24"], ["192.0.2.1/255.255.255.0"], ["bad"],
+                      ["192.0.2.4"] * 2, ["192.0.2.4", "192.0.2.0/255.255.255.0"]):
+            db = dict(self.cfg["database"], account_hosts=hosts)
+            self.config.write_text(json.dumps(dict(self.cfg, database=db)))
+            self.declare({"db": {"type": "mariadb", "vault": "example-db", **db}})
+            self.invoke("provision", *args, success=False)
+            self.invoke("credentials", "provision", *args, success=False)
+        self.database()
+        self.declare({"db": {"type": "mariadb", "vault": "example-db",
+                             **self.cfg["database"], "account_hosts": ["192.0.2.4"]}})
+        self.invoke("provision", *args, success=False)
+        self.assertEqual(self.log(), "")
+        self.invoke("install", *args, success=False)
+        self.assertNotIn("CREATE", self.log())
+        self.assertFalse(self.state.exists())
+
+    def test_missing_ca_and_insecure_second_account_stop_grants(self):
+        args = self.database()
+        (self.home / "ca.pem").unlink()
+        self.invoke("provision", *args, success=False)
+        self.invoke("install", *args, success=False)
+        self.assertEqual(self.log(), "")
+        (self.home / "ca.pem").touch()
+        (self.home / "insecure-second").touch()
+        self.invoke("provision", *args, success=False)
+        self.assertNotIn("CREATE", self.log())
+        self.assertNotIn("GRANT", self.log())
+
+    def test_split_rotation_recovery_and_partial_revocation(self):
+        args = self.database()
+        (self.home / "no-login").touch()
+        self.invoke("install", *args)
+        vault = self.home / "example-db"
+        target = self.home / ".config/bmcredentials/example/db/value"
+        first, second = self.home / "verifier", self.home / "verifier-second"
+        original = vault.read_bytes()
+        self.assertEqual(first.read_bytes(), second.read_bytes())
+        self.cfg["database"]["account_hosts"].reverse()
+        self.config.write_text(json.dumps(self.cfg))
+        self.invoke("install", *args)
+        rotate = ("credentials", "rotate", "--key", "db", *args)
+        failure = self.home / "fail-alter-second"
+        failure.touch()
+        self.invoke(*rotate, answer="example\n", success=False)
+        self.assertNotEqual(first.read_bytes(), second.read_bytes())
+        self.assertEqual(target.read_bytes(), original)
+        old, new = vault.read_bytes().splitlines()
+        self.assertEqual(old, original)
+        failure.unlink()
+        self.invoke("credentials", "provision", "--check", *args)
+        self.assertNotEqual(first.read_bytes(), second.read_bytes())
+        self.invoke("credentials", "provision", *args)
+        self.assertEqual(first.read_bytes(), second.read_bytes())
+        self.assertEqual(vault.read_bytes(), new)
+        self.assertEqual(target.read_bytes(), new)
+        revoke = ("uninstall", "--decommission", *args)
+        failure = self.home / "fail-revoke-second"
+        failure.touch()
+        self.invoke(*revoke, answer="example\n", success=False)
+        self.assertFalse(first.exists())
+        self.assertTrue(second.exists())
+        self.assertTrue(vault.exists())
+        self.assertTrue(target.exists())
+        failure.unlink()
+        self.invoke(*revoke, answer="example\n")
+        self.assertFalse(second.exists())
+        self.assertFalse(vault.exists())
+
+    def test_rejects_second_account_drift_before_mutation(self):
+        args = self.database()
+        (self.home / "no-login").touch()
+        self.invoke("install", *args)
+        insecure = self.home / "insecure-second"
+        insecure.touch()
+        failure = self.invoke("credentials", "rotate", "--key", "db", *args, answer="example\n", success=False)
+        self.assertIn("TLS policy", failure.stderr)
+        insecure.unlink()
+        (self.home / "verifier-second").write_text("foreign")
+        self.invoke("uninstall", "--decommission", *args, answer="example\n", success=False)
+        self.assertNotIn("ALTER USER", self.log())
+        self.assertNotIn("REVOKE", self.log())
+        self.assertEqual(self.log().count("ipa vault-archive"), 1)
 
     def test_refuses_unknown_login_or_database_owner(self):
         args = self.database()
@@ -352,7 +451,7 @@ class ContainerizationTests(unittest.TestCase):
         self.assertEqual(target.read_text(), original)
         self.assertEqual(target.stat().st_mode & 0o777, 0o600)
         self.invoke("install", *args)
-        self.assertEqual(self.log().count("CREATE USER"), 1)
+        self.assertEqual(self.log().count("CREATE USER"), 2)
         self.assertEqual(self.log().count("ipa vault-archive"), 1)
         self.invoke("upgrade")
         self.invoke("upgrade", "--decommission", success=False)
@@ -382,7 +481,7 @@ class ContainerizationTests(unittest.TestCase):
         self.invoke("uninstall", *args)
         self.invoke("uninstall", *revoke, answer="example\n")
         self.invoke("uninstall", *revoke, answer="example\n")
-        self.assertEqual(self.log().count("DROP USER"), 1)
+        self.assertEqual(self.log().count("DROP USER"), 2)
         self.assertEqual(self.log().count("vault-del"), 1)
         self.assertFalse(target.exists())
         self.assertFalse(vault.exists())

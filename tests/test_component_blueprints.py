@@ -7,15 +7,15 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 COMPONENTS = {
     "http": "bmforge.http-server",
-    "zmq": "bmforge.zmq-server",
+    "zmq-contract": "bmforge.zmq-server",
     "db-server": "bmforge.db-server",
 }
-VERSIONS = {"http": "0.5.1", "zmq": "0.4.0", "db-server": "0.5.0"}
+VERSIONS = {"http": "0.5.1", "zmq-contract": "0.4.0", "db-server": "0.6.0"}
 
 
 class ComponentBlueprintTests(unittest.TestCase):
     def test_specs_have_unique_versioned_identities(self):
-        home = (ROOT / "index.md").read_text()
+        home = (ROOT / "pages/technical-reference.md").read_text()
         guide = (ROOT / "pages/component-blueprints.md").read_text()
         for name, component_id in COMPONENTS.items():
             path = ROOT / f"pages/component-{name}.md"
@@ -35,9 +35,9 @@ class ComponentBlueprintTests(unittest.TestCase):
         expected = {
             "http": ("argparse", "datetime", "http.server", "ipaddress", "json", "logging",
                      "pathlib", "signal", "urllib.parse", "zoneinfo", "jinja2"),
-            "zmq": ("collections.abc", "dataclasses", "json", "threading",
+            "zmq-contract": ("collections.abc", "dataclasses", "json", "threading",
                     "typing", "zmq"),
-            "db-server": ("contextlib", "pymysql", "pymysql.cursors"),
+            "db-server": ("contextlib", "ssl", "pymysql", "pymysql.cursors"),
         }
         for name, approved in expected.items():
             body = (ROOT / f"pages/component-{name}.md").read_text()
@@ -69,11 +69,12 @@ class ComponentBlueprintTests(unittest.TestCase):
 
     def test_homepage_jekyll_links_resolve_locally(self):
         home = (ROOT / "index.md").read_text()
+        self.assertIn("pages/technical-reference.md", home)
         for path in re.findall(r"{%\s*link\s+([^\s%]+)\s*%}", home):
             self.assertTrue((ROOT / path).is_file(), f"broken Jekyll link: {path}")
 
     def test_contract_docs_and_agent_instructions_exist(self):
-        home = (ROOT / "index.md").read_text()
+        home = (ROOT / "pages/technical-reference.md").read_text()
         agent = (ROOT / "AGENTS.md").read_text()
         for path in ("pages/engineering-contract.md",
                      "pages/specification-lifecycle.md"):
@@ -91,8 +92,8 @@ class ComponentBlueprintTests(unittest.TestCase):
         self.assertIn("HTTP 200", health)
         self.assertIn("HTTP 503", health)
         self.assertIn("does **not** connect directly to MariaDB", health)
-        self.assertIn("pages/health-checks.md", (ROOT / "index.md").read_text())
-        for filename in ("component-http.md", "component-zmq.md", "component-db-server.md"):
+        self.assertIn("pages/health-checks.md", (ROOT / "pages/technical-reference.md").read_text())
+        for filename in ("component-http.md", "component-zmq-contract.md", "component-db-server.md"):
             self.assertIn("health", (ROOT / "pages" / filename).read_text().lower())
 
     def test_git_template_has_only_approved_imports(self):
@@ -122,8 +123,8 @@ class ComponentBlueprintTests(unittest.TestCase):
                 imports.update(alias.name for alias in node.names)
             elif isinstance(node, ast.ImportFrom):
                 imports.add(node.module)
-        self.assertEqual(imports, {"contextlib", "pymysql", "pymysql.cursors"})
-        self.assertIn('BMFORGE_COMPONENT = {"id": "bmforge.db-server", "spec_version": "0.5.0"}', code)
+        self.assertEqual(imports, {"contextlib", "ssl", "pymysql", "pymysql.cursors"})
+        self.assertIn('BMFORGE_COMPONENT = {"id": "bmforge.db-server", "spec_version": "0.6.0"}', code)
         self.assertNotIn("from bmgeoip", code)
         self.assertNotIn("from mycount", code)
         spec = (ROOT / "pages/component-db-server.md").read_text()
@@ -133,18 +134,18 @@ class ComponentBlueprintTests(unittest.TestCase):
         for role in ("Activity", "Interface", "Entity"):
             self.assertIn(role, roles)
         self.assertIn("pages/classification.md", (ROOT / "AGENTS.md").read_text())
-        self.assertIn("pages/classification.md", (ROOT / "index.md").read_text())
+        self.assertIn("pages/classification.md", (ROOT / "pages/technical-reference.md").read_text())
         for path in ("mycount/activity/CollectVisit.py", "mycount/interface/VisitDb.py",
                      "mycount/entity/Visit.py"):
             self.assertTrue((ROOT / "components/reference/mycount" / path).is_file(), path)
 
     def test_zmq_rejects_bad_unicode_without_worker_failure(self):
-        spec = (ROOT / "pages/component-zmq.md").read_text()
+        spec = (ROOT / "pages/component-zmq-contract.md").read_text()
         self.assertIn("lone UTF-16 surrogates", spec)
         self.assertIn("same server", spec)
         skill = (ROOT / "skills/bmforge-zmq/SKILL.md").read_text()
         self.assertIn("escaped lone Unicode surrogates", skill)
-        self.assertIn(VERSIONS["zmq"], skill)
+        self.assertIn(VERSIONS["zmq-contract"], skill)
 
     def test_reference_snapshots_are_local(self):
         base = ROOT / "components/reference/bmgeoip/bmgeoip"

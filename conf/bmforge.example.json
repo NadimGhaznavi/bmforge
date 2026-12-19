@@ -1,6 +1,7 @@
 {
   "database": {
-    "host": "127.0.0.1",
+    "host": "db.lab.osoyalce.com",
+    "ssl_ca": "/etc/bmforge/db-ca.pem",
     "port": 3306,
     "database": "bmforge",
     "user": "bmforge_browser",
