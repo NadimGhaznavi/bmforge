@@ -24,6 +24,8 @@ Scope trusted source context to one request. Emit the approved message through t
 
 Run concurrent requests with distinct sources and verify attribution and context cleanup. Distinguish fixture checks from actual journal delivery.
 
+For BMCyber, match the registration to the actual unit and event names. Record the enforcement host and evidence that it sees the original visitor packets.
+
 **Evidence** — Not run. Link tests and record the revision and observed results.
 
 ## Artifacts

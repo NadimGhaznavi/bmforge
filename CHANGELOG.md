@@ -11,16 +11,19 @@ permalink: /CHANGELOG/
 
 ### Summary
 
-Projects can now select HAProxy for HTTPS policy and load balancing,
-Keepalived for a floating service address, or both. The drafts distinguish
-application restrictions from public and host bans and define how to test
-service continuity during failover.
+Application teams can now prepare BMCyber registrations for specific public
+endpoints, local journal protection or both. Gateway teams can select
+HAProxy and Keepalived independently for routing and address failover.
 
 ### Added
 
 - Package independent HAProxy and Keepalived `0.1.0` specifications with
   scenario starters, catalogue entries, acceptance checks and offline tests
   for selection, pin integrity and project documentation.
+- Add `bmforge-bmcyber` 0.1.0 for BMCyber v0.4.8 with an inactive version 1
+  example, a review scenario and offline installation tests. Update HTTP
+  0.6.0 and related skill guidance to distinguish trusted visitor requests,
+  private probes and local enforcement.
 
 ## [0.28.0] - 2026-12-19 @ 07:55
 

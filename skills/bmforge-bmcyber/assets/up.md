@@ -14,7 +14,7 @@ An operator reviews the application's request for routing or local protection. I
 
 | Capability | Decisions to record |
 | --- | --- |
-| Routing | Public DNS name, certificate coverage, every exposed route, private interfaces, reachable HTTP targets, health path and status, trusted peers and client header |
+| Routing | Public DNS name, certificate coverage, exact method and path pairs, private interfaces, reachable HTTP targets, health path and status, trusted peers and client header |
 | Protection | Producing unit, event meanings and exclusions, windows and thresholds, enforcement host, original packet source and exemptions |
 
 ## Design
@@ -27,6 +27,6 @@ Link the reviewed declaration, relevant handler or producer, deployment settings
 
 ## Acceptance
 
-Record catalogue validation, inactive defaults and rejection of a conflict. For routing check forged headers, backend failure and VIP handover. For protection check actual unit metadata, thresholds and operator activation separately. Verify removal.
+Record catalogue validation, inactive defaults and rejection of a conflict. For routing check each allowed pair, an unlisted method, an empty list, private probes, forged headers, backend failure and VIP handover. For protection check actual unit metadata, thresholds and operator activation separately. Verify removal.
 
 **Evidence** — Not run. Link application and gateway revisions, test results and remaining gaps.

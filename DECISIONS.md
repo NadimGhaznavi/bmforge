@@ -9,6 +9,24 @@ permalink: /decisions/
 
 # BMForge decision record
 
+## 2026-12-19 — Register applications through BMCyber's version 1 declaration
+
+Offer `bmforge-bmcyber` 0.1.0 independently for application teams. The
+reviewed file in BMCyber's `applications/` directory is the integration
+point. The skill pins an inactive example. Registration needs no runtime
+module, deployment automation or access to the blocking service.
+
+Use BMCyber v0.4.8 semantics. Only explicit method and path pairs are
+public. HTTP 0.6.0 separates private health probes from attributed visitor
+requests, including analytics without security events. Gateway policy
+features outside the JSON contract remain separate infrastructure work.
+
+Routing and journal protection can be reviewed independently. A valid
+route cannot establish local journal delivery or effective source blocking.
+Keep verification separate from operator activation. Preserve the existing
+Security Events wire contract and use the intersection of the producer
+and registration event vocabularies.
+
 ## 2026-12-19 — Separate public request policy from address failover
 
 Offer HAProxy and Keepalived as independent draft components. HAProxy

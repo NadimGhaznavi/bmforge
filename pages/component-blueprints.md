@@ -24,6 +24,11 @@ The optional [Timeline Editing component]({{ site.baseurl }}{% link pages/compon
 
 ## Codex workflow
 
+Select `bmforge-bmcyber` independently for an application's reviewed route
+or protection declaration. Existing backends can use it alone. Select
+HAProxy, Keepalived and blocking components in the projects that run them.
+Registration adds no Python implementation or runtime dependency.
+
 For a producer-only application, select [Security Events]({{ site.baseurl }}{% link pages/component-security-events.md %}) **alone**. Business code emits a semantic event; the trusted ingress adapter supplies the verified address and the systemd journal carries the log. No HTTP, ZMQ, Fail2ban or nftables skill dependency is implied. For a blocking/consumer project, select [Fail2ban]({{ site.baseurl }}{% link pages/component-fail2ban.md %}) for native **journald** detection and its thin ban action, [ZMQ]({{ site.baseurl }}{% link pages/component-zmq-contract.md %}) for communication, and [nftables]({{ site.baseurl }}{% link pages/component-nftables.md %}) for timed bans. Fail2ban still requires ZMQ in that project. All detection windows/counts belong to native Fail2ban, never to the producer. No new file log or ban-state machinery is selected.
 
 1. Select only the components requested by the application's requirements. Read each specification in full.
@@ -47,6 +52,7 @@ Use `bmforge-up-docs` to connect each relevant use case, analysis and design to 
 - [HTTP Display Server]({{ site.baseurl }}{% link pages/component-http.md %})
 - [Timeline Editing: vis-timeline, requires HTTP]({{ site.baseurl }}{% link pages/component-timeline.md %})
 - [ZeroMQ Request/Reply Server]({{ site.baseurl }}{% link pages/component-zmq-contract.md %})
+- [BMCyber application registration for HTTPS endpoints and local journal protection]({{ site.baseurl }}{% link pages/component-bmcyber.md %})
 - [HAProxy HTTPS gateway and application policy]({{ site.baseurl }}{% link pages/component-haproxy.md %})
 - [Keepalived floating service address and readiness]({{ site.baseurl }}{% link pages/component-keepalived.md %})
 - [Timed Host IP Bans: nftables]({{ site.baseurl }}{% link pages/component-nftables.md %})

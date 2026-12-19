@@ -30,6 +30,7 @@ Optional, selected by requirement:
 - `bmforge-http`: standard-library HTTP server and optional Jinja2 display.
 - `bmforge-timeline`: vis-timeline editing of dated objects and ranges; requires `bmforge-http`.
 - `bmforge-zmq`: PyZMQ REQ/REP clients and servers over TCP or named local IPC sockets.
+- `bmforge-bmcyber` for an application's reviewed HTTPS endpoint list, local journal protection request or both. No skill prerequisites.
 - `bmforge-haproxy` for TLS termination, per-application HTTP policy and healthy backend pools.
 - `bmforge-keepalived` for VRRP floating addresses and local service readiness. Select either gateway skill independently or both together.
 - `bmforge-nftables`: host-local timed IP bans, removal and inspection in one owned table.
@@ -47,6 +48,8 @@ Optional, selected by requirement:
 Explain relevant capabilities and ask the user which optional skills to install. **Never select all by default** or silently add infrastructure. A baseline-only installation is valid.
 
 For timeline editing, explicitly select `bmforge-http,bmforge-timeline` together, or add timeline when HTTP is already pinned in the project. The manager rejects a missing HTTP dependency before writing files and never installs it implicitly.
+
+For BMCyber onboarding, select `bmforge-bmcyber`. Prepare a version 1 JSON handoff with routing disabled and protection unverified. Select HTTP or Security Events separately when implementing those features. Keep HAProxy, Keepalived and enforcement skills in the infrastructure project. Pinning never publishes an application.
 
 For an application that only produces security events, select **`bmforge-security-events` alone**. Its application business logic calls `emit("abuse")` and knows no IP, ban policy, Fail2ban/ZMQ or retry mechanics. The application's trusted ingress adapter supplies the source, and its existing systemd unit sends the event through **journald**.
 

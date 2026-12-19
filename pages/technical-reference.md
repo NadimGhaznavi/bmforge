@@ -42,6 +42,7 @@ Read the [engineering contract]({{ site.baseurl }}{% link pages/engineering-cont
 | Localizing application interfaces from day one | [Application Localization]({{ site.baseurl }}{% link pages/component-localization.md %}) |
 | Selecting charts, maps or relationship graphs | [Approved display visualizations]({{ site.baseurl }}{% link pages/component-visualization.md %}) |
 | Editing timeline objects | [Timeline Editing (requires HTTP)]({{ site.baseurl }}{% link pages/component-timeline.md %}) |
+| Registering a bare-metal or K3s application with BMCyber | [Public endpoints and local protection]({{ site.baseurl }}{% link pages/component-bmcyber.md %}) |
 | Routing HTTPS to protected applications | [HAProxy TLS, request limits and balancing]({{ site.baseurl }}{% link pages/component-haproxy.md %}) |
 | Moving a service address between ready hosts | [Keepalived VRRP]({{ site.baseurl }}{% link pages/component-keepalived.md %}) |
 | Publishing an application security event without blocking dependencies | [Security Event Producer]({{ site.baseurl }}{% link pages/component-security-events.md %}): journald and trusted request context |
@@ -68,6 +69,7 @@ Each contract specifies behaviour, a **fixed approved runtime-module inventory**
 | Project documentation site | `bmforge.github-pages` | [GitHub Pages scaffold and styling]({{ site.baseurl }}{% link pages/jekyll-setup.md %}) |
 | HTTP display server | `bmforge.http-server` | [HTTP]({{ site.baseurl }}{% link pages/component-http.md %}) |
 | ZeroMQ REQ/REP | `bmforge.zmq-server` | [Architecture view]({{ site.baseurl }}{% link pages/component-zmq.md %}) · [Technical contract]({{ site.baseurl }}{% link pages/component-zmq-contract.md %}) |
+| Application registration | `bmforge.bmcyber` | [BMCyber version 1 JSON handoff]({{ site.baseurl }}{% link pages/component-bmcyber.md %}) |
 | HTTPS gateway | `bmforge.haproxy` | [HAProxy application policy]({{ site.baseurl }}{% link pages/component-haproxy.md %}) |
 | Floating address | `bmforge.keepalived` | [Keepalived service failover]({{ site.baseurl }}{% link pages/component-keepalived.md %}) |
 | Timed host IP bans | `bmforge.nftables` | [nftables timeout sets]({{ site.baseurl }}{% link pages/component-nftables.md %}) |
