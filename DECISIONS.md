@@ -9,6 +9,23 @@ permalink: /decisions/
 
 # BMForge decision record
 
+## 2026-12-19 — Verify MariaDB transport and manage every authorized source
+
+DevLog verified the cluster certificate and TLS 1.3, but its pinned manager
+omitted TLS and both provisioning helpers modeled one source. DB Server
+0.6.0 uses the cluster endpoint `db.lab.osoyalce.com:3306` in deployment
+configuration. Approve `ssl` and PyMySQL 1.2.0 or later to require verified
+TLS 1.3 or later before TCP authentication. Keep local sockets explicit.
+The BMForge browser adopts the same canonical manager.
+
+Credentials 0.2.0 and Containerization 0.3.0 use `ipaddress` to validate
+the same disjoint source set. One credential covers all TLS-required
+source accounts for one schema. Every DBA call verifies the CA and server
+name over TLS 1.3. Preflight all accounts and grants. Preserve both
+password candidates through partial rotation and retire credentials last.
+Consumers review existing ownership before adopting the new declarations.
+
+
 ## 2026-12-16 — Keep intent and implementation traceable in each project
 
 Adopt `bmforge.up-docs` as the sixth baseline skill. Each selected skill

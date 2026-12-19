@@ -9,6 +9,22 @@ permalink: /CHANGELOG/
 
 ## [Unreleased]
 
+### Summary
+
+Applications and provisioning tools now verify the MariaDB cluster over
+TLS 1.3. A single application credential can serve multiple approved
+client networks while access remains restricted to those sources.
+
+### Changed
+
+- Update DB Server 0.6.0, Credentials 0.2.0 and Containerization 0.3.0
+  with a verified cluster connection, matching `account_hosts` declarations,
+  TLS-required logins and per-source grants. Cover certificate failures,
+  interrupted rotation and revocation, and adopt the canonical manager and
+  PyMySQL 1.2.0 in the BMForge browser.
+- Check component specifications through the technical catalogue and the
+  authoritative ZeroMQ contract so the module and version checks run.
+
 ## [0.27.0] - 2026-12-16 @ 04:33
 
 ### Summary

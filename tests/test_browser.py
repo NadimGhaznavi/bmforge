@@ -62,6 +62,20 @@ class BrowserBoundaryTests(unittest.TestCase):
                     Configuration(path)
             with patch.dict(os.environ, {'BMFORGE_DB_PASSWORD': 'secret-for-test'}):
                 self.assertEqual(Configuration(path).database['password'], 'secret-for-test')
+                db = settings['database']
+                self.assertEqual(Configuration(path).database['ssl_ca'], db['ssl_ca'])
+                for ca in ('', 'relative.pem', None):
+                    db['ssl_ca'] = ca
+                    path.write_text(json.dumps(settings))
+                    with self.assertRaisesRegex(ValueError, 'ssl_ca'):
+                        Configuration(path)
+                db['unix_socket'] = '/run/mariadb.sock'
+                path.write_text(json.dumps(settings))
+                with self.assertRaisesRegex(ValueError, 'ssl_ca'):
+                    Configuration(path)
+                del db['ssl_ca']
+                path.write_text(json.dumps(settings))
+                self.assertEqual(Configuration(path).database['unix_socket'], db['unix_socket'])
                 settings['database']['port'] = True
                 path.write_text(json.dumps(settings))
                 with self.assertRaisesRegex(ValueError, 'database.port'):
@@ -72,7 +86,8 @@ class BrowserBoundaryTests(unittest.TestCase):
 class BrowserDatabaseTests(unittest.TestCase):
     def setUp(self):
         from bmforge.interface.DbMgr import DbMgr
-        self.database = DbMgr(**Configuration(os.environ['BMFORGE_TEST_CONFIG']).database)
+        self.settings = Configuration(os.environ['BMFORGE_TEST_CONFIG']).database
+        self.database = DbMgr(**self.settings)
         self.addCleanup(self.database.close)
 
     def test_real_model_load_and_database_charset(self):
@@ -82,6 +97,9 @@ class BrowserDatabaseTests(unittest.TestCase):
         self.assertEqual(view.use_cases[0].actor_name, 'Human')
         self.assertEqual(len(view.use_cases[0].basic_flow), 4)
         self.assertTrue(self.database.health())
+        if 'ssl_ca' in self.settings:
+            self.assertEqual(self.database.query("SHOW SESSION STATUS LIKE 'Ssl_version'")[0]['Value'], 'TLSv1.3')
+            self.assertTrue(self.database.query("SHOW SESSION STATUS LIKE 'Ssl_cipher'")[0]['Value'])
         settings = self.database.query('SELECT @@character_set_connection AS charset, @@collation_connection AS collation')[0]
         self.assertEqual(settings, {'charset': 'utf8mb4', 'collation': 'utf8mb4_unicode_ci'})
         columns = self.database.query(
