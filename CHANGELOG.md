@@ -9,6 +9,8 @@ permalink: /CHANGELOG/
 
 ## [Unreleased]
 
+## [0.29.0] - 2026-12-19 @ 16:45
+
 ### Summary
 
 Application teams can now prepare BMCyber registrations for specific public
