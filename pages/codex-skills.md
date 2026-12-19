@@ -69,6 +69,22 @@ the pinned templates intact.
 
 ## Other components
 
+For an application using BMCyber, select
+[`bmforge-bmcyber`]({{ site.baseurl }}{% link pages/component-bmcyber.md %})
+independently. Adapt the pinned `assets/orders.json` to request HTTPS routing,
+local journal protection or both. Declare each public method and path.
+Keep routing disabled and protection unverified during handoff. Select
+`bmforge-http` or `bmforge-security-events` separately when implementing
+the server or producer. The gateway project owns its own infrastructure.
+
+Select [`bmforge-haproxy`]({{ site.baseurl }}{% link pages/component-haproxy.md %})
+for TLS termination, request policy and backend balancing. Select
+[`bmforge-keepalived`]({{ site.baseurl }}{% link pages/component-keepalived.md %})
+for VRRP address failover. Either works alone. For both, use
+`--components bmforge-haproxy,bmforge-keepalived` with the appropriate
+manager command. Selection pins specifications and scenario templates.
+It installs no daemons and changes no network settings.
+
 Select [`bmforge-containerization`]({{ site.baseurl }}{% link pages/component-containerization.md %})
 independently for Podman builds and BMConHub publication. It bundles the
 publisher and resource provisioning helper. The standard `scripts/uninstall.sh`

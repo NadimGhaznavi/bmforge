@@ -4,6 +4,7 @@ from concurrent.futures import ThreadPoolExecutor
 import ast
 import importlib.util
 from io import StringIO
+import json
 import logging
 from pathlib import Path
 import re
@@ -32,6 +33,19 @@ class SecurityEventTests(unittest.TestCase):
 
     def lines(self):
         return self.output.getvalue().splitlines()
+
+    def test_bmcyber_registration_events_work_with_the_standalone_producer(self):
+        example = ROOT / "skills/bmforge-bmcyber/assets/orders.json"
+        rules = json.loads(example.read_text())["protection"]["rules"]
+        names = tuple(rule["event"] for rule in rules)
+        producer = module.SecurityEvents(self.logger, names)
+        with producer.trusted_source("2001:db8::20"):
+            for name in names:
+                self.assertRegex(name, r"^[a-z][a-z0-9_]{0,63}$")
+                producer.emit(name)
+        self.assertEqual(self.lines(), [
+            f"SECURITY event={name} ip=2001:db8::20" for name in names
+        ])
 
     def test_events_are_single_canonical_journal_messages_with_no_ack(self):
         with self.events.trusted_source("192.0.2.10"):
@@ -139,7 +153,7 @@ class SecurityEventTests(unittest.TestCase):
         self.assertIn("Fail2ban aggregates matches", fail2ban)
         self.assertNotIn("logpath = /var/log/", fail2ban)
         http = (ROOT / "pages/component-http.md").read_text()
-        self.assertIn('spec_version: "0.5.1"', http)
+        self.assertIn('spec_version: "0.6.0"', http)
         self.assertIn("## Trusted HTTP source for security events", http)
         self.assertIn("overwrites", http)
         self.assertIn("no Fail2ban", http)

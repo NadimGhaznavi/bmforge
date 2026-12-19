@@ -49,6 +49,71 @@ class DatabaseBundleTests(unittest.TestCase):
                               bundle["assets/" + asset].decode())
 
 
+class GatewayBundleTests(unittest.TestCase):
+    def test_bmcyber_registration_matches_the_inactive_v1_contract(self):
+        name = "bmforge-bmcyber"
+        bundle = module.bundle(ROOT, name)
+        page = "pages/component-bmcyber.md"
+        spec = bundle["references/specification.md"].decode()
+        self.assertEqual(spec, (ROOT / page).read_text())
+        self.assertEqual(bundle["references/health-checks.md"], (ROOT / module.HEALTH).read_bytes())
+        self.assertEqual(module.spec_version(ROOT, name), "0.1.0")
+        self.assertNotIn(name, module.REQUIRES)
+        self.assertNotIn(name, module.BASE_SKILLS)
+        self.assertIn('component_id: "bmforge.bmcyber"', spec)
+        for body in (spec, bundle["SKILL.md"].decode()):
+            for text in ("v0.4.8", "assets/orders.json", "endpoints", "/ready"):
+                self.assertIn(text, body)
+        for guide in ("component-blueprints", "technical-reference", "codex-skills"):
+            self.assertIn(page, (ROOT / f"pages/{guide}.md").read_text())
+        for skill in ("bmforge", "bmforge-http", "bmforge-security-events", "bmforge-haproxy", "bmforge-fail2ban"):
+            self.assertIn(name, (ROOT / f"skills/{skill}/SKILL.md").read_text())
+
+        example = json.loads(bundle["assets/orders.json"])
+        self.assertEqual(set(example), {"version", "application", "load_balancing", "protection"})
+        self.assertIs(type(example["version"]), int)
+        self.assertEqual(example["version"], 1)
+        self.assertEqual(example["application"], "orders")
+        route = example["load_balancing"]
+        self.assertIs(route["enabled"], False)
+        self.assertEqual(route["client_ip_header"], "X-Client-IP")
+        self.assertEqual(route["health_check"], "/health")
+        self.assertEqual(route["endpoints"], [
+            {"method": "GET", "path": "/orders"},
+            {"method": "POST", "path": "/orders"},
+        ])
+        policy = example["protection"]
+        self.assertIs(policy["verified"], False)
+        self.assertEqual(policy["journal_unit"], "orders-api.service")
+        self.assertEqual(policy["rules"], [
+            {"name": "auth", "event": "auth_failure", "find_time": 300, "max_retry": 5}
+        ])
+
+    def test_real_gateway_contracts_are_packaged_and_discoverable(self):
+        for slug, native_check in (("haproxy", "haproxy -c -f"),
+                                   ("keepalived", "keepalived --config-test -f")):
+            with self.subTest(component=slug):
+                name = "bmforge-" + slug
+                page = f"pages/component-{slug}.md"
+                bundle = module.bundle(ROOT, name)
+                spec = bundle["references/specification.md"].decode()
+                self.assertEqual(spec, (ROOT / page).read_text())
+                self.assertEqual(module.spec_version(ROOT, name), "0.1.0")
+                self.assertIn(f'component_id: "bmforge.{slug}"', spec)
+                self.assertIn('spec_status: "draft"', spec)
+                self.assertIn("## Approved runtime modules", spec)
+                self.assertIn("## Acceptance checks", spec)
+                marker = {"id": "bmforge." + slug, "spec_version": "0.1.0"}
+                for body in (spec, bundle["SKILL.md"].decode()):
+                    self.assertIn("BMFORGE_COMPONENT = " + json.dumps(marker), body)
+                    self.assertIn(native_check, body)
+                for path in re.findall(r"{%\s*link\s+([^\s%]+)\s*%}", spec):
+                    self.assertTrue((ROOT / path).is_file(), path)
+                for guide in ("component-blueprints", "technical-reference", "codex-skills"):
+                    self.assertIn(page, (ROOT / f"pages/{guide}.md").read_text())
+                self.assertIn(name, (ROOT / "skills/bmforge/SKILL.md").read_text())
+
+
 class SkillBootstrapTests(unittest.TestCase):
     def setUp(self):
         temp = tempfile.TemporaryDirectory(prefix="bmforge-skills-")
@@ -83,7 +148,8 @@ class SkillBootstrapTests(unittest.TestCase):
                          *module.CREDENTIAL_FILES.values(),
                          *module.UP_FILES.values(),
                          *module.GRAPHICS_FILES.values(),
-                         "skills/bmforge-github-pages/agents/openai.yaml"):
+                         "skills/bmforge-github-pages/agents/openai.yaml",
+                         "skills/bmforge-bmcyber/assets/orders.json"):
             path = self.source / original
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_bytes((ROOT / original).read_bytes())
@@ -482,6 +548,58 @@ class SkillBootstrapTests(unittest.TestCase):
                     self.assertEqual(result.returncode, 2, result.stderr)
                     self.assertIn(f"{name} requires {dependency}", result.stderr)
                     self.assertEqual(list(self.project.iterdir()), [self.project / ".git"])
+
+    def test_gateway_components_attach_independently(self):
+        for slug in ("haproxy", "keepalived", "bmcyber"):
+            with self.subTest(component=slug):
+                name = "bmforge-" + slug
+                project = self.project.parent / slug
+                project.mkdir()
+                git(project, "init", "-q")
+                result = command("python3", MANAGER, "attach", "--project", project,
+                                 "--source", self.source, "--components", name)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                lock = json.loads((project / module.LOCK).read_text())
+                self.assertEqual(set(lock["skills"]), {name})
+                self.assertEqual(set(project.iterdir()), {project / ".git", project / ".agents"})
+                self.assertEqual(module.local_pin_integrity(project, lock), ([], False))
+
+    def test_bmcyber_add_pins_example_without_registering_or_installing_infrastructure(self):
+        self.bootstrap("")
+        result = self.run_manager("add", "--components", "bmforge-bmcyber")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        lock = json.loads((self.project / module.LOCK).read_text())
+        self.assertEqual(set(lock["skills"]), {*module.BASE_SKILLS, "bmforge-bmcyber"})
+        self.assertFalse((self.project / "applications").exists())
+        scenario = self.project / "docs/up/components/bmcyber.md"
+        self.assertIn("UC-BMCYBER", scenario.read_text())
+        self.assertNotIn("__SPEC_VERSION__", scenario.read_text())
+        asset = self.project / ".agents/skills/bmforge-bmcyber/assets/orders.json"
+        self.assertEqual(asset.read_bytes(), (ROOT / "skills/bmforge-bmcyber/assets/orders.json").read_bytes())
+        scenario.write_text("Application review in progress\n")
+        self.assertEqual(self.run_manager("verify").returncode, 0)
+        self.assertEqual(self.run_manager("check").returncode, 0)
+        asset.write_text("{}\n")
+        self.assertNotEqual(self.run_manager("verify").returncode, 0)
+        self.assertEqual(scenario.read_text(), "Application review in progress\n")
+
+    def test_gateway_add_preserves_first_pin_and_project_scenario(self):
+        self.bootstrap("bmforge-haproxy")
+        lock = json.loads((self.project / module.LOCK).read_text())
+        self.assertEqual(set(lock["skills"]), {*module.BASE_SKILLS, "bmforge-haproxy"})
+        docs = self.project / "docs/up/components"
+        first = docs / "haproxy.md"
+        first.write_text("Reviewed gateway policy\n")
+        result = self.run_manager("add", "--components", "bmforge-keepalived")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        updated = json.loads((self.project / module.LOCK).read_text())
+        self.assertEqual(set(updated["skills"]), {*lock["skills"], "bmforge-keepalived"})
+        for name, pin in lock["skills"].items():
+            self.assertEqual(updated["skills"][name], pin)
+        self.assertEqual(first.read_text(), "Reviewed gateway policy\n")
+        self.assertIn("UC-KEEPALIVED", (docs / "keepalived.md").read_text())
+        self.assertEqual(self.run_manager("verify").returncode, 0)
+        self.assertEqual(self.run_manager("check").returncode, 0)
 
     def test_nftables_can_attach_independently_with_an_offline_contract(self):
         (self.project / "AGENTS.md").write_text("Existing host project\n")
