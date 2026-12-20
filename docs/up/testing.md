@@ -28,6 +28,7 @@ with the host interpreter used by the installer.
 | --- | --- |
 | What would establish correct selection? | `scripts/test --case TC-UC-001-02 --list` |
 | Who can supply each required observation? | `scripts/test --coverage --list` |
+| Can an agent find USDP guidance in a project offline? | `scripts/test --coverage USDP-LOCAL` |
 | Does this build demonstrate a successful transaction? | `scripts/test --coverage DB-COMMIT` |
 | Which declared obligations still lack evidence? | `scripts/test --coverage` |
 | Does the test framework work in disposable projects? | `scripts/test --plan framework` |
@@ -89,7 +90,7 @@ zero missing or additional methods. Other projects decide their own scope.
 | Goal for `--use-case` | Intent and boundary |
 | --- | --- |
 | `UC-001` | [Desktop draft](../../model/bmforge.sql) and [browser](../../pages/bmforge-browser.md). Includes startup, selection, permissions and the installed command. |
-| `SK-01` to `SK-04` | [Project scenarios](README.md) cover package maintenance, inspection, adoption and release review. |
+| `SK-01` to `SK-05` | [Project scenarios](README.md) cover package maintenance, inspection, adoption, release review and offline USDP guidance. |
 | `TF-02` to `TF-08` | The command and skill are themselves under test. TF-01 is a separate design review. |
 | `UP-01` | [Missing observations](UP-01.md) in disposable projects. Use `--coverage TEST-GAP` to include the offline skill. |
 | A component ID, for example `bmforge.db-server` | Look up the [component contract](../../pages/technical-reference.md). Distinguish template tests, frozen examples and contract inspections from application acceptance. |
@@ -189,7 +190,7 @@ sequenceDiagram
 
 ## Acceptance
 
-For the current iteration use the [UP-01 criteria](UP-01.md#acceptance).
+For the current iteration use the [SK-05 criteria](SK-05.md#acceptance).
 Run the named plan, check regressions and reconcile the full run with
 the model. Record manual challenges independently.
 
@@ -212,8 +213,9 @@ experiment. Keep its evidence separate from automated case counts.
 
 ## Evaluation
 
-See [UP-01](UP-01.md#evaluation) for the current evaluation and
-[Ochre](candidate.md#verification) for the preceding sweep. The evidence
+See [SK-05](SK-05.md#evaluation) for the current evaluation,
+[UP-01](UP-01.md#evaluation) for the first inventory review and
+[Ochre](review-0.31.0.md#verification) for the earlier sweep. The evidence
 below describes the first iteration, before the rest of the methods
 were traced and the plan changed.
 

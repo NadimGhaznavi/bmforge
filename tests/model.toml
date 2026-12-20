@@ -2,6 +2,7 @@
 # Run scripts/test without a selector for the whole project.
 [plans]
 iteration = [
+  "TC-SK-05-01", "TC-SK-05-02", "TC-SK-03-21", "TC-SK-03-22",
   "TC-UP-01-01", "TC-UP-01-02", "TC-UP-01-03", "TC-UC-001-08",
   "TC-DB-04", "TC-DB-05", "TC-DB-06", "TC-ZMQ-01",
   "TC-UC-001-02", "TC-UC-001-03", "TC-UC-001-05", "TC-DB-03",
@@ -267,6 +268,32 @@ steps = "Compare the session commit counter before and after UseCaseDb.load and 
 checks = ["test_browser.BrowserDatabaseTests.test_snapshot_completes_one_transaction"]
 
 # Maintaining the catalogue and its packaged contracts
+
+[cases.TC-SK-05-01]
+goal = "SK-05"
+level = "integration"
+given = "An agent follows a process link in the entry point or any selected skill."
+expect = "Each bundle supplies the same self-contained guide. Every topic link resolves locally, including links between terms."
+via = ["usdp-links"]
+target = "guide"
+obligations = ["USDP-LOCAL"]
+
+[procedures.usdp-links]
+steps = "Inspect the entry point and every package. Compare the guide bytes, resolve topic anchors and reject external guide references."
+checks = ["test_skill_bootstrap.SkillCatalogueTests.test_usdp_links_resolve_inside_each_skill"]
+
+[cases.TC-SK-05-02]
+goal = "SK-05"
+level = "system"
+given = "An existing project attaches DB Server alone, loses access to the source and needs to locate the transaction boundary."
+expect = "The realization link leads to a local guide. No other pin or project documentation is installed. Offline verification detects an edited guide."
+via = ["usdp-offline"]
+target = "single-skill"
+obligations = ["USDP-LOCAL"]
+
+[procedures.usdp-offline]
+steps = "Disconnect the source after attachment. Inspect the selected skill and compare verification before and after editing the disposable pin."
+checks = ["test_skill_bootstrap.SkillBootstrapTests.test_usdp_works_with_one_optional_pin_offline"]
 
 [cases.TC-SK-01-01]
 goal = "SK-01"

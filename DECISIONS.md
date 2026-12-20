@@ -9,6 +9,22 @@ permalink: /decisions/
 
 # BMForge decision record
 
+## 2026-12-20 — Make USDP guidance available within every project skill
+
+The architect wants an agent to use the same process vocabulary across
+projects, including when the source repositories and books are unavailable.
+Maintain **USDP for agents** as one original Markdown reference. Its links
+stay within the guide. Each skill points to a relevant topic and carries
+its own copy through the existing shared inputs. This preserves independent
+attachment and allows projects to retain intentionally different revisions.
+The lock protects each copy. A change to the source affects every pin.
+
+[Unified Process Documentation]({{ site.baseurl }}{% link pages/component-up-docs.md %})
+0.4.0 owns the guide's delivery and acceptance criteria. Keep the five
+workflows distinct from lifecycle phases. Keep project decisions and
+verification results out of the shared example. No new prerequisite,
+application dependency or automatic update follows from this decision.
+
 ## 2026-12-20 — Keep required observations independent of the suite
 
 The architect selected UP-01 after the Ochre review. All discovered

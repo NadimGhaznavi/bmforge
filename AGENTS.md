@@ -69,6 +69,11 @@ the pin. Apply and retest the change in a separate application-scoped task.
 
 ## Use the Unified Process to make decisions
 
+Use [USDP for agents](skills/bmforge/references/usdp.md) for the workflows
+and [glossary](skills/bmforge/references/usdp.md#glossary). In this source
+checkout, that file supplies the `references/usdp.md` links in every
+project skill. In an application, follow the link inside the selected pin.
+
 BMForge [tailors the process](docs/references/unified-process/USDP-Chapter-17/USDP-Chapter-17.md#174-specializing-the-unified-process)
 to each project's needs. Follow the [BMForge iteration guide](pages/component-up-docs.md#how-to-run-an-iteration).
 Consult the linked local books when the method or notation matters. Apply

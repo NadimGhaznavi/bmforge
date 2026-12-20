@@ -5,6 +5,11 @@ pin the decisions they need as offline skills and own the code that implements
 them. BMForge uses the Unified Software Development Process (USDP) to connect
 each decision to a use case, design and evidence.
 
+Start with [USDP for agents](skills/bmforge/references/usdp.md). Follow a
+late schedule change through the five workflows or jump to the
+[glossary](skills/bmforge/references/usdp.md#glossary). Each project skill
+carries the guide offline.
+
 ## Follow a change
 
 An application owner wants a new skill without losing local work.

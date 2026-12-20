@@ -29,7 +29,7 @@ scenario affected by a changed contract.
 **First experiment.** Use the database transaction rule. Link success,
 write failure and rollback failure to TC-DB-03. Record the separate need
 to verify persisted rows on a disposable database, then supply the
-[separate observation](candidate.md#verification). Ask a second reviewer
+[separate observation](review-0.31.0.md#verification). Ask a second reviewer
 to identify what remains unproven using only the project artifacts.
 
 ## UP-02 · Follow a discrepancy through retest
@@ -38,7 +38,7 @@ A maintainer needs the original expectation, first disagreement,
 responsible role and evidence of resolution, even across iterations.
 
 The [stale postcondition](testing.md#initial-iteration) and the
-[rollback and attachment experiments](candidate.md#challenging-the-checks)
+[rollback and attachment experiments](review-0.31.0.md#challenging-the-checks)
 were defects in the checks. The missing inventories were a discrepancy
 between setup, verification policy and checker behaviour. Each required
 a different correction. The classification and retest live in prose
@@ -82,3 +82,19 @@ Identify the removed target, affected rule and scenarios, prior owner and
 decision authorizing retirement. Distinguish an unexplained removal, an
 approved narrowing of scope and a new observation that actually closes
 the gap. Keep the checks and their results identical in the first two runs.
+
+## UP-05 · Check references in the reader's environment
+
+The [offline trial](SK-05.md#evaluation) found that a reference valid on
+the documentation site can be unusable in an installed skill. The USDP
+guide now links entirely within its own text. Other technical material
+still needs a broader review. For example, the engineering contract in
+a standalone DB Server pin uses site markup for classification, which
+is present locally, and credentials, which is a separate selection.
+
+**Acceptance.** Follow the same decision from a source checkout, a
+standalone pin and an adopted project page without access to the site.
+Distinguish available local guidance, an unselected capability and a
+missing required artifact. An optional reference must never trigger an
+installation or require a network lookup. Deliberately break a topic
+link and verify the review identifies the referring skill and destination.

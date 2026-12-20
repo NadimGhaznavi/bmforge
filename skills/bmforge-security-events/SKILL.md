@@ -5,6 +5,8 @@ description: Publish trusted, request-scoped security events to a service's syst
 
 # Fire-and-forget journal security events
 
+Use [analysis](references/usdp.md#analysis) to identify who recognizes the event and who knows the source address.
+
 Read `references/specification.md`, `references/engineering-contract.md` and the bundled `assets/SecurityEvents.py` before implementation. This optional producer skill has **no component prerequisites**, including ZMQ and Fail2ban. Installing it only pins the standard and asset; do not touch host logging, service units or other repositories on skill selection.
 
 - Copy/adapt `assets/SecurityEvents.py` into the application's own `interface/` layer. Give business code just `security_events.emit("abuse")`; it passes **no IP**, count, ban duration, service endpoint or other policy. It makes no blocking request, no acknowledgement wait, no retry, no cache and no worker-wide counter.

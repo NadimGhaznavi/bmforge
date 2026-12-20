@@ -58,6 +58,11 @@ explicitly. Attachment leaves existing scripts and infrastructure untouched.
 
 ## 4. Review a scenario
 
+Every project skill carries **USDP for agents** in `references/usdp.md`.
+Its links take you to a workflow or glossary entry inside the project.
+Even a single optional skill supplies the guide. Try asking, “Using the
+local guide, explain what this failure tells us and what remains unproven.”
+
 Open `docs/up/README.md` and choose a goal. Try asking Codex, “Use
 `$bmforge-up-docs` to trace a rejected edit back to the use case. Show
 me where the design and code disagree. Leave the files unchanged.”

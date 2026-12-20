@@ -5,6 +5,8 @@ description: Apply BMForge's pinned greenfield application architecture, Activit
 
 # Build within the BMForge contract
 
+Start with the [architecture](references/usdp.md#architecture) decision that affects the most important scenario.
+
 Read `references/engineering-contract.md`, `references/classification.md`, `references/component-blueprints.md` and `references/specification-lifecycle.md` only as needed. This skill controls application architecture, not an application implementation.
 
 Use the existing local checkout at `/opt/dev/<repo>` directly for project
