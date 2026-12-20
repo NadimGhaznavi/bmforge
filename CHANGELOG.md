@@ -14,7 +14,7 @@ permalink: /CHANGELOG/
 Agents can trace decisions from use cases to tests and review the exact
 commit before release. Skill setup now checks that pins match their source
 revision, and deployments preserve unrelated files and distinguish copied
-code from a successful installation.
+code from a successful installation. 
 
 ### Added
 
