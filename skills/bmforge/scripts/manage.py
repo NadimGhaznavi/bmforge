@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Install and manage pinned BMForge Codex skills in Git repositories.
 
-The check operation never writes to the application or its installed skills.
+check-entry, check and verify report evidence without installing or updating skills.
 """
 
 from argparse import ArgumentParser
@@ -172,6 +172,45 @@ UP_FILES = {
         "agents/openai.yaml", "assets/README.md", "assets/scenario.md", "references/example.md",
     )
 }
+# Installed path -> repository source. Keep each project pin usable on its own.
+SKILL_FILES = {
+    "bmforge-project": {"assets/release/" + dest: path for dest, path in RELEASE_TEMPLATES.items()},
+    "bmforge-constants": {"assets/DProject.py": CONSTANTS_TEMPLATE},
+    "bmforge-localization": {
+        "assets/Localizer.py": LOCALIZER_TEMPLATE,
+        "assets/DText.py": TEXT_TEMPLATE,
+        "assets/en.json": EN_CATALOG,
+    },
+    "bmforge-installation": {
+        "assets/" + dest: RELEASE_TEMPLATES[dest] for dest in (
+            "scripts/install.py", "scripts/install.sh", "scripts/upgrade.sh",
+            "scripts/uninstall.sh", "scripts/check-cmdb.py",
+        )
+    },
+    "bmforge-credentials": CREDENTIAL_FILES,
+    "bmforge-up-docs": UP_FILES,
+    "bmforge-db-server": {"assets/DbMgr.py": DB_TEMPLATE},
+    "bmforge-git": {"assets/Git.py": GIT_TEMPLATE},
+    "bmforge-gif-animation": {"assets/GIFAnimation.py": GIF_TEMPLATE},
+    "bmforge-bmcyber": {"assets/orders.json": "skills/bmforge-bmcyber/assets/orders.json"},
+    "bmforge-security-events": {"assets/SecurityEvents.py": SECURITY_EVENTS_TEMPLATE},
+    "bmforge-containerization": CONTAINER_FILES,
+    "bmforge-graphics": GRAPHICS_FILES,
+    "bmforge-github-pages": {
+        "agents/openai.yaml": "skills/bmforge-github-pages/agents/openai.yaml",
+        **{"assets/" + dest: path for dest, path in GITHUB_PAGES_ASSETS.items()},
+    },
+}
+SKILL_GUIDES = {
+    "bmforge-project": RELEASE_GUIDES,
+    "bmforge-installation": INSTALLATION_GUIDES,
+    "bmforge-github-pages": GITHUB_PAGES_GUIDES,
+    "bmforge-http": (HEALTH,),
+    "bmforge-zmq": (HEALTH,),
+    "bmforge-db-server": (HEALTH,),
+    "bmforge-bmcyber": (HEALTH,),
+}
+ENTRY_DIR = "skills/bmforge"
 LOCK = Path(".agents/bmforge/lock.json")
 MANAGER = Path(".agents/bmforge/manage.py")
 DEFAULT_SOURCE_CACHE = Path.home() / ".cache/bmforge-upstream"
@@ -181,12 +220,18 @@ class SetupError(Exception):
     """A safe, user-facing failure."""
 
 
-def git(*args, cwd=None):
+def git(*args, cwd=None, local_bytes=False):
+    # A release comparison reads local Git objects, including binary assets.
+    env = None
+    if local_bytes:
+        env = dict(os.environ, GIT_ALLOW_PROTOCOL="", GIT_NO_LAZY_FETCH="1",
+                   GIT_NO_REPLACE_OBJECTS="1", GIT_OPTIONAL_LOCKS="0")
     result = subprocess.run(["git", *map(str, args)], cwd=cwd,
-                            capture_output=True, text=True, timeout=90)
+                            capture_output=True, text=not local_bytes, env=env, timeout=90)
     if result.returncode:
-        raise SetupError(f"Git {args[0]} failed: {result.stderr.strip()}")
-    return result.stdout.strip()
+        error = result.stderr.decode(errors="replace") if local_bytes else result.stderr
+        raise SetupError(f"Git {args[0]} failed: {error.strip()}")
+    return result.stdout if local_bytes else result.stdout.strip()
 
 
 @contextmanager
@@ -237,62 +282,24 @@ def require_components(names, installed=()):
                 raise SetupError(f"{name} requires {dependency}; select both components or install the dependency first")
 
 
-def bundle(source, name):
+def bundle_paths(name):
+    """Trace a project pin to its inputs without loading the bundle."""
     spec, snapshots = SKILLS[name]
     files = {"SKILL.md": f"skills/{name}/SKILL.md",
              "assets/up.md": f"skills/{name}/assets/up.md"}
-    if name == "bmforge-up-docs":
-        files.update(UP_FILES)
-    for common in COMMON:
-        files["references/" + Path(common).name] = common
+    for guide in (*COMMON, *SKILL_GUIDES.get(name, ())):
+        files["references/" + Path(guide).name] = guide
     if spec:
         files["references/specification.md"] = spec
-    if name == "bmforge-project":
-        for destination, original in RELEASE_TEMPLATES.items():
-            files["assets/release/" + destination] = original
-        for guide in RELEASE_GUIDES:
-            files["references/" + Path(guide).name] = guide
-    if name == "bmforge-installation":
-        for path, source_path in RELEASE_TEMPLATES.items():
-            if path in ("scripts/install.py", "scripts/install.sh", "scripts/upgrade.sh",
-                        "scripts/uninstall.sh", "scripts/check-cmdb.py"):
-                files["assets/" + path] = source_path
-        for guide in INSTALLATION_GUIDES:
-            files["references/" + Path(guide).name] = guide
-    if name == "bmforge-credentials":
-        files.update(CREDENTIAL_FILES)
-    if name == "bmforge-containerization":
-        files.update(CONTAINER_FILES)
-    if name == "bmforge-graphics":
-        files.update(GRAPHICS_FILES)
-    if name == "bmforge-github-pages":
-        for destination, original in GITHUB_PAGES_ASSETS.items():
-            files["assets/" + destination] = original
-        for guide in GITHUB_PAGES_GUIDES:
-            files["references/" + Path(guide).name] = guide
-        files["agents/openai.yaml"] = "skills/bmforge-github-pages/agents/openai.yaml"
-    if name in ("bmforge-http", "bmforge-zmq", "bmforge-db-server", "bmforge-bmcyber"):
-        files["references/health-checks.md"] = HEALTH
-    if name == "bmforge-bmcyber":
-        files["assets/orders.json"] = "skills/bmforge-bmcyber/assets/orders.json"
     for snapshot in snapshots:
         files["references/source/" + snapshot.removeprefix("components/reference/")] = snapshot
-    if name == "bmforge-db-server":
-        files["assets/DbMgr.py"] = DB_TEMPLATE
-    if name == "bmforge-git":
-        files["assets/Git.py"] = GIT_TEMPLATE
-    if name == "bmforge-gif-animation":
-        files["assets/GIFAnimation.py"] = GIF_TEMPLATE
-    if name == "bmforge-security-events":
-        files["assets/SecurityEvents.py"] = SECURITY_EVENTS_TEMPLATE
-    if name == "bmforge-constants":
-        files["assets/DProject.py"] = CONSTANTS_TEMPLATE
-    if name == "bmforge-localization":
-        files["assets/Localizer.py"] = LOCALIZER_TEMPLATE
-        files["assets/DText.py"] = TEXT_TEMPLATE
-        files["assets/en.json"] = EN_CATALOG
+    files.update(SKILL_FILES.get(name, {}))
+    return files
+
+
+def bundle(source, name):
     result = {}
-    for destination, original in files.items():
+    for destination, original in bundle_paths(name).items():
         path = source / original
         if not path.is_file() or path.is_symlink():
             raise SetupError(f"Missing regular BMForge source file: {original}")
@@ -312,11 +319,17 @@ def installed_bundle(directory):
     if not directory.is_dir() or directory.is_symlink():
         raise SetupError(f"Missing or invalid installed skill: {directory}")
     entries = {}
-    for file in directory.rglob("*"):
+    # iterdir surfaces unreadable directories. A partial scan cannot prove a match.
+    for file in directory.iterdir():
         if file.is_symlink():
             raise SetupError(f"Symlinks are not permitted in installed skills: {file}")
-        if file.is_file():
-            entries[file.relative_to(directory).as_posix()] = file.read_bytes()
+        if file.is_dir():
+            for name, data in installed_bundle(file).items():
+                entries[f"{file.name}/{name}"] = data
+        elif file.is_file():
+            entries[file.name] = file.read_bytes()
+        else:
+            raise SetupError(f"Non-regular file in installed skill: {file}")
     return entries
 
 
@@ -390,8 +403,8 @@ also follows the pinned `bmforge-constants`, `bmforge-localization`,
 `bmforge-installation`, `bmforge-credentials` and `bmforge-up-docs` skills.
 Start with `docs/up/README.md` and the affected scenario. Use
 `.agents/skills/bmforge-up-docs/SKILL.md` for each authorized iteration.
-Trace use case, analysis and design to project files and tests in both
-directions. Preserve approved intent and flag differences found in code.
+Before release, use its release review to reconcile the affected scenarios,
+test results and deployment evidence. Flag gaps against approved intent.
 Keep project documentation current alongside the change. Edit the copies
 under `docs/up/`, never the pins. A starter is unverified.
 Always centralize programmatic identifiers, prepare
@@ -787,19 +800,30 @@ def local_update_source(explicit, recorded):
 
 
 def local_pin_integrity(root, lock):
-    """Check installed skill/manager hashes without Git, network or mutations."""
+    """Keep verified files for comparison without rereading a changing installation."""
+    intact = {}
     modified = []
     for name, installed in sorted(lock["skills"].items()):
         directory = root / ".agents/skills" / name
         try:
-            if fingerprint(installed_bundle(directory)) != installed["sha256"]:
+            files = installed_bundle(directory)
+            if fingerprint(files) == installed["sha256"]:
+                intact[name] = files
+            else:
                 modified.append(name)
         except (OSError, SetupError):
             modified.append(name)
     manager = root / MANAGER
     manager_changed = (not manager.is_file() or manager.is_symlink()
                        or sha256(manager.read_bytes()).hexdigest() != lock["manager_sha256"])
-    return modified, manager_changed
+    return modified, manager_changed, intact
+
+
+def report_local_changes(modified, manager_changed):
+    for name in modified:
+        print(f"LOCALLY MODIFIED {name}: installed snapshot differs from the lock; nothing changed")
+    if manager_changed:
+        print("LOCALLY MODIFIED manager: pinned script differs from the lock")
 
 
 def start_verify(args):
@@ -808,39 +832,83 @@ def start_verify(args):
     if not root.is_dir():
         raise SetupError(f"Project directory does not exist: {root}")
     lock = load_lock(root)
-    modified, manager_changed = local_pin_integrity(root, lock)
-    for name in modified:
-        print(f"LOCALLY MODIFIED {name}: installed snapshot differs from the lock; nothing changed")
-    if manager_changed:
-        print("LOCALLY MODIFIED manager: pinned script differs from the lock")
+    modified, manager_changed, _ = local_pin_integrity(root, lock)
+    report_local_changes(modified, manager_changed)
     if not modified and not manager_changed:
         print("All local BMForge pins have valid hashes.")
     print("Integrity only: no Git commands, network requests, update checks or writes.")
     return 1 if modified or manager_changed else 0
 
 
+def start_check_entry(args):
+    """Compare a global entry point to a named local revision, independent of project pins."""
+    source = project_root(Path(args.source).expanduser())
+    installed = Path(args.installed).expanduser()
+    commit = git("rev-parse", "--verify", "--end-of-options", args.revision + "^{commit}",
+                 cwd=source, local_bytes=True).decode("ascii").strip()
+    tree = git("ls-tree", "-rz", f"{commit}:{ENTRY_DIR}", cwd=source, local_bytes=True)
+    expected = {}
+    for line in tree.split(b"\0"):
+        if not line:
+            continue
+        metadata, path = line.split(b"\t", 1)
+        mode, kind, oid = metadata.split()
+        if kind != b"blob" or mode not in (b"100644", b"100755"):
+            raise SetupError(f"Entry point contains a non-regular file: {path!r}")
+        expected[os.fsdecode(path)] = oid.decode("ascii")
+    if not {"SKILL.md", "scripts/manage.py"} <= expected.keys():
+        raise SetupError(f"Incomplete BMForge entry point at {commit}")
+
+    actual = installed_bundle(installed)
+    changed = sorted(name for name in actual.keys() & expected.keys()
+                     if actual[name] != git("cat-file", "blob", expected[name], cwd=source, local_bytes=True))
+    missing = sorted(expected.keys() - actual.keys())
+    extra = sorted(actual.keys() - expected.keys())
+    print(json.dumps({"commit": commit, "installed": str(installed.absolute()),
+                      "missing": missing, "changed": changed, "extra": extra}, sort_keys=True))
+    return 1 if missing or changed or extra else 0
+
+
+def report_skill_updates(source, revision, pins, intact):
+    """Group file differences by source so a shared change is reviewed once."""
+    available = []
+    affected = {}
+    for name, installed in sorted(pins.items()):
+        new = bundle(source, name)
+        if fingerprint(new) == installed["sha256"]:
+            if name in intact:
+                print(f"CURRENT {name}: {installed['spec_version']}")
+            continue
+
+        available.append(name)
+        print(f"UPDATE AVAILABLE {name}: installed {installed['spec_version']}, "
+              f"available {spec_version(source, name)} ({revision[:12]})")
+        if name not in intact:
+            print(f"  File comparison unavailable for modified pin {name}")
+            continue
+
+        previous = intact[name]
+        for dest, path in bundle_paths(name).items():
+            if previous.get(dest) != new[dest]:
+                affected.setdefault(path, []).append(name)
+        for dest in sorted(previous.keys() - new.keys()):
+            print(f"  REMOVED FROM BUNDLE {name}: {dest}")
+
+    for path, names in sorted(affected.items()):
+        print(f"CHANGED INPUT {path}: {', '.join(names)}")
+    return available
+
+
 def start_check(args):
     root = project_root(args.project)
     lock = load_lock(root)
-    modified, manager_changed = local_pin_integrity(root, lock)
-    for name in modified:
-        print(f"LOCALLY MODIFIED {name}: installed snapshot differs from the lock; nothing changed")
-    if manager_changed:
-        print("LOCALLY MODIFIED manager: pinned update-check script differs from the lock")
+    modified, manager_changed, intact = local_pin_integrity(root, lock)
+    report_local_changes(modified, manager_changed)
     try:
         local_source = local_update_source(args.source, lock.get("repository"))
         with source_checkout(local_source) as (source, revision):
             print(f"LOCAL SOURCE {revision[:12]} ({source}); no network request. Refresh separately to check newer upstream changes.")
-            available = []
-            for name, installed in sorted(lock["skills"].items()):
-                new = bundle(source, name)
-                if fingerprint(new) != installed["sha256"]:
-                    new_version = spec_version(source, name)
-                    available.append(name)
-                    print(f"UPDATE AVAILABLE {name}: installed {installed['spec_version']}, "
-                          f"available {new_version} ({revision[:12]})")
-                elif name not in modified:
-                    print(f"CURRENT {name}: {installed['spec_version']}")
+            available = report_skill_updates(source, revision, lock["skills"], intact)
             script = (source / "skills/bmforge/scripts/manage.py").read_bytes()
             if sha256(script).hexdigest() != lock["manager_sha256"]:
                 available.append("manager")
@@ -907,6 +975,10 @@ def start_setup_branches(args):
 def main(argv=None):
     parser = ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="action", required=True)
+    entry = sub.add_parser("check-entry", help="Compare an installed entry point with a local Git revision")
+    entry.add_argument("--source", required=True, help="Local BMForge Git repository root")
+    entry.add_argument("--revision", required=True, help="Target tag or commit")
+    entry.add_argument("--installed", required=True, help="Installed bmforge skill directory")
     for action in ("init", "attach", "add", "docs", "check", "verify", "setup-branches"):
         cmd = sub.add_parser(action)
         cmd.add_argument("--project", default=".", help="Existing Git repository root")
@@ -924,7 +996,7 @@ def main(argv=None):
                              help="Validate branch setup without writing refs")
     args = parser.parse_args(argv)
     try:
-        return {"init": start_init, "attach": start_attach,
+        return {"init": start_init, "attach": start_attach, "check-entry": start_check_entry,
                 "add": start_add, "docs": start_docs, "check": start_check, "verify": start_verify,
                 "setup-branches": start_setup_branches}[args.action](args) or 0
     except (SetupError, OSError, subprocess.TimeoutExpired) as error:

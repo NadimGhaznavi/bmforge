@@ -5,7 +5,7 @@ locale: en-US
 language_name: English
 translation_key: bmforge-component-up-docs
 component_id: "bmforge.up-docs"
-spec_version: "0.1.0"
+spec_version: "0.2.0"
 spec_status: "draft"
 ---
 
@@ -20,16 +20,21 @@ pages and a worked example. All are available offline.
 
 ## One scenario per review
 
-Choose a goal or risk for the iteration. Cover the relevant parts of the
-following views together. The headings are navigation within a scenario.
-They do not impose separate approval stages.
+Choose a goal or risk for the iteration. The Unified Software Development
+Process (USDP) describes the work by role. A role can pass between a human
+and an agent without changing the required outcome. The project decides
+who has authority to approve intent, accept risk or authorize an operation.
+Hand over the scenario ID, decision source, evidence and next open question.
+Cover the relevant parts of the following views together. The headings
+help the reader navigate a scenario without adding approval stages.
 
 | View | What the reviewer needs | Where to go next |
 | --- | --- | --- |
 | Use case | A stable ID, actor, boundary, trigger, success outcome and important alternate or failure flow. Cite the decision or mark the goal proposed or inferred. | The responsibilities that realize this outcome. |
 | Analysis | Domain concepts, rules, participants and their collaboration, independent of implementation technology. | The design decisions that assign those responsibilities. |
 | Design | Activities, interfaces, entities, state ownership, interactions and failure semantics. Explain consequential choices with an editable UML sequence or class diagram. | The actual program, configuration or deployment files. |
-| Artifacts | Relative links to the owning files, with stable symbols where useful. Mark missing work explicitly. | The checks for each outcome. |
+| Implementation | Relative links to the owning files, with stable symbols where useful. Mark missing work explicitly. | Where those artifacts run or are installed. |
+| Deployment | The versioned artifact, its destination, configuration source and evidence of the active version. Distinguish planned and observed state. | The checks for each outcome in that environment. |
 | Acceptance | Inputs, expected observations, tests or procedures and the actual result against a named revision or working tree. | The use case and remaining discrepancies. |
 
 Use a short section or shared page for common behaviour. Several use cases
@@ -37,6 +42,10 @@ can rely on one component. A small fix may need only a corrected link and
 a test result. Avoid a page per class, line-number dependencies or a second
 copy of the source. Keep each diagram scoped to the decision under review.
 Retain a readable text account so reviewing a scenario needs no renderer.
+Group implementation and deployment links under **Artifacts**. For a large
+system, use a subsystem index and the project's namespaces to drill down.
+Show an external library at its interface unless an internal decision or
+risk matters to the scenario.
 
 ## Where the documentation lives
 
@@ -98,6 +107,49 @@ and the gap to report. Label planned tests, executed tests and verified
 deployments separately. Never copy credentials or private production
 evidence into a scenario.
 
+## Test from the use case
+
+The test designer states the input, initial state, expected outcome and
+what must stay unchanged. Derive these from the actor's goal and the
+exception flow. An existing test may encode the very defect under review.
+Choose a procedure that can distinguish the outcomes. Link the executable
+test and fixtures when automated. One procedure can serve several cases.
+
+The tester records what happened, on which revision and in which environment.
+Keep the expectation independent of the run. A skipped or unavailable check
+leaves an open question. When tests overlap, identify the distinct outcome
+or risk each protects before proposing consolidation. Retire a case only
+when its obligation is removed by decision or demonstrably covered elsewhere.
+
+## Release review
+
+Review the candidate against the previous release or the initial approved
+scope. Use the project's existing review record or link a short note from
+the affected scenarios. Keep the record with the project.
+
+1. Start from the release goals and follow each changed outcome to its test.
+   Walk the change set back through implementation, deployment inputs and
+   shared components. Include removed paths and changes to tests themselves.
+   Identify other scenarios that use the same rule or artifact.
+2. Reconcile each affected view. Update stale links and decisions. Group
+   unchanged views with a reason. Flag unexplained code, missing coverage
+   and competing implementations of a shared rule for review. Record
+   which evidence is current, contradicted or still unknown.
+3. Compare observed results to the original expectations. Route a gap to
+   the responsible role for clarification, a design or implementation fix,
+   or a test correction. Recheck after a change. Identify any unresolved
+   risk, the decision required and who may accept it. Never claim readiness
+   from an incomplete review.
+4. Separate the candidate, the published revision and each deployment.
+   After authorized deployment, compare the intended target with the
+   observed version and configuration identity. Link operational evidence
+   such as a CMDB record where available. A rehearsal proves only the
+   environment exercised. Feed discrepancies back to the same scenario.
+
+For a small change a single row can capture the goal, revision, affected
+views, expected and actual observations, and disposition. Avoid copying
+unchanged pages into a release report.
+
 ## Approved runtime modules
 
 None. This is a documentation standard. No runtime marker, Sphinx build,
@@ -117,6 +169,9 @@ The lock records skill provenance. Runtime components retain their own
 - For a real iteration, follow one success and one exception to the evidence
   and trace a changed artifact back to intent. Report missing links or gaps.
   A passing installation test cannot validate an application's specification.
+- Review a shared artifact change. Identify all affected scenarios, explain
+  unchanged views and trace a failed or unavailable check to a decision.
+  Confirm that a successful rehearsal leaves live deployment unverified.
 
 ## Method
 

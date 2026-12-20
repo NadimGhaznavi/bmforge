@@ -221,15 +221,15 @@ class ReleaseTests(unittest.TestCase):
         contents = (self.repo / 'pyproject.toml').read_text()
         self.assertIn('version = "0.1.0" # preserve', contents)
         self.assertIn('acmeapp = "acmeapp.cli:main"', contents)
-        self.assertEqual(self.git('show', 'main:pyproject.toml'), contents)
-        self.assertEqual(self.git('show', 'v0.1.0:pyproject.toml'), contents)
+        for ref in ('main', 'v0.1.0'):
+            self.assertEqual(self.command('git', 'show', f'{ref}:pyproject.toml').stdout, contents)
         self.assertIn('VERSION: Final[str] = "0.1.0"', (self.repo / CONSTANTS).read_text())
 
     def test_pyproject_version_drift_blocks_release_before_merges(self):
         self.write('pyproject.toml', '[project]\nname = "acmeapp"\nversion = "2.3.4"\n')
         self.commit('Add inconsistent package metadata')
         self.assert_rejected(('0.1.0', 'Release'), 'Package version')
-        self.assertEqual(self.git('show', 'HEAD:pyproject.toml'),
+        self.assertEqual(self.command('git', 'show', 'HEAD:pyproject.toml').stdout,
                          (self.repo / 'pyproject.toml').read_text())
 
     def test_dynamic_pyproject_version_is_not_silently_ignored(self):

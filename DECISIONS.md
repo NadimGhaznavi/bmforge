@@ -9,6 +9,28 @@ permalink: /decisions/
 
 # BMForge decision record
 
+## 2026-12-20 — Apply USDP to skill maintenance and release review
+
+Maintain BMForge Skills as a project under `docs/up/`. Its scenarios describe
+skill maintenance, the user-level entry point and project adoption. They
+are independent of the browser's application data. Use the source skills
+directly in BMForge so a maintainer can exercise a candidate before it is
+published. Keep that evidence out of the reusable starters.
+
+One entry point selects the work. The existing `bmforge-up-docs` skill owns
+the iteration and release review method. Assign activities by responsibility
+and allow the person or agent performing them to change. Component contracts
+own technical choices. Keep the review proportional to the affected goals.
+
+The repository, user-level installation and each project can intentionally
+run different revisions. Compare a global installation with an explicit
+local revision. Verify a project's pins against its own lock and check
+currency against a named local snapshot. Report differences without assuming
+the latest release was intended. Publication and each adoption remain
+independent owner decisions. Group file differences by package input
+when the installed copy matches its lock. For a modified pin the lock
+can establish a difference at bundle level only.
+
 ## 2026-12-19 — Register applications through BMCyber's version 1 declaration
 
 Offer `bmforge-bmcyber` 0.1.0 independently for application teams. The

@@ -67,6 +67,23 @@ alone, then authorize `python3 .agents/bmforge/manage.py docs --project .`
 to create missing pages from local pins. Edit the project copies, keeping
 the pinned templates intact.
 
+## 5. Review a release
+
+Ask “Which scenarios did we change since the last release? Show me the
+test results, the effects on shared components and what remains unverified
+on the deployment targets.” The [release review]({{ site.baseurl }}{% link pages/component-up-docs.md %}#release-review)
+follows the changes in both directions. You can hand off an activity
+without losing the original requirement or the evidence for it.
+
+The BMForge skills use this process themselves. From a BMForge checkout,
+ask “Compare my installed BMForge entry point with the local tag v0.29.0.
+Leave the installation untouched.” The checkout's `check-entry` command lists
+file differences against that revision. A project can still have a different
+manager or component selection. Review its own pins separately. The project
+check groups changes by source file for intact pins. A single shared guide
+can explain many update notices. Updating either installation requires
+your approval.
+
 ## Other components
 
 For an application using BMCyber, select
