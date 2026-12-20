@@ -147,6 +147,9 @@ SQL model. Follow the [maintenance procedure](skills/bmforge/references/maintena
 and use the [UP skill](skills/bmforge-up-docs/SKILL.md) with its
 [source contract](pages/component-up-docs.md) for iteration and release review.
 Use the sources in this checkout to evaluate a candidate.
+For [SK-04 · Check completed work](docs/up/SK-04.md), use the
+[checkpoint skill](skills/bmforge-checkpoint/SKILL.md) and its
+[source contract](pages/component-checkpoint.md).
 
 - [SK-01 · Change a skill](docs/up/SK-01.md). The [catalogue](skills/bmforge/SKILL.md)
   guides selection, the component contract defines behaviour and the
@@ -177,9 +180,9 @@ the manager or its instructions.
 
 - For new projects, `init` requires a canonical `--name` for
   `scripts/new-release.sh`. Supply the canonical scaffold and prerequisites,
-  editable scenarios and all six baseline skills. Pin `bmforge-project`,
+  editable scenarios and all seven baseline skills. Pin `bmforge-project`,
   `bmforge-constants`, `bmforge-localization`, `bmforge-installation`,
-  `bmforge-credentials` and `bmforge-up-docs`.
+  `bmforge-credentials`, `bmforge-up-docs` and `bmforge-checkpoint`.
   Add optional infrastructure only by explicit selection.
 - For existing projects, `attach` installs only selected pins, lock and
   manager. Preserve agent instructions, other skills, code, release tooling
@@ -285,6 +288,14 @@ exact names and prerequisites. Select only what the scenario requires.
 | Host blocking | Use native [Fail2ban](pages/component-fail2ban.md) journal filters and jails, a thin local ZeroMQ action client and timed [nftables](pages/component-nftables.md) sets. Never duplicate enforcement, queue retries or build a central controller. |
 
 ## Finish the iteration
+
+Use `bmforge-checkpoint` for a lightweight cleanup pass when requested
+after an iteration. **Before every release**, complete the full checkpoint
+from the previous release or initial approved scope. Apply authorized
+cleanup and rerun the affected checks. Include the findings in the UP
+release review. Record a pass only for the exact clean commit verified.
+An iteration, an unresolved blocker or an earlier commit cannot qualify.
+Never record a pass merely to satisfy the release script.
 
 1. Run the applicable acceptance checks. In application work, verify the
    component in its destination project. In BMForge, distinguish isolated

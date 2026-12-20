@@ -10,6 +10,11 @@ translation_key: bmforge-release-setup
 
 For manually created projects, prepare the tooling once. Use [Creating a Release]({{ site.baseurl }}{% link pages/creating-a-release.md %}) for subsequent releases.
 
+The canonical script checks a local [release checkpoint]({{ site.baseurl }}{% link pages/component-checkpoint.md %})
+for the exact feature commit. New projects receive `bmforge-checkpoint`.
+Existing owners can select the skill independently. Adopting the script
+change in an existing project requires a separate review.
+
 ## Prepare the Constants and Changelog
 
 Complete [CMDB Compliance]({{ site.baseurl }}{% link pages/cmdb-compliance.md %}) first. Establish the canonical application name, constants path, literal `VERSION`, and initial `CMDB_CODENAME`. Declare persistent components, database references, and network listeners, using empty tuples where none exist. For listener applications, complete [Network Configuration]({{ site.baseurl }}{% link pages/network-configuration.md %}) so runtime defaults and lifecycle checks consume the declaration.
@@ -70,7 +75,7 @@ Use an existing `dev` branch when one is already present. Feature work branches 
 - Run the metadata checker with the actual project name and constants path.
 - Run `bash -n scripts/new-release.sh` and `scripts/new-release.sh --help`.
 - Commit the scripts, constants, changelog, and any configured deployment metadata before releasing.
-- Exercise an adapted release script in a disposable repository with a local bare remote. Verify matching version, codename, changelog, branch tips, and annotated tag.
+- Exercise an adapted script in a disposable repository with a local bare remote. Verify rejection before recording the checkpoint and after changing the reviewed commit. For a reviewed candidate verify matching version, codename, changelog, branch tips and annotated tag.
 
 ---
 

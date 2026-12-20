@@ -46,6 +46,7 @@ SKILLS = {
     )),
     "bmforge-credentials": ("pages/component-credentials.md", ()),
     "bmforge-up-docs": ("pages/component-up-docs.md", ()),
+    "bmforge-checkpoint": ("pages/component-checkpoint.md", ()),
     "bmforge-http": ("pages/component-http.md", (
         "components/reference/bmgeoip/bmgeoip/server/BMGeoIPServer.py",
         "components/reference/bmgeoip/bmgeoip/server/BMGeoIPHandler.py",
@@ -93,7 +94,7 @@ SKILLS = {
     "bmforge-rca": (None, ()),
 }
 BASE_SKILLS = ("bmforge-project", "bmforge-constants", "bmforge-localization", "bmforge-installation",
-               "bmforge-credentials", "bmforge-up-docs")
+               "bmforge-credentials", "bmforge-up-docs", "bmforge-checkpoint")
 REQUIRES = {
     "bmforge-timeline": ("bmforge-http",),
     "bmforge-fail2ban": ("bmforge-zmq",),
@@ -189,6 +190,7 @@ SKILL_FILES = {
     },
     "bmforge-credentials": CREDENTIAL_FILES,
     "bmforge-up-docs": UP_FILES,
+    "bmforge-checkpoint": {"agents/openai.yaml": "skills/bmforge-checkpoint/agents/openai.yaml"},
     "bmforge-db-server": {"assets/DbMgr.py": DB_TEMPLATE},
     "bmforge-git": {"assets/Git.py": GIT_TEMPLATE},
     "bmforge-gif-animation": {"assets/GIFAnimation.py": GIF_TEMPLATE},
@@ -267,7 +269,8 @@ def selected_names(value, *, existing=False):
         raise SetupError("Duplicate component selection")
     allowed = set(SKILLS) - set(BASE_SKILLS)
     if existing:
-        allowed.update(("bmforge-credentials", "bmforge-installation", "bmforge-up-docs"))
+        allowed.update(("bmforge-credentials", "bmforge-installation", "bmforge-up-docs",
+                        "bmforge-checkpoint"))
     unknown = sorted(set(names) - allowed)
     if unknown:
         raise SetupError("Unknown component(s): " + ", ".join(unknown))
@@ -400,10 +403,14 @@ user authorization. Continue using the pinned skills unless instructed otherwise
 
 Read `.agents/skills/bmforge-project/SKILL.md` for architecture. Every new app
 also follows the pinned `bmforge-constants`, `bmforge-localization`,
-`bmforge-installation`, `bmforge-credentials` and `bmforge-up-docs` skills.
+`bmforge-installation`, `bmforge-credentials`, `bmforge-up-docs` and
+`bmforge-checkpoint` skills.
 Start with `docs/up/README.md` and the affected scenario. Use
 `.agents/skills/bmforge-up-docs/SKILL.md` for each authorized iteration.
-Before release, use its release review to reconcile the affected scenarios,
+Use `.agents/skills/bmforge-checkpoint/SKILL.md` optionally after an
+iteration and before every release. The full release checkpoint is mandatory.
+Record a pass only for the exact clean commit reviewed. An iteration cannot
+qualify. Use the UP release review to reconcile the affected scenarios,
 test results and deployment evidence. Flag gaps against approved intent.
 Keep project documentation current alongside the change. Edit the copies
 under `docs/up/`, never the pins. A starter is unverified.

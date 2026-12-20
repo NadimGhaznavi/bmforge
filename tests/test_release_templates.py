@@ -150,7 +150,13 @@ class ReleaseTests(unittest.TestCase):
         self.git('add', '.')
         self.git('commit', '-m', message)
 
-    def release(self, *args, answer='y', terminal=True):
+    def record_checkpoint(self):
+        candidate = self.git('rev-parse', 'HEAD')
+        self.command('bash', 'scripts/new-release.sh', '--record-checkpoint', candidate,
+                     'Release fixture reviewed, isolated checks passed')
+        return candidate
+
+    def release(self, *args, answer='y', terminal=True, before_confirm=None):
         command = ['bash', 'scripts/new-release.sh', *args]
         if not terminal:
             return self.command(*command, check=False)
@@ -160,6 +166,11 @@ class ReleaseTests(unittest.TestCase):
                                   stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True) as process:
                 os.close(slave)
                 slave = None
+                if before_confirm:
+                    for line in process.stdout:
+                        if 'release summary:' in line:
+                            before_confirm()
+                            break
                 os.write(master, (answer + '\n').encode())
                 try:
                     stdout, stderr = process.communicate(timeout=30)
@@ -184,14 +195,75 @@ class ReleaseTests(unittest.TestCase):
         self.assertEqual(self.git('branch', '--show-current'), branch)
         self.assertEqual((self.repo / CONSTANTS).read_bytes(), constants)
 
+    def test_checkpoint_is_local_and_bound_to_the_reviewed_commit_before_fetch(self):
+        before = self.git('show-ref')
+        self.assert_rejected(('0.1.0', 'Release'), 'Missing release checkpoint')
+        candidate = self.record_checkpoint()
+        self.assertEqual(self.git('show-ref'), before)
+        self.assertEqual(self.git('status', '--porcelain'), '')
+        self.assertEqual((self.repo / '.git/bmforge-release-checkpoint').read_text(),
+                         f'release passed {candidate}\nRelease fixture reviewed, isolated checks passed\n')
+        self.git('commit', '--allow-empty', '-m', 'New candidate with the same tree')
+        self.assert_rejected(('--record-checkpoint', candidate, 'Old review'), 'full candidate ID')
+        self.assert_rejected(('0.1.0', 'Release'), 'stale release checkpoint')
+        self.assertFalse((self.repo / '.git/FETCH_HEAD').exists())
+
+    def test_record_requires_clean_feature_full_id_and_evidence(self):
+        candidate = self.git('rev-parse', 'HEAD')
+        for arguments, error in (
+                ((), 'Expected'),
+                (('HEAD', 'Reviewed'), 'full candidate ID'),
+                ((candidate[:12], 'Reviewed'), 'full candidate ID'),
+                ((candidate, '  '), 'evidence'),
+                ((candidate, 'two\nlines'), 'evidence')):
+            self.assert_rejected(('--record-checkpoint', *arguments), error, terminal=False)
+        self.write('pending.txt', 'Pending')
+        self.assert_rejected(('--record-checkpoint', candidate, 'Reviewed'), 'Commit or stash')
+        (self.repo / 'pending.txt').unlink()
+        self.git('switch', 'dev')
+        self.assert_rejected(('--record-checkpoint', self.git('rev-parse', 'HEAD'), 'Reviewed'),
+                             'feature branch')
+        self.assertFalse((self.repo / '.git/bmforge-release-checkpoint').exists())
+
+    def test_iteration_failed_and_incomplete_records_cannot_release(self):
+        candidate = self.git('rev-parse', 'HEAD')
+        for record in ('', f'iteration passed {candidate}\nSmoke tests passed\n',
+                       f'release failed {candidate}\nTests failed\n',
+                       f'release passed {candidate}\n   \n',
+                       f'release passed {candidate}\nChecks passed\nextra\n'):
+            self.write('.git/bmforge-release-checkpoint', record)
+            self.assert_rejected(('0.1.0', 'Release'), 'Invalid or stale release checkpoint')
+
+    def test_candidate_is_rechecked_after_confirmation(self):
+        self.record_checkpoint()
+        dev = self.git('rev-parse', 'dev')
+
+        def change_candidate():
+            self.git('commit', '--allow-empty', '-m', 'Changed during review')
+
+        result = self.release('0.1.0', 'Release', before_confirm=change_candidate)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('changed during confirmation', result.stderr)
+        self.assertEqual(self.git('branch', '--show-current'), 'feat/maint-0.1.0')
+        self.assertEqual(self.git('rev-parse', 'dev'), dev)
+        self.assertEqual(self.git('tag'), '')
+
+    def test_checkpoint_removed_during_confirmation_blocks_the_merge(self):
+        record = self.repo / '.git/bmforge-release-checkpoint'
+        self.record_checkpoint()
+        self.assert_rejected(('0.1.0', 'Release'), 'Missing release checkpoint',
+                             before_confirm=record.unlink)
+
     def test_release_publishes_metadata_and_matching_refs(self):
         source = (self.repo / CONSTANTS).read_text().replace('class DAcmeApp:', 'raise RuntimeError("never execute")\n\nclass DAcmeApp:')
         source = source.replace('"0.0.1"', '"0.0.1"  # preserved comment')
         self.write(CONSTANTS, source)
         self.commit('Keep annotated literal metadata')
+        self.record_checkpoint()
         message = 'Beacon "quoted" and café'
         result = self.release('0.1.0', message)
         self.assertEqual(result.returncode, 0, result.stderr + result.stdout)
+        self.assertIn('Release fixture reviewed, isolated checks passed', result.stdout)
         self.assertEqual(self.git('branch', '--show-current'), 'feat/maint-0.1.1')
         tip = self.git('rev-parse', 'HEAD')
         for ref in ('main', 'dev', 'origin/main', 'origin/dev', 'v0.1.0^{commit}'):
@@ -216,6 +288,7 @@ class ReleaseTests(unittest.TestCase):
             '[project.scripts]\nacmeapp = "acmeapp.cli:main"\n'
         ))
         self.commit('Declare packaged application version')
+        self.record_checkpoint()
         result = self.release('0.1.0', 'Package version sync')
         self.assertEqual(result.returncode, 0, result.stderr)
         contents = (self.repo / 'pyproject.toml').read_text()
@@ -240,12 +313,14 @@ class ReleaseTests(unittest.TestCase):
     def test_tool_only_pyproject_does_not_add_package_metadata(self):
         self.write('pyproject.toml', '[tool.ruff]\nline-length = 100\n')
         self.commit('Configure an unrelated build tool')
+        self.record_checkpoint()
         result = self.release('0.1.0', 'Tool-only metadata')
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual((self.repo / 'pyproject.toml').read_text(),
                          '[tool.ruff]\nline-length = 100\n')
 
     def test_prerelease_and_explicit_next_branch(self):
+        self.record_checkpoint()
         result = self.release('0.1.0-rc.1+build.01', '-Candidate', 'feat/next')
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(self.git('branch', '--show-current'), 'feat/next')
@@ -270,6 +345,7 @@ class ReleaseTests(unittest.TestCase):
         self.assert_rejected(('0.1.0', 'Release'), 'CMDB_TYPE')
 
     def test_cancellation_and_noninteractive_invocation_do_not_release(self):
+        self.record_checkpoint()
         before = self.git('show-ref')
         result = self.release('0.1.0', 'Release', answer='n')
         self.assertEqual(result.returncode, 0, result.stderr)
@@ -279,6 +355,7 @@ class ReleaseTests(unittest.TestCase):
         self.assert_rejected(('0.1.0', 'Release'), 'interactive terminal', terminal=False)
 
     def test_tag_collision_and_branch_ancestry_are_rejected(self):
+        self.record_checkpoint()
         self.git('tag', 'v0.1.0')
         self.assert_rejected(('0.1.0', 'Release'), 'Tag v0.1.0 already exists')
         self.git('tag', '-d', 'v0.1.0')
@@ -295,6 +372,7 @@ class ReleaseTests(unittest.TestCase):
         self.assert_rejected(('0.1.0', 'Release'), 'Missing executable scripts/upgrade.sh')
 
     def test_rejected_atomic_push_preserves_remote_refs(self):
+        self.record_checkpoint()
         before = self.git('ls-remote', 'origin')
         hook = self.root / 'remote.git/hooks/pre-receive'
         hook.write_text('#!/bin/sh\nexit 1\n')
@@ -330,6 +408,7 @@ class ReleaseTests(unittest.TestCase):
         self.enable_deployment()
         self.write('acmeapp/__main__.py', 'from acmeapp.constants.DAcmeApp import DAcmeApp\n# first change\n')
         self.commit('Change application')
+        self.record_checkpoint()
         result = self.release('0.1.0', 'Beacon')
         self.assertEqual(result.returncode, 0, result.stderr + result.stdout)
         history = json.loads((self.repo / 'deployment/releases.json').read_text())
@@ -338,6 +417,7 @@ class ReleaseTests(unittest.TestCase):
         config = self.repo / 'deployment/config.py'
         config.write_text(config.read_text() + '\n# setup changed\n')
         self.commit('Change setup')
+        self.record_checkpoint()
         result = self.release('0.1.1', 'Second')
         self.assertEqual(result.returncode, 0, result.stderr + result.stdout)
         targets = self.history('upgrade', '0.0.1', '0.1.1').stdout.splitlines()
@@ -352,6 +432,7 @@ class ReleaseTests(unittest.TestCase):
         self.assertEqual((self.repo / 'deployment/releases.json').read_bytes(), before)
         self.write('acmeapp/unused.py', 'VALUE = 1\n')
         self.commit('Unowned artifact')
+        self.record_checkpoint()
         self.assert_rejected(('0.1.0', 'Release'), 'unreachable')
 
 

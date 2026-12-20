@@ -73,6 +73,7 @@ $skill-installer install https://github.com/NadimGhaznavi/bmforge/tree/main/skil
 | Константи | `bmforge.constants` | [Фіксовані значення за доменами]({{ site.baseurl }}{% link pages/component-constants.md %}) |
 | Локалізація застосунків | `bmforge.localization` | [Англійський каталог і багатомовний інтерфейс]({{ site.baseurl }}{% link pages/component-localization.md %}) |
 | Документація Unified Process | `bmforge.up-docs` | [Варіанти використання, аналіз, проєктування й перевірки]({{ site.baseurl }}{% link pages/component-up-docs.md %}) |
+| Перевірка перед випуском | `bmforge.checkpoint` | [Перевірка після ітерації та обов’язкова перевірка перед випуском]({{ site.baseurl }}{% link pages/component-checkpoint.md %}) |
 | Облікові дані застосунку | `bmforge.credentials` | [Надання, перевірка, ротація та відкликання]({{ site.baseurl }}{% link pages/component-credentials.md %}) |
 | Життєвий цикл встановлення | `bmforge.installation` | [Установлення, оновлення, видалення та ролі клієнта/сервера]({{ site.baseurl }}{% link pages/component-installation.md %}) |
 

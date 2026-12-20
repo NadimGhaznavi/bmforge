@@ -173,6 +173,7 @@ class SkillBootstrapTests(unittest.TestCase):
                          *module.CREDENTIAL_FILES.values(),
                          *module.UP_FILES.values(),
                          *module.GRAPHICS_FILES.values(),
+                         "skills/bmforge-checkpoint/agents/openai.yaml",
                          "skills/bmforge-github-pages/agents/openai.yaml",
                          "skills/bmforge-bmcyber/assets/orders.json"):
             path = self.source / original
@@ -301,12 +302,12 @@ class SkillBootstrapTests(unittest.TestCase):
 
     def test_creates_pinned_local_skills_and_no_application(self):
         result = self.bootstrap()
-        self.assertIn("Installed 8 pinned", result.stdout)
+        self.assertIn("Installed 9 pinned", result.stdout)
         lock = json.loads((self.project / module.LOCK).read_text())
         self.assertEqual(set(lock["skills"]), {"bmforge-project", "bmforge-constants",
                                                "bmforge-localization", "bmforge-installation",
                                                "bmforge-credentials", "bmforge-up-docs",
-                                               "bmforge-http", "bmforge-db-server"})
+                                               "bmforge-checkpoint", "bmforge-http", "bmforge-db-server"})
         self.assertEqual(len(lock["source_commit"]), 40)
         self.assertEqual(lock["skills"]["bmforge-http"]["source_commit"], lock["source_commit"])
         self.assertTrue((self.project / "AGENTS.md").is_file())
@@ -319,6 +320,33 @@ class SkillBootstrapTests(unittest.TestCase):
             guidance = (self.project / relative).read_text()
             self.assertIn("`scripts/services` supporting `start` and `stop`", guidance)
             self.assertIn("no dependency awareness is required", guidance)
+
+    def test_checkpoint_attach_is_independent_and_preserves_existing_release_tooling(self):
+        (self.project / "scripts").mkdir()
+        release = self.project / "scripts/new-release.sh"
+        release.write_text("owner release process\n")
+        (self.project / "AGENTS.md").write_text("owner instructions\n")
+        self.initial_commit()
+        before = git(self.project, "show-ref")
+        result = self.run_manager("attach", "--components", "bmforge-checkpoint")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        pins = json.loads((self.project / module.LOCK).read_text())["skills"]
+        self.assertEqual(set(pins), {"bmforge-checkpoint"})
+        self.assertEqual(self.run_manager("verify").returncode, 0)
+        self.assertEqual(git(self.project, "diff", "HEAD"), "")
+        self.assertEqual(git(self.project, "show-ref"), before)
+        self.assertFalse((self.project / "docs").exists())
+        self.assertFalse((self.project / ".git/bmforge-release-checkpoint").exists())
+
+        result = self.run_manager("add", "--components", "bmforge-up-docs")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertFalse((self.project / "docs").exists())
+        self.assertEqual(self.run_manager("docs").returncode, 0)
+        page = self.project / "docs/up/components/checkpoint.md"
+        page.write_text("Local review evidence")
+        self.assertEqual(self.run_manager("docs").returncode, 0)
+        self.assertEqual(page.read_text(), "Local review evidence")
+        self.assertEqual(release.read_text(), "owner release process\n")
 
     def test_changelog_policy_is_in_generated_guidance_and_pinned_reference(self):
         self.bootstrap("")

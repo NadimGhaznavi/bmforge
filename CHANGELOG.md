@@ -11,8 +11,16 @@ permalink: /CHANGELOG/
 
 ### Summary
 
-New AI sessions can see why BMForge uses the Unified Process and how to
-trace an architect's decision from a use case to the checks that verify it.
+Agents can trace a design decision from a use case to the checks that
+verify it, then review and simplify the finished work. Releases now
+require a recorded checkpoint for the exact feature commit being merged.
+
+### Added
+
+- Added `bmforge-checkpoint` for optional iteration cleanup and mandatory
+  release review. New projects receive it by default. Existing projects
+  can attach it independently. The release scripts in BMForge and its
+  project template reject missing or stale reviews before publication.
 
 ### Changed
 

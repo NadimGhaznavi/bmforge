@@ -43,7 +43,9 @@ review evidence belongs in the checkout, never in a distributed starter.
    catalogue, installation rules in the manager, and component behaviour
    in its contract. Update the affected starter, assets and tests together.
    Advance the component specification when the required behaviour changes.
-4. **Review the candidate.** Follow the UP release review. Exercise the
+4. **Review the candidate.** Use `skills/bmforge-checkpoint/SKILL.md`
+   optionally after an iteration and in full before every release. Include
+   its findings and verification in the UP release review. Exercise the
    candidate through a disposable installation and check what a fresh
    agent can read there. Verify that a prior installation remains intact.
    A rehearsal does not establish publication or live adoption.

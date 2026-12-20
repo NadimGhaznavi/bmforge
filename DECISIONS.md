@@ -9,6 +9,23 @@ permalink: /decisions/
 
 # BMForge decision record
 
+## 2026-12-20 — Require a checkpoint for the reviewed release commit
+
+The architect requested a complete cleanup and verification pass before
+release, including direct invocations of the release script. The new
+`bmforge.checkpoint` 0.1.0 skill owns that work. A lighter iteration pass
+is optional. UP documentation 0.3.0 incorporates the findings into release
+review. New projects receive the seventh baseline skill. Existing owners
+may attach it alone and adopt the script in a separate project change.
+
+Record the passing review's exact commit and one line of evidence inside
+the checkout's Git metadata. A tracked receipt would itself change the
+candidate. Recheck after interactive confirmation and merge the reviewed
+commit. Each clone needs its own record. The check enforces the reviewer's
+declaration and cannot independently judge the work. Keep the normal
+release confirmation and publication permissions separate. See
+[Checkpoint]({{ site.baseurl }}{% link pages/component-checkpoint.md %}).
+
 ## 2026-12-20 — Apply USDP to skill maintenance and release review
 
 Maintain BMForge Skills as a project under `docs/up/`. Its scenarios describe

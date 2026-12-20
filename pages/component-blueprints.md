@@ -45,6 +45,10 @@ Animated GIF exports are separately covered by [GIF Animation]({{ site.baseurl }
 
 Use `bmforge-up-docs` to connect each relevant use case, analysis and design to project-owned files and checks. Update the local scenario after implementation and flag differences from approved intent.
 
+New projects also pin [Checkpoint]({{ site.baseurl }}{% link pages/component-checkpoint.md %}).
+Use it optionally after an iteration and in full before every release.
+Only the verified candidate commit can receive a release pass.
+
 ## Blueprints
 
 - [Unified Process Documentation]({{ site.baseurl }}{% link pages/component-up-docs.md %})

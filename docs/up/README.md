@@ -10,6 +10,7 @@ its own model.
 | [SK-01 · Change a skill](SK-01.md) | Which requirements and packages does the change affect? | [Impact and test review](review-2026-12-20.md#change-impact) |
 | [SK-02 · Check a user installation](SK-02.md) | Does an installed entry point match the requested release? | [Two release comparisons](review-2026-12-20.md#installation-evidence) |
 | [SK-03 · Adopt a skill in a project](SK-03.md) | Which files may change and what stays with the owner? | [Release rehearsal](review-2026-12-20.md#release-rehearsal) |
+| [SK-04 · Check completed work](SK-04.md) | Has the whole release candidate been reviewed and verified? | [Checkpoint evidence](SK-04.md#evidence) |
 
 The [maintenance procedure](../../skills/bmforge/references/maintenance.md)
 uses the [UP skill](../../skills/bmforge-up-docs/SKILL.md) and its

@@ -16,6 +16,7 @@ for implementation. BMForge has no place in the application's runtime.
 | Start a new repository, attach to an existing one, add a component or create scenarios | [Project setup](references/setup.md) |
 | Verify a project's files or check for updates | [Project checks](references/setup.md#project-checks) |
 | Inspect the global installation or review a change to BMForge skills | [Skill maintenance](references/maintenance.md) |
+| Check completed work or prepare a release | Use `bmforge-checkpoint` for optional iteration cleanup and the mandatory release checkpoint. Follow the project's release review and approval rules. |
 | Change application behaviour | Follow project instructions and the relevant local skills. If present, use `bmforge-up-docs` to trace the scenario in both directions. |
 
 Use the existing local checkout at `/opt/dev/<repo>` directly. Respect the
@@ -47,6 +48,7 @@ Never select everything by default or add an implicit prerequisite.
 | `bmforge-installation` | Install, upgrade, uninstall and decommission |
 | `bmforge-credentials` | Credential ownership, delivery and rotation |
 | `bmforge-up-docs` | Scenario review, test design and release evidence |
+| `bmforge-checkpoint` | Simplify, clean up and verify work before release or after an iteration |
 
 ### Optional skills
 
