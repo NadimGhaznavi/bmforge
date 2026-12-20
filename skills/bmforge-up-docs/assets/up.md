@@ -16,7 +16,9 @@ The architect maintains the intent. The test designer derives expected outcomes 
 
 ## Design
 
-Keep a local scenario index and relative links. The project owns the editable copies. The pinned templates supply starting material.
+Keep a local scenario index and relative links. The project owns the editable copies.
+Use [USDP for agents](../../../.agents/skills/bmforge-up-docs/references/usdp.md)
+for the workflows and glossary. The pinned templates supply starting material.
 
 **Pinned references only** — [`scenario.md`](../../../.agents/skills/bmforge-up-docs/assets/scenario.md) · [`example.md`](../../../.agents/skills/bmforge-up-docs/references/example.md)
 

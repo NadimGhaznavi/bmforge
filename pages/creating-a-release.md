@@ -9,10 +9,9 @@ translation_key: bmforge-creating-a-release
 Publish a completed feature branch using the tooling from [Release Setup]({{ site.baseurl }}{% link pages/release-setup.md %}). The project owner chooses the release version and message.
 
 Every release requires a full [checkpoint]({{ site.baseurl }}{% link pages/component-checkpoint.md %}).
-For projects using `bmforge-up-docs`, include the results in the
-[release review]({{ site.baseurl }}{% link pages/component-up-docs.md %}#release-review)
-before publication. Use the pinned skill's specification in a managed
-project. Record the candidate results and keep actual deployments open
+For projects using `bmforge-up-docs`, include the results in the release
+review before publication. Follow **Release review** in that skill's
+local `references/specification.md`. Record the candidate results and keep actual deployments open
 until each target has been checked.
 
 ## Prepare the Release

@@ -5,11 +5,11 @@ description: Apply the Unified Software Development Process (USDP) to a project 
 
 # Work from one project scenario
 
-Open `docs/up/README.md` and the affected scenario. Load only the relevant
-contracts, decisions and artifacts. In a consuming project the full method
-is pinned in `references/specification.md`. When maintaining this skill in
-BMForge, its source is `pages/component-up-docs.md`. Use
-`references/example.md` for a worked interaction.
+Use [USDP for agents](references/usdp.md#start-here) to choose a workflow
+or look up a [term](references/usdp.md#glossary). Start with the relevant
+project decision and scenario in `docs/up/README.md` when available.
+For the full review procedure read `references/specification.md`.
+See [the dispatch example](references/example.md) for a worked interaction.
 
 ## Choose the work
 

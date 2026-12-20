@@ -101,6 +101,7 @@ REQUIRES = {
     "bmforge-fail2ban": ("bmforge-zmq",),
 }
 COMMON = (
+    "skills/bmforge/references/usdp.md",
     "pages/engineering-contract.md",
     "pages/classification.md",
     "pages/specification-lifecycle.md",
@@ -196,6 +197,7 @@ SKILL_FILES = {
         "agents/openai.yaml": "skills/bmforge-testing/agents/openai.yaml",
         "assets/test": "components/templates/testing/test.py",
         "assets/model.toml": "skills/bmforge-testing/assets/model.toml",
+        "assets/obligations.toml": "skills/bmforge-testing/assets/obligations.toml",
         "assets/review.md": "skills/bmforge-testing/assets/review.md",
     },
     "bmforge-db-server": {"assets/DbMgr.py": DB_TEMPLATE},
@@ -414,6 +416,8 @@ also follows the pinned `bmforge-constants`, `bmforge-localization`,
 `bmforge-checkpoint` skills.
 Start with `docs/up/README.md` and the affected scenario. Use
 `.agents/skills/bmforge-up-docs/SKILL.md` for each authorized iteration.
+For a workflow or term, open [USDP for agents](.agents/skills/bmforge-up-docs/references/usdp.md).
+Every selected skill carries the guide locally. Use the copy in the relevant pin.
 Use `.agents/skills/bmforge-checkpoint/SKILL.md` optionally after an
 iteration and before every release. The full release checkpoint is mandatory.
 Record a pass only for the exact clean commit reviewed. An iteration cannot

@@ -5,7 +5,7 @@ locale: en-US
 language_name: English
 translation_key: bmforge-component-up-docs
 component_id: "bmforge.up-docs"
-spec_version: "0.3.0"
+spec_version: "0.4.0"
 spec_status: "draft"
 ---
 
@@ -17,6 +17,19 @@ and see which decisions are still open.
 `bmforge-up-docs` is a core skill for new applications. The project owns
 its Markdown and editable diagrams. The skill supplies a convention, starter
 pages and a worked example. All are available offline.
+
+## USDP for agents
+
+Every project skill includes `references/usdp.md`. Follow the skill's
+link to the relevant workflow or term. The guide introduces the five
+core workflows, follows a scheduling decision through a late edit and
+explains how to hand over an unfinished investigation. Its links stay
+within the file. The diagrams are editable text with prose explanations.
+
+Use the guide in the selected pin. It works in an application with a
+single optional skill, without a documentation scaffold or source checkout.
+An update to shared guidance reaches a project through deliberate pin
+adoption. Keep application decisions and observations in the project.
 
 ## One scenario per review
 
@@ -127,7 +140,7 @@ Review the candidate against the previous release or the initial approved
 scope. Use the project's existing review record or link a short note from
 the affected scenarios. Keep the record with the project.
 
-Require the full [release checkpoint]({{ site.baseurl }}{% link pages/component-checkpoint.md %})
+Require the full release checkpoint from `bmforge-checkpoint`
 for the same candidate. Reuse its findings, repairs and rerun results.
 An optional iteration checkpoint cannot satisfy this requirement. If the
 checkpoint is missing or blocked, report the gap and withhold readiness.
@@ -161,10 +174,16 @@ unchanged pages into a release report.
 None. This is a documentation standard. No runtime marker, Sphinx build,
 database, renderer, site, validator or application package is required.
 The lock records skill provenance. Runtime components retain their own
-[specification markers]({{ site.baseurl }}{% link pages/specification-lifecycle.md %}).
+specification markers.
 
 ## Acceptance checks
 
+- Follow the workflow and glossary links in every delivered skill. Check
+  the guide after attaching a single optional skill and disconnecting the
+  source. Local verification must detect edits to that copy.
+- Give a reviewer a new scenario using only the project and its pin.
+  Recover the agreed outcome, explain a design consequence and identify
+  the observation still needed. Check that the example stays fictional.
 - Bootstrap with and without optional components. Confirm the index, selected
   pages, correct versions and resolvable links. Check new selections separately.
 - Attach to an existing project. Verify that only explicit documentation
@@ -184,11 +203,6 @@ The lock records skill provenance. Runtime components retain their own
 
 ## Method
 
-BMForge tailors the [Academy Unified Process field guide](https://github.com/NadimGhaznavi/academy/blob/dev/references/unified-process/field-guide.md)
-and its [OpenUP references](https://github.com/NadimGhaznavi/academy/tree/dev/references/unified-process)
-to the [BMForge classification]({{ site.baseurl }}{% link pages/classification.md %}).
-The file layout and starter format are BMForge conventions.
-
----
-
-[Use BMForge with Codex]({{ site.baseurl }}{% link pages/codex-skills.md %}) · [Component catalogue]({{ site.baseurl }}{% link pages/technical-reference.md %})
+BMForge adapts USDP for collaboration between an architect and agents.
+The [local guide](#usdp-for-agents) supplies the vocabulary. The file
+layout, class responsibilities and starter format are BMForge conventions.

@@ -27,6 +27,38 @@ def git(repo, *args):
 
 
 class SkillCatalogueTests(unittest.TestCase):
+    def test_usdp_links_resolve_inside_each_skill(self):
+        relative = "references/usdp.md"
+        entry = ROOT / "skills/bmforge"
+        guide = (entry / relative).read_bytes()
+        text = guide.decode()
+        headings = re.findall(r"^#{1,4} (.+)$", text, re.M)
+        anchors = [heading.lower().replace(" ", "-") for heading in headings]
+        self.assertEqual(len(anchors), len(set(anchors)))
+        for topic in ("requirements", "analysis", "design", "implementation", "testing",
+                      "use-case-realization", "iteration", "architectural-baseline", "test-case"):
+            self.assertIn(topic, anchors)
+        # The portable guide can be read entirely inside a single file.
+        links = re.findall(r"\]\(([^)]+)\)", text)
+        for link in links:
+            self.assertTrue(link.startswith("#"), link)
+            self.assertIn(link[1:], anchors)
+        self.assertNotRegex(text, r"https?://|\{%|docs/references/")
+
+        for name in ("bmforge", *module.SKILLS):
+            with self.subTest(skill=name):
+                files = module.installed_bundle(entry) if name == "bmforge" else module.bundle(ROOT, name)
+                self.assertEqual(files[relative], guide)
+                for path, data in files.items():
+                    if path.startswith("references/") and path.endswith(".md"):
+                        self.assertNotIn(b"link pages/component-up-docs.md", data, path)
+                topics = re.findall(r"\]\(references/usdp\.md#([^)]+)\)", files["SKILL.md"].decode())
+                self.assertTrue(topics, name)
+                for topic in topics:
+                    self.assertIn(topic, anchors)
+                if name == "bmforge-up-docs":
+                    self.assertNotRegex(files["references/specification.md"].decode(), r"https?://|\{%")
+
     def test_selection_guide_and_packaged_skills_agree(self):
         guide = (ROOT / "skills/bmforge/SKILL.md").read_text()
         baseline, optional = guide.split("### Optional skills")
@@ -52,6 +84,14 @@ class SkillCatalogueTests(unittest.TestCase):
 
 
 class DatabaseBundleTests(unittest.TestCase):
+    def test_transaction_contract_and_template_reach_the_same_pin(self):
+        package = module.bundle(ROOT, "bmforge-db-server")
+        contract = package["references/specification.md"]
+        self.assertEqual(contract, (ROOT / "pages/component-db-server.md").read_bytes())
+        self.assertIn(b"preserving the original exception even when rollback also fails", contract)
+        self.assertEqual(package["assets/DbMgr.py"],
+                         (ROOT / "components/templates/db-server/interface/DbMgr.py").read_bytes())
+
     def test_current_database_specs_and_packaged_implementations_agree(self):
         for component, version, asset in (
             ("db-server", "0.6.0", "DbMgr.py"),
@@ -310,6 +350,28 @@ class SkillBootstrapTests(unittest.TestCase):
         self.assertEqual(page.read_text(), "Local review evidence")
         self.assertEqual(release.read_text(), "owner release process\n")
 
+    def test_usdp_works_with_one_optional_pin_offline(self):
+        (self.project / "README.md").write_text("Established application\n")
+        self.initial_commit()
+        result = self.run_manager("attach", "--components", "bmforge-db-server")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.source.rename(self.source.with_name("offline"))
+        pins = self.project / ".agents/skills"
+        self.assertEqual([p.name for p in pins.iterdir()], ["bmforge-db-server"])
+        self.assertFalse((self.project / "docs").exists())
+        skill = pins / "bmforge-db-server"
+        guide = skill / "references/usdp.md"
+        self.assertIn("references/usdp.md#use-case-realization", (skill / "SKILL.md").read_text())
+        self.assertTrue(guide.is_file())
+        self.assertFalse(guide.is_symlink())
+        manager = self.project / module.MANAGER
+        check = ("python3", "-B", manager, "verify", "--project", self.project)
+        self.assertEqual(command(*check, cwd=self.project).returncode, 0)
+        guide.write_text("Edited copy")
+        changed = command(*check, cwd=self.project)
+        self.assertEqual(changed.returncode, 1)
+        self.assertIn("LOCALLY MODIFIED bmforge-db-server", changed.stdout)
+
     def test_testing_attaches_independently_and_runs_offline(self):
         for path in ("AGENTS.md", "scripts/new-release.sh", "scripts/test", "tests/test_existing.py"):
             file = self.project / path
@@ -325,10 +387,20 @@ class SkillBootstrapTests(unittest.TestCase):
         self.assertEqual(git(self.project, "show-ref"), before)
         self.assertFalse((self.project / "docs").exists())
         self.assertFalse((self.project / "tests/model.toml").exists())
+        self.assertFalse((self.project / "tests/obligations.toml").exists())
+        self.assertEqual(pins["bmforge-testing"]["spec_version"], "0.2.0")
         self.source.rename(self.source.with_name("offline"))
         assets = self.project / ".agents/skills/bmforge-testing/assets"
         runner = shutil.copyfile(assets / "test", self.project / "scripts/evaluate")
-        shutil.copyfile(assets / "model.toml", self.project / "tests/model.toml")
+        model = shutil.copyfile(assets / "model.toml", self.project / "tests/model.toml")
+        shutil.copyfile(assets / "obligations.toml", self.project / "tests/obligations.toml")
+        preview = command("python3", "-B", runner, "--coverage", "--list", cwd=self.project)
+        self.assertEqual(preview.returncode, 0, preview.stderr)
+        self.assertIn("NO CASE  driver-view [real]", preview.stdout)
+        review = command("python3", "-B", runner, "--coverage", "SCHEDULE-REFUSE", cwd=self.project)
+        self.assertEqual(review.returncode, 2, review.stderr)
+        self.assertIn("NO CASE  driver-view [real]", review.stdout)
+        self.assertIn("BLOCKED  schedule [substitute]", review.stdout)
         result = command("python3", "-B", runner, "--list", cwd=self.project)
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("TC-07-02", result.stdout)
@@ -339,6 +411,16 @@ class SkillBootstrapTests(unittest.TestCase):
         self.assertEqual(result.returncode, 2, result.stderr)
         self.assertIn("BLOCKED  TC-07-02", result.stdout)
         self.assertIn("No schedule", result.stdout)
+        # Remove the last link in the owner's model while the source is offline.
+        before_loss = command("python3", "-B", runner, "--coverage", "SCHEDULE-MOVE", cwd=self.project)
+        self.assertEqual(before_loss.returncode, 2, before_loss.stderr)
+        self.assertIn("NOT RUN  driver-view [real]", before_loss.stdout)
+        model.write_text(model.read_text().replace(
+            'target = "driver-view"\nobligations = ["SCHEDULE-MOVE"]', ''))
+        after_loss = command("python3", "-B", runner, "--coverage", "SCHEDULE-MOVE", cwd=self.project)
+        self.assertEqual(after_loss.returncode, 2, after_loss.stderr)
+        self.assertIn("NO CASE  driver-view [real]", after_loss.stdout)
+        self.assertIn("Required observations: 1, 1 without a case, 0 passed", after_loss.stdout)
         self.assertEqual(self.run_manager("verify").returncode, 0)
         (assets / "test").write_text("modified pin")
         self.assertEqual(self.run_manager("verify").returncode, 1)
@@ -392,6 +474,7 @@ class SkillBootstrapTests(unittest.TestCase):
         local.write_text("Local edits")
         (self.source / "pages/component-blueprints.md").write_text("New catalogue")
         (self.source / "skills/bmforge-up-docs/assets/up.md").write_text("New starter")
+        (self.source / "skills/bmforge/references/usdp.md").write_text("Updated process guide")
         self.commit_source()
         before = module.installed_bundle(self.project / ".agents")
         result = self.run_manager("check")
@@ -402,7 +485,9 @@ class SkillBootstrapTests(unittest.TestCase):
         self.assertEqual([line for line in result.stdout.splitlines() if line.startswith("CHANGED INPUT")],
                          ["CHANGED INPUT pages/component-blueprints.md: " +
                           ", ".join(sorted(module.BASE_SKILLS)),
-                          "CHANGED INPUT skills/bmforge-up-docs/assets/up.md: bmforge-up-docs"])
+                          "CHANGED INPUT skills/bmforge-up-docs/assets/up.md: bmforge-up-docs",
+                          "CHANGED INPUT skills/bmforge/references/usdp.md: " +
+                          ", ".join(sorted(module.BASE_SKILLS))])
         self.assertEqual(module.installed_bundle(self.project / ".agents"), before)
 
     def test_http_design_references_are_pinned_with_selected_skill(self):
@@ -1389,6 +1474,10 @@ class SkillBootstrapTests(unittest.TestCase):
         self.assertIn("sequenceDiagram", (skill / "assets/scenario.md").read_text())
         self.assertIn("inferred", (skill / "SKILL.md").read_text())
         self.assertIn("UC-07", (skill / "references/example.md").read_text())
+        guide = skill / "references/usdp.md"
+        for path in (self.project / "AGENTS.md", docs / "README.md", docs / "components/up-docs.md"):
+            link, = re.findall(r"\]\(([^)]*?/usdp\.md)\)", path.read_text())
+            self.assertEqual((path.parent / link).resolve(strict=True), guide)
         self.assertEqual({p.stem for p in (docs / "components").glob("*.md")},
                          {n.removeprefix("bmforge-") for n in module.BASE_SKILLS})
         self.assertIn("../../../acmeapp/constants/DAcmeApp.py",

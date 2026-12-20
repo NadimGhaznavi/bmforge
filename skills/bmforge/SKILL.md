@@ -13,6 +13,7 @@ for implementation. BMForge has no place in the application's runtime.
 
 | Goal | Procedure |
 | --- | --- |
+| Choose a USDP workflow or look up a term | [USDP for agents](references/usdp.md#start-here) and [glossary](references/usdp.md#glossary). For application work use the copy inside the selected project skill. |
 | Start a new repository, attach to an existing one, add a component or create scenarios | [Project setup](references/setup.md) |
 | Verify a project's files or check for updates | [Project checks](references/setup.md#project-checks) |
 | Inspect the global installation or review a change to BMForge skills | [Skill maintenance](references/maintenance.md) |
@@ -55,7 +56,7 @@ Never select everything by default or add an implicit prerequisite.
 
 | Skill | Responsibility | Requires |
 | --- | --- | --- |
-| `bmforge-testing` | USDP test cases, procedures, execution and evaluation | |
+| `bmforge-testing` | USDP test cases, procedures, execution and review of missing evidence | |
 | `bmforge-http` | HTTP API or user interface | |
 | `bmforge-timeline` | Editable vis-timeline objects | `bmforge-http` |
 | `bmforge-zmq` | ZeroMQ request and reply over TCP or local IPC | |

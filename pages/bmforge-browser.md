@@ -139,7 +139,9 @@ Preview the [test cases]({{ site.baseurl }}{% link pages/component-testing.md %}
 with `scripts/test --use-case UC-001 --list`. Run them by omitting
 `--list`. The selection check uses different values for every field.
 The database check requires the specific permission error and compares
-the complete model before and after the attempted update. The offline
+the complete model before and after the attempted update. A separate
+check observes one commit and no active transaction after loading the
+snapshot through the read-only connection. The offline
 lifecycle check also compares the original and final model snapshots.
 
 Set `BMFORGE_TEST_CONFIG` to a dedicated test database configuration and

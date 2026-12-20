@@ -5,6 +5,8 @@ description: Complete and verify every new application's install, upgrade and un
 
 # Installation lifecycle
 
+Identify the [deployment target](references/usdp.md#deployment) and the evidence that would establish a successful upgrade.
+
 **Baseline skill.** Read `references/specification.md`, `references/installation-scripts.md` and `references/engineering-contract.md` before implementing installation. New-project bootstrap has already installed `scripts/install.sh`, `upgrade.sh`, `uninstall.sh`, `install.py`, version constants and `new-release.sh` from approved BMForge templates. For explicit attachment the lifecycle templates are available under `assets/scripts/`. Review and adapt the existing installer with authorization. **Do not create a second installer or release script without a named requirement.**
 
 1. **Ask or infer from explicit requirements which topology is actually needed:** library/CLI-only, single-machine service, client/server on separate machines or a container resource owner. For a container project set `CONTAINER_RESOURCES = True` and use the same wrappers with the pinned container helper. Do not select client/server merely because the application uses ZeroMQ or HTTP.

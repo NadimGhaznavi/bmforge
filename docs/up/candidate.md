@@ -1,137 +1,69 @@
-# BMForge v0.31.0 · Ochre
+# BMForge v0.32.0 · Plum
 
-[Project guide](README.md) · [Test model](../../tests/model.toml) ·
-[Decisions](../../DECISIONS.md) · [Open proposals](next-steps.md)
-
-**Iteration review · 2026-12-20.** The observations below cover the working tree on
-`feat/maint-0.30.1` based on `60d95b7af380da97849b9e072b0fe49ffb15c092`.
-The baseline is `v0.30.0` at `9064b69445407b13e311c2d2413a7f47151c1e6d`.
-This iteration review cannot serve as a release checkpoint.
+[Project guide](README.md) · [Previous release](review-0.31.0.md) ·
+[Test guide](testing.md) · [Open proposals](next-steps.md)
 
 ## Scope and criteria
 
-The architect delegated design, implementation and evaluation for this
-iteration. The release owner wants a project another team can study
-from a clean checkout. A contributor should be able to select a case,
-identify the actor or rule, see what must survive a failure and reproduce
-the observation without the original conversation.
+The owner selected **0.32.0 Plum** for the changes since **v0.31.0 Ochre**
+at `1f757642dffe2b031abf99441ea713f3a12908f5`. The release addresses two
+questions an agent should be able to answer using the project alone.
 
-Review the changes since the baseline, including the earlier [checkpoint
-and cleanup](SK-04.md#repository-wide-release-review-after-v0300).
-Exercise the riskiest paths first with `scripts/test --plan iteration`,
-repeat affected regressions and reconcile full discovery. Require every
-selected case to pass, no missing or extra methods and detection of
-the five controlled faults below. A rehearsal must stay within the
-disposable project. Publication and adoption are separate decisions.
+1. [SK-05](SK-05.md) — How do I apply the Unified Process to this decision?
+   Every skill must include the guide. An application with a single
+   optional skill must be able to use it offline.
+2. [UP-01](UP-01.md) — What remains unproven when the tests pass?
+   Removing the last case must expose the missing observation. Each
+   observation must identify its target, affected scenarios and owner.
 
-## Challenging the checks
-
-Use one deliberate change at a time in a temporary copy of the named
-input. Point the existing test fixture at it. Keep the real checkout
-unchanged, compare with the original check and replay after strengthening
-any weak assertion. Run the unchanged implementation as the control.
-
-| Case and input | Deliberate error | Original observation | Final observation |
-| --- | --- | --- | --- |
-| TC-DB-03 · [DbMgr](../../components/templates/db-server/interface/DbMgr.py) | Raise the rollback error in place of the write failure. | Passed. The test only exercised successful rollback. | Detected. The caller must receive the original exception, with a warning about the connection. |
-| TC-SK-03-04 · [attach](../../skills/bmforge/scripts/manage.py) | Replace the owner's agent instructions. | Detected. | Detected by the owner diff. |
-| TC-SK-03-04 · same operation | Replace application source. | Passed. The project fixture lacked application code. | Detected with an uncommitted application edit. Compare that diff and all refs through both attach and add. |
-| TC-INS-06 · [installer](../../scripts/install.py) | Advance the version marker before the first payload write. | Detected on interruption. | Detected. The control preserves the previous marker and can retry. |
-| TC-SK-04-02 · [release template](../../templates/project/scripts/new-release.sh) | Omit the second checkpoint check. Revoke the pass during confirmation. | Detected in a local bare remote rehearsal. | Detected. The control stops before merge. |
-
-The two initial false passes were test defects. The faults were never
-applied to production code. The separate [selection challenge](testing.md#initial-iteration)
-established why the browser fixture also needs distinct field values.
-
-## Design and implementation review
-
-| Boundary | Decision and evidence |
-| --- | --- |
-| [Test design](testing.md#design) | Keep one project command and the standalone template. Contribute explicit cases for all 277 previously unmodeled methods. Keep full discovery independent of the model. No obligation was retired. |
-| [Browser](../../pages/bmforge-browser.md) | The Human's SQL model and read-only workflow stay unchanged. Compare the complete snapshot through install, failed upgrade, retry and uninstall. Ship the selected scripts and keep the test environment in the checkout. |
-| [Skills](SK-01.md) | Share the real [source fixture](../../tests/skill_source.py) between packaging and release. It replaces a parallel inventory with synthetic versions that concealed the actual nftables, security event and container versions. Verify the delivered bytes independently. |
-| [Catalogue](../../pages/component-blueprints.md) | The identity check inspected only three contracts. Check uniqueness across all 23 packaged specifications and require discoverable module and acceptance sections. Restore the missing Git entry. |
-| [Metadata](../../pages/cmdb-compliance.md) | Removing each of the three inventories passed the old checker. Follow the explicit declarations in [release setup](../../pages/release-setup.md). TC-META-02 now rejects each omission and accepts empty tuples. |
-| [Deployment](../../pages/deployment-impact-tracking.md) | Exercise prior ownership, selection, interruption and completion against isolated files. Keep source version, planned history and installed success distinct. |
-| [Ownership](SK-03.md) | Retain standalone project templates, installed manager copies, frozen examples and the browser's canonical database and localization modules. Each has a separate offline consumer. Preserve [field evidence](bmsmtp-2026-12-15.md) with project records. |
+Require the complete BMForge suite and both new capabilities to pass.
+In the broader inventory, require an accurate account of what the library,
+desktop and adopting applications each establish. Hold publication if
+a BMForge observation is absent, fails or is blocked, or if a substitute
+can hide a missing application result.
 
 ## Package impact
 
-Compared all 264 delivered files in the 23 pre-existing pins against
-`v0.30.0`. The destination lists match. The shared blueprint changes
-the contents of every one of those pins. The checkpoint and testing
-additions bring the catalogue to 25 project pins, plus the separately
-installed entry point. The seven baseline pins include checkpoint.
-Testing remains an explicit selection.
+The [manager](../../skills/bmforge/scripts/manage.py) delivers 309 files
+across 25 project pins, including all 283 destinations from Ochre. Each
+pin gains [USDP for agents](../../skills/bmforge/references/usdp.md).
+The testing pin also gains a worked [inventory](../../skills/bmforge-testing/assets/obligations.toml).
+The separate user entry point includes the guide and the revised manager.
 
-Additional changes reach the project pin through release guidance and
-templates, installation through the checker, installer and guides, UP
-through scenario and review guidance, and security events through section
-headings. The manager and entry point also change. Check existing inventory
-declarations before adopting the checker. No update was applied to a
-consumer. The skills exclude the project model, private books and reviews.
+| Affected area | Review finding |
+| --- | --- |
+| [SK-01](SK-01.md) and [SK-02](SK-02.md) | One source supplies all copies through the common package inputs. Keep each copy because a single pin must work offline. The catalogue, engineering contract and blueprint direct the reader to the local process guidance. |
+| [SK-03](SK-03.md) and [SK-05](SK-05.md) | UP documentation 0.4.0 updates the index, scenario starters and worked example. The project skill points to the local release review. The seven baseline choices and prerequisites remain unchanged. Attach preserves owner files and creates no project pages. |
+| [TF-02 through TF-08](testing.md) | Testing 0.2.0 adds a separate review of required evidence. Keep discovery independent so a lost test can be distinguished from a failed test. The offline project copy must report a lost link without changing its pin. |
+| [UC-001](../../pages/bmforge-browser.md) and DB Server | Additional checks observe a reader commit, interrupted writes and duplicate-key rollback across independent sessions. The browser, SQL model, canonical manager and deployment payload are unchanged. |
+| [SK-04](SK-04.md) | Rehearse publication only to a disposable remote. Check that the entry point and pins come from the same revision. The release script and its checkpoint rules are unchanged. |
 
 ## Verification
 
-Linux, Python 3.13.5, PySide6 6.12.0 with offscreen Qt WebEngine,
-PyMySQL 1.2.0, MariaDB 11.8.9 on a private Unix socket with networking
-disabled, Pillow 12.3.0 and cached installation wheels. All Git publication
-tests used disposable local remotes. The following runs overlap.
+The [iteration results](SK-05.md#verification) cover 99 passing cases and
+305 methods, with every method accounted for. The [fault comparison](UP-01.md#challenge-the-write-failure-check)
+exposed a suppressed write exception that the earlier checks missed.
+The [independent reading trial](SK-05.md#evaluation) distinguished a
+possible overcharge from an observed defect. Review exposed a site-only
+process link and a missing catalogue identifier. Both were corrected.
+The [remaining navigation proposal](next-steps.md#up-05--check-references-in-the-readers-environment)
+concerns other technical guidance.
 
-| Command | Cases passed | Methods run | Failures, gaps or skips |
-| --- | ---: | ---: | ---: |
-| `scripts/test --plan iteration` | 19 | 35 | 0 |
-| `scripts/test --regression` | 10 | 19 | 0 |
-| `scripts/test` | 90 | 294 | 0 |
-
-Full discovery reported zero methods outside the model. The 90 cases
-include 21 unit, 32 integration, 33 system and four acceptance cases.
-All 26 skill definitions passed format validation. The rehearsed release
-delivered the entry point and both UP and testing pins from the same
-local tag. The installed project retained its own instructions and edits.
-
-**Additional database observation for TC-DB-03.** On the disposable
-instance, use a separate account with SELECT and INSERT on two scratch
-schemas. Use InnoDB tables with `utf8mb4_unicode_ci` in each. Open a
-writer and independent observer through the unchanged manager. Abort
-after inserting one row on each side. The original error reached the
-caller and the observer found both tables empty. Repeat with a Unicode
-identifier containing SQL-like text. The observer saw no rows before
-commit and both rows afterwards. The join returned exactly one match
-without casts or collation overrides. Inspecting column metadata also
-identified the deliberately mismatched column in a third table. The
-browser account retained SELECT only on its own model.
-
-**Limits.** These observations cover the stated build and fixtures.
-Substitute command logs and contract inspections do not establish live
-gateway, journal, credential-provider, registry or TCP database behaviour.
-Those checks belong to the applicable deployment or adopting project.
-[UP-01](next-steps.md#up-01--find-an-obligation-without-evidence) describes
-how to make the remaining obligations easier to see.
-
-## GitHub release notes
-
-Follow a change from a use case to the checks that would catch a mistake.
-BMForge applies that method to its own browser, engineering library and
-release tools. Try `scripts/test --case TC-SK-03-04 --list` to see what
-must survive when a project adopts a skill.
-
-- Select `bmforge-testing` to plan cases, reuse procedures and identify
-  missing evidence offline. Your project keeps its own test commands.
-- Review the exact commit before publication with `bmforge-checkpoint`.
-  New projects receive this skill in the baseline.
-- When adopting the metadata checker, declare all three inventories.
-  Use `()` for an empty filesystem, database or listener inventory.
+Repeat the iteration, regression and full discovery commands on the clean
+candidate with the [isolated fixtures](testing.md#run-the-checks). Check
+the exact package contents and all 26 skill definitions. Reconcile the
+scope of `scripts/test --coverage` with the [inventory](../../tests/obligations.toml).
+The expected result is 12 successful observations and two explicit
+[application gaps](UP-01.md#open-observations), with exit 2. A complete
+application review still requires a domain write failure and recovery
+of a running ZeroMQ worker in the adopting project. Plum claims neither.
 
 ## Release decision
 
-The owner authorized the release and chose **Ochre**. The minor version
-reflects two new skills and changes to release checks.
-
-The iteration criteria passed. Before publication the reviewer must
-repeat the [full checkpoint](../../pages/component-checkpoint.md) on the
-exact clean commit against the baseline. Record that commit and the
-verification results in the local checkpoint. The
-[release procedure](../../pages/creating-a-release.md) creates the
-annotated tag and publishes the release refs. Verify them independently.
-Deployment and upgrades to installed skills remain separate decisions.
+The owner authorized publication through DevLog. The iteration results
+belong to the working tree. Record the [full checkpoint](../../pages/component-checkpoint.md)
+only for the clean commit that passed the release review. The local
+record holds that ID and the repeat results. Verify the annotated tag,
+both published branches and release metadata after publication. Existing
+projects and user installations retain their current pins until their
+owners choose to upgrade.

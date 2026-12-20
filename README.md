@@ -5,6 +5,11 @@ pin the decisions they need as offline skills and own the code that implements
 them. BMForge uses the Unified Software Development Process (USDP) to connect
 each decision to a use case, design and evidence.
 
+Start with [USDP for agents](skills/bmforge/references/usdp.md). Follow a
+late schedule change through the five workflows or jump to the
+[glossary](skills/bmforge/references/usdp.md#glossary). Each project skill
+carries the guide offline.
+
 ## Follow a change
 
 An application owner wants a new skill without losing local work.
@@ -27,5 +32,6 @@ scripts/test --case TC-SK-03-04
 - [Use the engineering library](https://bmforge.osoyalce.com) or [select a skill](skills/bmforge/SKILL.md).
 - [Trace a scenario](docs/up/README.md) through design, implementation and tests.
 - [Run the full suite](docs/up/testing.md) with the browser, database and offline installation fixtures.
+- [Find missing evidence](docs/up/UP-01.md) with `scripts/test --coverage --list`, even when the suite passes.
 - [Browse BMForge's use cases](pages/bmforge-browser.md) in the read-only desktop application.
 - [Review the candidate](docs/up/candidate.md), [proposed USDP features](docs/up/next-steps.md) and [changelog](CHANGELOG.md).

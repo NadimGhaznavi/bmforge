@@ -5,6 +5,8 @@ description: Run the mandatory cleanup and verification checkpoint before a rele
 
 # Review the finished work
 
+Use [traceability](references/usdp.md#traceability) to connect each changed artifact to its callers and evidence.
+
 Read the pinned `references/specification.md`. When working in BMForge
 itself, use `pages/component-checkpoint.md`. Follow the project's scope
 and authorization rules. A review-only request leaves the tree and

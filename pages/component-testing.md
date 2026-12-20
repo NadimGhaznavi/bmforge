@@ -5,7 +5,7 @@ locale: en-US
 language_name: English
 translation_key: bmforge-component-testing
 component_id: "bmforge.testing"
-spec_version: "0.1.0"
+spec_version: "0.2.0"
 spec_status: "draft"
 ---
 
@@ -63,6 +63,28 @@ shared rules and dependencies back to every affected scenario. Preserve
 distinct obligations. Retire a case only when its requirement was withdrawn
 by decision or equivalent coverage has been demonstrated. Keep the reason.
 
+## Review required evidence
+
+Before looking at existing tests, select a scenario or contract section.
+Record each **obligation** independently of the cases. Give it a stable ID,
+source with version or decision, expected result and all affected scenarios.
+For a shared rule, trace every caller and relevant exception. Keep these
+entries when a case disappears. Review the scope against the source whenever
+intent or its implementation changes. An omitted rule is invisible to a
+comparison that starts with the inventory.
+
+For each obligation, say **where** the result must be observed and **who**
+can supply it. Distinguish inspection of an artifact, exercise with a
+substitute and exercise on a real target. Name the precise boundary. A real
+database test can establish what the library commits. The application owner
+still needs to show which writes the application puts inside that transaction.
+
+Link cases to these required observations. A case can serve several rules on
+the same target. Require every linked case for a given rule and target to
+pass. Report a missing case separately from a case that could not run.
+Compare each assertion with the promised result before accepting the
+evidence. Neither the test level nor a target label establishes sufficiency.
+
 ## Execute and evaluate
 
 Use a named build or working tree and identify the actual environment.
@@ -115,6 +137,37 @@ scripts/test --regression
 scripts/test
 ```
 
+### Review an inventory with the command
+
+Adapt the pinned `assets/obligations.toml` as `tests/obligations.toml`.
+The command reads this file only for `--coverage`. Ordinary discovery
+answers whether the existing suite passes. Run both checks when evaluating
+the declared obligations.
+
+- Each `targets` entry names an `owner`, a `kind` (`inspection`, `substitute`
+  or `real`) and a `context` describing the observation.
+- Each `obligations` entry supplies `source`, `expect`, a nonempty list of
+  `scenarios` and a nonempty list of target IDs in `requires`.
+- In the model, link a case by adding both `target` and a nonempty list of
+  `obligations`. Each named rule must require that target. Leave unrelated
+  cases outside the review. Invalid links stop the review before test imports.
+
+```sh
+scripts/test --coverage --list
+scripts/test --coverage SCHEDULE-REFUSE
+scripts/test --coverage
+```
+
+Preview shows PLANNED or NO CASE for each required observation. Execution
+runs the linked cases for one rule or all rules, sharing each method once.
+Each rule and target counts once. Report FAIL before BLOCKED, then NOT RUN,
+then PASS when combining case outcomes. NO CASE leaves execution incomplete
+even when no linked cases remain. The scheduling example leaves the real
+driver view uncovered after a refused edit. A successful simulation cannot
+satisfy it. The example method IDs need project implementations.
+
+### Select and run cases
+
 - Each entry in `cases` supplies `goal`, `level` (unit, integration, system
   or acceptance), `given` including the action, `expect` including invariants,
   and a nonempty list `via` of procedure IDs. Reference the decision through
@@ -163,3 +216,8 @@ remain project decisions. The skill requires no running BMForge service.
 - In disposable projects, verify offline delivery and independent attachment.
   Preserve existing tests, instructions and release tooling. Verify edits to
   project copies leave pin integrity intact and edits to pins are detected.
+- Start with two obligations in one contract. Inspect one, simulate the
+  other and exercise only one in an application. Identify the missing
+  observation, its owner and every affected scenario. Remove the final case
+  and its check. Show that discovery can pass while review still reports
+  the missing evidence. A pending second case must prevent a target pass.

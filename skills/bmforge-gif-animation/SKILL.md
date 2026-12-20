@@ -5,6 +5,8 @@ description: Encode application-owned Pillow image frames into looping or nonloo
 
 # GIF animation component
 
+Use the [interface contract](references/usdp.md#interface) to separate responsibility for each frame from encoding the sequence.
+
 Read `references/specification.md` and `references/engineering-contract.md` first. Copy `assets/GIFAnimation.py` into the consuming application's `interface/` package. It is a **technical encoder**; keep chart drawing, screenshot capture, image processing, photo acquisition, overlays, scheduling and publication in application-owned activities/interfaces. The app never imports BMForge or the frozen Snake Web reference at runtime.
 
 Use **Pillow 12.3.0** (`PIL.Image`) plus only `io` and `pathlib` for the encoder. For application-originated in-memory images or files, supply `PIL.Image.Image` frames and an integer `duration_ms`; require a fixed frame size and make a snapshot on addition. The library supports `to_bytes()` for HTTP or atomic storage layers and `save(path)` for straightforward file output; the parent directory must exist.

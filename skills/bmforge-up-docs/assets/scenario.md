@@ -2,6 +2,8 @@
 
 [Project scenarios](README.md) · [Analysis](#analysis) · [Design](#design) · [Artifacts](#artifacts) · [Acceptance](#acceptance)
 
+[USDP glossary](../../.agents/skills/bmforge-up-docs/references/usdp.md#glossary)
+
 **Intent** — Proposed, inferred or approved. Cite the requirement or decision.
 **Scope** — Name the system boundary, iteration objective and decision owner.
 

@@ -53,8 +53,10 @@ Every new project must also satisfy the [Installation Lifecycle contract]({{ sit
 
 ## Review one scenario at a time
 
-Apply [Unified Process Documentation]({{ site.baseurl }}{% link pages/component-up-docs.md %})
-from bootstrap. Keep the affected use case, analysis, design, project links
+Apply Unified Process documentation from bootstrap. Every skill carries
+the workflow and glossary in `references/usdp.md`. Use the local
+`bmforge-up-docs` skill for the project review when selected.
+Keep the affected use case, analysis, design, project links
 and test evidence current in the same authorized iteration. Show the architect
 where observed behaviour differs from the agreed outcome. Treat inferred
 requirements as proposals until the architect confirms them.

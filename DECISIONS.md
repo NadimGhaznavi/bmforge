@@ -9,6 +9,41 @@ permalink: /decisions/
 
 # BMForge decision record
 
+## 2026-12-20 — Make USDP guidance available within every project skill
+
+The architect wants an agent to use the same process vocabulary across
+projects, including when the source repositories and books are unavailable.
+Maintain **USDP for agents** as one original Markdown reference. Its links
+stay within the guide. Each skill points to a relevant topic and carries
+its own copy through the existing shared inputs. This preserves independent
+attachment and allows projects to retain intentionally different revisions.
+The lock protects each copy. A change to the source affects every pin.
+
+[Unified Process Documentation]({{ site.baseurl }}{% link pages/component-up-docs.md %})
+0.4.0 owns the guide's delivery and acceptance criteria. Keep the five
+workflows distinct from lifecycle phases. Keep project decisions and
+verification results out of the shared example. No new prerequisite,
+application dependency or automatic update follows from this decision.
+
+## 2026-12-20 — Keep required observations independent of the suite
+
+The architect selected UP-01 after the Ochre review. All discovered
+methods had cases, yet the ZeroMQ recovery check inspected guidance and
+the database rollback check observed driver calls. Neither could show
+the effect in an adopting application.
+
+In [Testing from use cases]({{ site.baseurl }}{% link pages/component-testing.md %}#review-required-evidence)
+0.2.0, keep the agreed obligations, scenarios and required targets in a
+project inventory that survives case retirement. A designer reviews
+this scope against the source. A case can support several rules on one
+target. Each required observation needs its own evidence and owner.
+Run the inventory review separately from full discovery so the architect
+can see both an intact suite and a gap in what it establishes.
+
+Keep the testing skill optional. A consuming project decides which
+observations apply to it and authorizes its own checks. The pilot
+changes neither release policy nor any deployed application.
+
 ## 2026-12-20 — Apply one standard to the release candidate
 
 The architect asked for a clean reference project and delegated this

@@ -58,6 +58,11 @@ explicitly. Attachment leaves existing scripts and infrastructure untouched.
 
 ## 4. Review a scenario
 
+Every project skill carries **USDP for agents** in `references/usdp.md`.
+Its links take you to a workflow or glossary entry inside the project.
+Even a single optional skill supplies the guide. Try asking, “Using the
+local guide, explain what this failure tells us and what remains unproven.”
+
 Open `docs/up/README.md` and choose a goal. Try asking Codex, “Use
 `$bmforge-up-docs` to trace a rejected edit back to the use case. Show
 me where the design and code disagree. Leave the files unchanged.”
@@ -73,8 +78,10 @@ the pinned templates intact.
 Select [`bmforge-testing`]({{ site.baseurl }}{% link pages/component-testing.md %})
 independently. Try “Use `$bmforge-testing` to identify a defect that our
 existing checks could miss. Show me the smallest case that would catch it.”
-It includes a worked test model, an evaluation starter and an optional
-unittest command. Attaching it leaves the project's tests and tools intact.
+Use the worked inventory and test model to identify which outcomes lack
+evidence and who can supply it. The optional unittest command can show
+these gaps with `--coverage`. Attaching the skill leaves the project's
+tests and tools intact.
 
 ## 5. Check the finished work
 
