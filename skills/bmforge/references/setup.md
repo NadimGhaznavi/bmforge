@@ -44,6 +44,10 @@ Prefer `--source "$HOME/.cache/bmforge-upstream"` when the cache is a clean
 BMForge main checkout. Without a local source, initial setup can clone
 published main once. Respect project network restrictions.
 
+For a local source, `init`, `attach` and `add` refuse uncommitted changes
+to the files they pin. The lock identifies the source commit for those
+files. Unrelated edits can stay in the checkout.
+
 Verify the lock, local manager, pinned bundles, `AGENTS.md`, release scaffold,
 credential declaration and editable `docs/up/` scenarios. Report the source
 revision. This prepares files only. Leave releases and deployments alone.

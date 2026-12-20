@@ -522,23 +522,26 @@ class InstallationTests(unittest.TestCase):
                 self.assertFalse(self.destination.exists())
 
     def test_real_venv_runs_with_source_checkout_unavailable(self):
-        """Create a local dummy wheel; never contact a package index or production host."""
-        requirements = self.checkout / 'requirements.txt'
+        """Import application constants and a pinned dependency on install and upgrade."""
         wheels = self.root / 'wheels'
         wheels.mkdir()
-        version = '1.0.0'
-        dist = f'forge_smoke-{version}.dist-info'
-        contents = {
-            'forge_smoke/__init__.py': 'VERSION = "1.0.0"\n',
-            f'{dist}/METADATA': f'Metadata-Version: 2.1\nName: forge-smoke\nVersion: {version}\n',
-            f'{dist}/WHEEL': 'Wheel-Version: 1.0\nGenerator: bmforge-tests\nRoot-Is-Purelib: true\nTag: py3-none-any\n',
-        }
-        with zipfile.ZipFile(wheels / f'forge_smoke-{version}-py3-none-any.whl', 'w') as archive:
-            for name, content in contents.items():
-                archive.writestr(name, content)
-            archive.writestr(f'{dist}/RECORD',
-                             ''.join(f'{name},,\n' for name in (*contents, f'{dist}/RECORD')))
-        requirements.write_text('forge-smoke==1.0.0\n')
+
+        def pin_dependency(version):
+            dist = f'forge_smoke-{version}.dist-info'
+            contents = {
+                'forge_smoke/__init__.py': f'VERSION = "{version}"\n',
+                f'{dist}/METADATA': f'Metadata-Version: 2.1\nName: forge-smoke\nVersion: {version}\n',
+                f'{dist}/WHEEL': 'Wheel-Version: 1.0\nGenerator: bmforge-tests\nRoot-Is-Purelib: true\nTag: py3-none-any\n',
+            }
+            with zipfile.ZipFile(wheels / f'forge_smoke-{version}-py3-none-any.whl', 'w') as archive:
+                for name, content in contents.items():
+                    archive.writestr(name, content)
+                archive.writestr(f'{dist}/RECORD',
+                                 ''.join(f'{name},,\n' for name in (*contents, f'{dist}/RECORD')))
+            (self.checkout / 'requirements.txt').write_text(f'forge-smoke=={version}\n')
+
+        (self.checkout / 'bmforge/__init__.py').write_text('from .constants.DBMForge import DBMForge\n')
+        pin_dependency('1.0.0')
         with patch.dict(os.environ, {'PIP_FIND_LINKS': str(wheels), 'PIP_NO_INDEX': '1',
                                      'PYTHONPATH': str(self.checkout)}), \
              patch.object(starter, 'PROJECT_NAME', 'BMForge'), \
@@ -552,19 +555,7 @@ class InstallationTests(unittest.TestCase):
             operation.apply('install', check=True)
             operation.apply('install')
             # A pinned dependency upgrade must update the production environment.
-            version = '2.0.0'
-            dist = f'forge_smoke-{version}.dist-info'
-            upgrade_contents = {
-                'forge_smoke/__init__.py': 'VERSION = "2.0.0"\n',
-                f'{dist}/METADATA': f'Metadata-Version: 2.1\nName: forge-smoke\nVersion: {version}\n',
-                f'{dist}/WHEEL': 'Wheel-Version: 1.0\nGenerator: bmforge-tests\nRoot-Is-Purelib: true\nTag: py3-none-any\n',
-            }
-            with zipfile.ZipFile(wheels / f'forge_smoke-{version}-py3-none-any.whl', 'w') as archive:
-                for name, content in upgrade_contents.items():
-                    archive.writestr(name, content)
-                archive.writestr(f'{dist}/RECORD',
-                                 ''.join(f'{name},,\n' for name in (*upgrade_contents, f'{dist}/RECORD')))
-            requirements.write_text('forge-smoke==2.0.0\n')
+            pin_dependency('2.0.0')
             operation.apply('upgrade')
             self.checkout.rename(self.root / 'checkout-gone')
             environment = starter.Installation.python_environment()

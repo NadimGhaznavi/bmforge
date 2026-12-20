@@ -54,7 +54,9 @@ class DependencyGeneratorTests(unittest.TestCase):
         generator = self.generator()
         self.assertFalse(generator.update(check=True))
         self.assertFalse((self.root / 'acme/Generated.py').exists())
+        self.write('acme/Generated.tmp', 'Operator notes')
         generator.update()
+        self.assertEqual((self.root / 'acme/Generated.tmp').read_text(), 'Operator notes')
         before = (self.root / 'acme/Generated.py').stat().st_mtime_ns
         generator.update()
         self.assertEqual((self.root / 'acme/Generated.py').stat().st_mtime_ns, before)
@@ -132,6 +134,7 @@ files.write({'releases': [{'version': '1', 'targets': []}], 'artifacts': {
     name: {'digest': digest, 'targets': sorted(impact.affected_targets(name))}
     for name, digest in files.snapshot().items()}})
 (root / 'acme/web.py').write_text('# second release\\n')
+(root / 'acme/version.py').write_text('VERSION = "2"\\n')
 releases = ReleaseDeployment(files)
 assert releases.prepare('1', '2') == {'web'}
 assert releases.upgrade_targets('1', '2') == {'web'}

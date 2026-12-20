@@ -11,10 +11,10 @@ permalink: /CHANGELOG/
 
 ### Summary
 
-Agents can trace a design decision from a use case to the checks that
-verify it, then review and simplify the finished work. Releases require
-a checkpoint for the exact feature commit and stop if another branch
-would introduce unreviewed work during confirmation.
+Agents can trace decisions from use cases to tests and review the exact
+commit before release. Skill setup now checks that pins match their source
+revision, and deployments preserve unrelated files and distinguish copied
+code from a successful installation.
 
 ### Added
 
@@ -32,12 +32,27 @@ would introduce unreviewed work during confirmation.
   books stay local. The published site already excludes `docs/`.
 - Reused the packager's asset list in bootstrap tests and checked that
   the checkpoint scenario exists before testing preservation of local edits.
+- Grouped browser steps by use case in one pass. Tests cover ordered
+  steps and empty flows across multiple cases.
+- Simplified ownership checks in both installers and reused one offline
+  wheel fixture for initial installation and dependency upgrades.
+- Retired obsolete DevLog setup notes and a stale browser failure report.
+  Condensed the BMSMTP transcript into the original findings and proposed
+  acceptance checks.
 
 ### Fixed
 
 - BMForge and its project template reject truncated checkpoint records
   and embedded NUL bytes before fetching. Both scripts recheck branch
   ancestry after confirmation to catch unreviewed changes on `dev` or `main`.
+- Skill setup now shares one pinning procedure, refuses uncommitted inputs
+  and protects existing agent instructions and redirected skill directories.
+- The project installer copies constants before checking deployed imports.
+  A failed install or upgrade still leaves the success marker unchanged.
+- Selective deployments validate prior ownership before copying and only
+  remove files listed in the previous manifest. Temporary writes preserve
+  neighboring files. The tools check release history against source constants
+  and read the last installed version from its success marker.
 
 ## [0.30.0] - 2026-12-20 @ 14:33
 

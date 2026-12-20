@@ -72,7 +72,18 @@ python3 -B -m deployment_tools.release --config deployment.config upgrade 0.0.0 
 
 Target names are printed one per line. The planner combines all intervening releases; a full-setup target expands the result to every target. Unknown installed versions, a mismatched checkout version, and artifacts changed since release preparation fail instead of guessing.
 
-Read the installed version with `ReleaseFiles.installed_version()`. Preserve the last successful version in `.deployment-version` before replacing application files. `DeploymentFiles.copy_application()` copies selected package files and removes obsolete managed package files; `copy_setup()` copies the configured setup files. Call `complete(version)` only after the selected deployment and health checks succeed to publish release bookkeeping. These copy helpers do not provide a transactional rollback of application files.
+Read the checkout's declared version with `ReleaseFiles.checkout_version()`.
+Read the last successful installation with `ReleaseFiles.installed_version(installation)`.
+A missing `.deployment-version` cannot establish a successful installation.
+An interrupted copy may already have replaced the installed constants.
+
+`DeploymentFiles.copy_application()` checks the prior manifest before copying
+selected package files. Only that manifest establishes which obsolete files
+belong to the selected targets. A first setup has no such removal list.
+`copy_setup()` copies the configured setup files. Call `complete(version)`
+only after deployment and health checks succeed. It checks the version against
+the checkout constants and prepared history before publishing the marker.
+These helpers do not roll back partially copied application files.
 
 Test the project's actual installer independently. Selective deployment is ready only when it handles affected services, skipped releases, failed upgrades, removed files, and preserved configuration and data.
 

@@ -502,7 +502,7 @@ def release_scaffold(bundles, name, subtype):
     return files
 
 
-def up_scaffold(bundles, versions, *, scaffold=None):
+def up_scaffold(bundles, pins, *, scaffold=None):
     """Prepare editable scenarios separately from the immutable skill assets."""
     files = {}
     if "bmforge-up-docs" in bundles:
@@ -510,7 +510,7 @@ def up_scaffold(bundles, versions, *, scaffold=None):
     for name, bundle_files in bundles.items():
         slug = name.removeprefix("bmforge-")
         text = bundle_files["assets/up.md"].decode("utf-8")
-        text = text.replace("__SPEC_VERSION__", versions[name])
+        text = text.replace("__SPEC_VERSION__", pins[name]["spec_version"])
         files[f"docs/up/components/{slug}.md"] = text.encode("utf-8")
     if scaffold is not None:
         # Link only files the new project actually receives. The lifecycle
@@ -577,18 +577,41 @@ def remove_scaffold(created_files, created_directories):
         directory.rmdir()
 
 
+def prepare_pins(source, revision, names, *, include_manager=False):
+    """Attribute only committed inputs to the revision recorded in each pin."""
+    bundles = {name: bundle(source, name) for name in names}
+    inputs = {path for name in names for path in bundle_paths(name).values()}
+    if include_manager:
+        inputs.add(f"{ENTRY_DIR}/scripts/manage.py")
+    if git("status", "--porcelain", "--untracked-files=all", "--ignored", "--", *sorted(inputs), cwd=source):
+        raise SetupError("Selected BMForge inputs have uncommitted changes")
+    pins = {name: {"spec_version": spec_version(source, name),
+                   "sha256": fingerprint(files),
+                   "source_commit": revision}
+            for name, files in bundles.items()}
+    return bundles, pins
+
+
+def initial_install(repository, names):
+    with source_checkout(repository) as (source, revision):
+        bundles, pins = prepare_pins(source, revision, names, include_manager=True)
+        manager = (source / ENTRY_DIR / "scripts/manage.py").read_bytes()
+    lock = {"schema": 1, "repository": repository or SOURCE_URL, "branch": SOURCE_BRANCH,
+            "source_commit": revision, "manager_sha256": sha256(manager).hexdigest(),
+            "skills": pins}
+    return bundles, manager, lock
+
+
 def start_init(args):
     root = project_root(args.project)
-    if (root / ".agents").exists() or (root / "AGENTS.md").exists():
+    if any(os.path.lexists(root / path) for path in (".agents", "AGENTS.md")):
         raise SetupError("Refusing to overwrite existing .agents/ or AGENTS.md")
     names = [*BASE_SKILLS, *selected_names(args.components)]
     require_components(names)
-    with source_checkout(args.source) as (source, revision):
-        bundles = {name: bundle(source, name) for name in names}
-        versions = {name: spec_version(source, name) for name in names}
-        manager_source = (source / "skills/bmforge/scripts/manage.py").read_bytes()
-        scaffolding = release_scaffold(bundles, args.name, args.subtype)
-        scaffolding.update(up_scaffold(bundles, versions, scaffold=scaffolding))
+    bundles, manager_source, lock = initial_install(args.source, names)
+    scaffolding = release_scaffold(bundles, args.name, args.subtype)
+    scaffolding.update(up_scaffold(bundles, lock["skills"], scaffold=scaffolding))
+    scaffolding["AGENTS.md"] = root_agents().encode()
     check_scaffold_destinations(root, scaffolding)
     base = root / ".agents"
     created_files = []
@@ -598,27 +621,16 @@ def start_init(args):
         (root / MANAGER).write_bytes(manager_source)
         for name, files in bundles.items():
             copy_bundle(root / ".agents/skills" / name, files)
-        write_json_atomic(root / LOCK, {
-            "schema": 1,
-            "repository": args.source or SOURCE_URL,
-            "branch": SOURCE_BRANCH,
-            "source_commit": revision,
-            "manager_sha256": sha256(manager_source).hexdigest(),
-            "skills": {name: {"spec_version": versions[name],
-                               "sha256": fingerprint(files),
-                               "source_commit": revision}
-                       for name, files in bundles.items()},
-        })
+        write_json_atomic(root / LOCK, lock)
         write_scaffold(root, scaffolding, created_files, created_directories)
-        (root / "AGENTS.md").write_text(root_agents(), encoding="utf-8")
     except BaseException:
         remove_scaffold(created_files, created_directories)
         if base.exists():
             shutil.rmtree(base)
         raise
-    print(f"Installed {len(names)} pinned BMForge skill(s) from {revision[:12]}:")
+    print(f"Installed {len(names)} pinned BMForge skill(s) from {lock['source_commit'][:12]}:")
     for name in names:
-        print(f"  {name} ({versions[name]})")
+        print(f"  {name} ({lock['skills'][name]['spec_version']})")
     print(f"Prepared project files for {args.name}, including scripts/new-release.sh and docs/up/README.md")
     print("Release tooling is not executed; review and commit the scaffold on local main.")
     print("After explicit approval, create local dev/feature branches with:")
@@ -627,6 +639,12 @@ def start_init(args):
     print("No remote branches are pushed automatically.")
     print("Check updates with:")
     print("  python3 .agents/bmforge/manage.py check --project .")
+
+
+def check_agent_directories(root):
+    for directory in (root / ".agents", root / ".agents/skills", root / LOCK.parent):
+        if directory.is_symlink() or (directory.exists() and not directory.is_dir()):
+            raise SetupError(f"Unsafe existing agent directory: {directory}")
 
 
 def start_attach(args):
@@ -641,22 +659,16 @@ def start_attach(args):
     manager_dir = root / LOCK.parent
 
     # Existing agent instructions and third-party skills are entirely project-owned.
-    for directory in (agents, skills_dir):
-        if directory.is_symlink() or (directory.exists() and not directory.is_dir()):
-            raise SetupError(f"Unsafe existing agent directory: {directory}")
-    if manager_dir.exists() or manager_dir.is_symlink():
+    check_agent_directories(root)
+    if manager_dir.exists():
         raise SetupError("BMForge management directory already exists; use 'add' for managed projects")
     for name in names:
         path = skills_dir / name
-        if path.exists() or path.is_symlink():
+        if os.path.lexists(path):
             raise SetupError(f"Skill already exists; refusing overwrite: {path}")
 
-    # Read and validate every selected bundle before touching the destination.
-    with source_checkout(args.source) as (source, revision):
-        bundles = {name: bundle(source, name) for name in names}
-        versions = {name: spec_version(source, name) for name in names}
-        manager_source = (source / "skills/bmforge/scripts/manage.py").read_bytes()
-
+    bundles, manager_source, lock = initial_install(args.source, names)
+    lock["mode"] = "attached"
     created_directories = []
     created_bundles = []
     try:
@@ -669,18 +681,7 @@ def start_attach(args):
             created_bundles.append(target)
             copy_bundle(target, files)
         (root / MANAGER).write_bytes(manager_source)
-        write_json_atomic(root / LOCK, {
-            "schema": 1,
-            "mode": "attached",
-            "repository": args.source or SOURCE_URL,
-            "branch": SOURCE_BRANCH,
-            "source_commit": revision,
-            "manager_sha256": sha256(manager_source).hexdigest(),
-            "skills": {name: {"spec_version": versions[name],
-                               "sha256": fingerprint(files),
-                               "source_commit": revision}
-                       for name, files in bundles.items()},
-        })
+        write_json_atomic(root / LOCK, lock)
     except BaseException:
         (root / LOCK).unlink(missing_ok=True)
         (root / MANAGER).unlink(missing_ok=True)
@@ -691,20 +692,23 @@ def start_attach(args):
             directory.rmdir()
         raise
 
-    print(f"Attached {len(names)} pinned BMForge skill(s) from {revision[:12]}:")
+    print(f"Attached {len(names)} pinned BMForge skill(s) from {lock['source_commit'][:12]}:")
     for name in names:
-        print(f"  {name} ({versions[name]})")
+        print(f"  {name} ({lock['skills'][name]['spec_version']})")
     print("Existing AGENTS.md, application files, release tooling and Git branches were not changed.")
     print("Check pinned skills with: python3 .agents/bmforge/manage.py check --project .")
     print("Add further skills with: python3 .agents/bmforge/manage.py add --project . --components NAME")
 
 
 def load_lock(root):
+    check_agent_directories(root)
+    if (root / LOCK).is_symlink():
+        raise SetupError("Refusing a symlinked BMForge lock")
     try:
         value = json.loads((root / LOCK).read_text(encoding="utf-8"))
     except (OSError, ValueError) as error:
         raise SetupError(f"Missing or invalid BMForge lock: {error}") from error
-    if value.get("schema") != 1 or not isinstance(value.get("skills"), dict):
+    if not isinstance(value, dict) or value.get("schema") != 1 or not isinstance(value.get("skills"), dict):
         raise SetupError("Unsupported BMForge lock format")
     if not (root / MANAGER).is_file():
         raise SetupError("Project-local BMForge manager is missing")
@@ -722,14 +726,13 @@ def start_add(args):
     if present:
         raise SetupError("Already installed, will not overwrite: " + ", ".join(present))
     for name in names:
-        if (root / ".agents/skills" / name).exists():
+        if os.path.lexists(root / ".agents/skills" / name):
             raise SetupError(f"Untracked local skill path exists: {name}")
     with source_checkout(args.source or lock["repository"]) as (source, revision):
-        bundles = {name: bundle(source, name) for name in names}
-        versions = {name: spec_version(source, name) for name in names}
+        bundles, pins = prepare_pins(source, revision, names)
     docs = {}
     if lock.get("mode") != "attached" and "bmforge-up-docs" in lock["skills"]:
-        docs = up_scaffold(bundles, versions)
+        docs = up_scaffold(bundles, pins)
         check_scaffold_destinations(root, docs)
     created = []
     created_files = []
@@ -740,11 +743,7 @@ def start_add(args):
             created.append(target)
             copy_bundle(target, files)
         write_scaffold(root, docs, created_files, created_directories)
-        for name, files in bundles.items():
-            lock["skills"][name] = {"sha256": fingerprint(files),
-                                    "spec_version": versions[name],
-                                    "source_commit": revision}
-        # Each component's local fingerprint is authoritative even when added later.
+        lock["skills"].update(pins)
         write_json_atomic(root / LOCK, lock)
     except BaseException:
         remove_scaffold(created_files, created_directories)
@@ -753,7 +752,7 @@ def start_add(args):
                 shutil.rmtree(path)
         raise
     for name in names:
-        print(f"ADDED {name} ({versions[name]}) at source revision {revision[:12]}")
+        print(f"ADDED {name} ({pins[name]['spec_version']}) at source revision {revision[:12]}")
     print("Existing installed skills were not modified.")
     if docs:
         print("Created new component scenarios under docs/up/components/.")
@@ -774,7 +773,7 @@ def start_docs(args):
         if fingerprint(files) != pin["sha256"] or "assets/up.md" not in files:
             raise SetupError(f"Missing or modified documentation bundle: {name}")
         bundles[name] = files
-    docs = up_scaffold(bundles, {name: pin["spec_version"] for name, pin in pins.items()})
+    docs = up_scaffold(bundles, pins)
     missing = check_scaffold_destinations(root, docs, preserve=True)
     created_files = []
     created_directories = []

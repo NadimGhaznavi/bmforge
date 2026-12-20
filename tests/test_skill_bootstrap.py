@@ -633,6 +633,43 @@ class SkillBootstrapTests(unittest.TestCase):
         self.assertEqual((self.project / "AGENTS.md").read_text(), "User authored\n")
         self.assertFalse((self.project / ".agents").exists())
 
+    def test_init_preserves_dangling_agent_instructions(self):
+        target = self.project.parent / "unavailable-instructions"
+        (self.project / "AGENTS.md").symlink_to(target)
+        result = self.run_manager("init")
+        self.assertEqual(result.returncode, 2)
+        self.assertFalse(target.exists())
+        self.assertFalse((self.project / ".agents").exists())
+
+    def test_changed_source_cannot_be_pinned_as_its_last_commit(self):
+        source = self.source / "skills/bmforge-http/SKILL.md"
+        original = source.read_bytes()
+        source.write_bytes(original + b"Uncommitted change\n")
+        for action in ("init", "attach"):
+            with self.subTest(action=action):
+                result = self.run_manager(action, "--components", "bmforge-http")
+                self.assertEqual(result.returncode, 2, result.stdout)
+                self.assertIn("uncommitted", result.stderr)
+                self.assertFalse((self.project / ".agents").exists())
+        self.bootstrap("")  # The unrelated HTTP edit does not affect the baseline.
+        before = (self.project / module.LOCK).read_bytes()
+        result = self.run_manager("add", "--components", "bmforge-http")
+        self.assertEqual(result.returncode, 2, result.stdout)
+        self.assertIn("uncommitted", result.stderr)
+        self.assertEqual((self.project / module.LOCK).read_bytes(), before)
+
+    def test_add_refuses_redirected_skills_directory_before_writing(self):
+        self.bootstrap("")
+        skills = self.project / ".agents/skills"
+        moved = self.project.parent / "moved"
+        skills.rename(moved)
+        skills.symlink_to(moved, target_is_directory=True)
+        before = (self.project / module.LOCK).read_bytes()
+        result = self.run_manager("add", "--components", "bmforge-http")
+        self.assertEqual(result.returncode, 2)
+        self.assertFalse((moved / "bmforge-http").exists())
+        self.assertEqual((self.project / module.LOCK).read_bytes(), before)
+
     def test_add_selective_skill_does_not_replace_older_skill(self):
         self.bootstrap("bmforge-db-server")
         existing = self.project / ".agents/skills/bmforge-db-server/SKILL.md"

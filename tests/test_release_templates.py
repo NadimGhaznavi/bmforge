@@ -1,6 +1,5 @@
 """Exercise copied templates in disposable projects and local bare remotes."""
 
-import ast
 import importlib.util
 import json
 import os
@@ -465,6 +464,18 @@ class ReleaseTests(unittest.TestCase):
         self.commit('Unowned artifact')
         self.record_checkpoint()
         self.assert_rejected(('0.1.0', 'Release'), 'unreachable')
+
+    def test_deployment_history_uses_checkout_constants_even_with_a_local_marker(self):
+        self.enable_deployment()
+        self.write('.deployment-version', '0.0.1\n')
+        path = self.repo / CONSTANTS
+        path.write_text(path.read_text().replace('"0.0.1"', '"0.0.2"'))
+        for args in (('check', '0.0.1'), ('upgrade', '0.0.1', '0.0.1'),
+                     ('prepare', '0.0.1', '0.0.3')):
+            with self.subTest(args=args):
+                result = self.history(*args, check=False)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn('project constants', result.stderr)
 
 
 if __name__ == '__main__':

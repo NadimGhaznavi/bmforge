@@ -25,9 +25,8 @@ class UseCaseDb:
                 "SELECT use_case_id, description FROM use_case_step "
                 "WHERE project_id = %s ORDER BY use_case_id, position", (project_id,)
             )
-        use_cases = tuple(
-            UseCase(**case, basic_flow=tuple(
-                step["description"] for step in steps if step["use_case_id"] == case["id"]
-            )) for case in cases
-        )
+        flows = {case["id"]: [] for case in cases}
+        for step in steps:
+            flows[step["use_case_id"]].append(step["description"])
+        use_cases = tuple(UseCase(**case, basic_flow=tuple(flows[case["id"]])) for case in cases)
         return UseCaseView(**projects[0], use_cases=use_cases)
