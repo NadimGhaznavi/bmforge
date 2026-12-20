@@ -29,11 +29,12 @@ def main() -> int:
         files = ReleaseFiles(Path.cwd(), config)
         if args.command == "manifest":
             print(config.manifest)
-        elif args.command == "initialize":
+            return 0
+        if files.checkout_version() != args.version:
+            raise ValueError("Release version must match the project constants")
+        if args.command == "initialize":
             if (files.checkout / config.manifest).exists():
                 raise ValueError("Deployment history already exists; do not reset it")
-            if files.installed_version(files.checkout) != args.version:
-                raise ValueError("Initial version must match the project constants")
             impact = DeploymentImpact(config.targets, config.dependencies)
             files.write({"releases": [{"version": args.version, "targets": []}], "artifacts": {
                 name: {"digest": digest, "targets": sorted(impact.affected_targets(name))}
@@ -47,8 +48,6 @@ def main() -> int:
         else:
             releases = ReleaseDeployment(files)
             if args.command == "prepare":
-                if files.installed_version(files.checkout) != args.version:
-                    raise ValueError("Prepared version must match the project constants")
                 targets = releases.prepare(args.previous, args.version)
             else:
                 targets = releases.upgrade_targets(args.previous, args.version)

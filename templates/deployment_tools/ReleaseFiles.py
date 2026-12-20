@@ -6,6 +6,7 @@ import json
 from pathlib import Path, PurePosixPath
 import re
 
+from deployment_tools import atomic_output
 from deployment_tools.DeploymentConfig import DeploymentConfig
 
 
@@ -69,19 +70,16 @@ class ReleaseFiles:
             raise ValueError("Invalid deployment targets")
 
     def write(self, data: dict) -> None:
-        path = self.checkout / self.config.manifest
-        path.parent.mkdir(parents=True, exist_ok=True)
-        temporary = path.with_suffix(".tmp")
-        temporary.write_text(json.dumps(data, indent=2, sort_keys=True) + "\n")
-        temporary.replace(path)
+        with atomic_output(self.checkout / self.config.manifest) as temporary:
+            temporary.write_text(json.dumps(data, indent=2, sort_keys=True) + "\n")
 
     def installed_version(self, installation: Path) -> str:
-        marker = installation / self.config.version_marker
-        if marker.exists():
-            return marker.read_text().strip()
-        content = (installation / self.config.version_file).read_bytes()
+        return (installation / self.config.version_marker).read_text().strip()
+
+    def checkout_version(self) -> str:
+        content = (self.checkout / self.config.version_file).read_bytes()
         matches = list(re.finditer(self.config.version_pattern, content))
         if len(matches) != 1:
-            raise ValueError("Installed version assignment is missing or ambiguous")
+            raise ValueError("Checkout version assignment is missing or ambiguous")
         assignment = matches[0].group().decode().split("=", 1)[1].strip()
         return ast.literal_eval(assignment)

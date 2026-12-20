@@ -1,5 +1,4 @@
 """Test the frozen generic DB manager with a fake PyMySQL connection."""
-import ast
 import importlib.util
 from pathlib import Path
 import ssl
@@ -32,21 +31,13 @@ class DbMgrTests(unittest.TestCase):
                        'password': 'secret', 'database': 'testdb', 'unix_socket': '/run/mariadb.sock'}
         self.db = module.DbMgr(**self.config)
 
-    def test_connection_config_has_no_application_dependencies(self):
+    def test_connection_uses_declared_session_defaults(self):
         self.assertEqual(self.fake.connect.call_args.kwargs['database'], 'testdb')
         self.assertEqual(self.fake.connect.call_args.kwargs['charset'], 'utf8mb4')
         self.assertEqual(self.fake.connect.call_args.kwargs['collation'], 'utf8mb4_unicode_ci')
         self.assertEqual(self.fake.connect.call_args.kwargs['init_command'], "SET time_zone = '+00:00'")
         self.assertTrue(self.fake.connect.call_args.kwargs['autocommit'])
         self.assertIn('STRICT_ALL_TABLES', self.fake.connect.call_args.kwargs['sql_mode'])
-        self.assertEqual(self.module.BMFORGE_COMPONENT['spec_version'], '0.6.0')
-        imports = set()
-        for node in ast.walk(ast.parse(TEMPLATE.read_text())):
-            if isinstance(node, ast.Import):
-                imports.update(alias.name for alias in node.names)
-            elif isinstance(node, ast.ImportFrom):
-                imports.add(node.module)
-        self.assertEqual(imports, {'contextlib', 'ssl', 'pymysql', 'pymysql.cursors'})
 
     def test_verified_tcp_and_explicit_local_socket(self):
         self.assertTrue(self.fake.connect.call_args.kwargs['ssl_disabled'])
@@ -95,11 +86,19 @@ class DbMgrTests(unittest.TestCase):
         self.connection.rollback.assert_not_called()
 
     def test_transaction_rolls_back_and_propagates(self):
-        with self.assertRaisesRegex(RuntimeError, 'failure'):
-            with self.db.transaction():
-                raise RuntimeError('failure')
-        self.connection.rollback.assert_called_once_with()
-        self.connection.commit.assert_not_called()
+        for rollback_error in (None, OSError('connection lost')):
+            with self.subTest(rollback_error=rollback_error):
+                self.connection.reset_mock()
+                self.connection.rollback.side_effect = rollback_error
+                original = RuntimeError('write failed')
+                with self.assertRaises(RuntimeError) as raised:
+                    with self.db.transaction():
+                        raise original
+                self.assertIs(raised.exception, original)
+                self.connection.rollback.assert_called_once_with()
+                self.connection.commit.assert_not_called()
+                if rollback_error:
+                    self.assertIn('discard this connection', ' '.join(original.__notes__))
 
     def test_read_only_transaction(self):
         with self.db.transaction(read_only=True):

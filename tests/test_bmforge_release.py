@@ -1,20 +1,23 @@
 """Verify BMForge's own scripts in an isolated project with a local remote."""
 
 import json
-from pathlib import Path
 import shutil
 import sys
 import unittest
 
 import test_release_templates as fixtures
-from test_skill_bootstrap import module as manager
+from skill_source import ROOT, copy_skill_source, manager
 
 
-ROOT = Path(__file__).resolve().parents[1]
 CONSTANTS = 'bmforge/constants/DBMForge.py'
 
 
 class BMForgeReleaseTests(unittest.TestCase):
+    def test_release_script_matches_configured_project_template(self):
+        source = (ROOT / 'templates/project/scripts/new-release.sh').read_text()
+        configured = source.replace('__PROJECT_NAME__', 'BMForge').replace('__PROJECT_SLUG__', 'bmforge')
+        self.assertEqual((ROOT / 'scripts/new-release.sh').read_text(), configured)
+
     def setUp(self):
         fixture = self.fixture = fixtures.ReleaseTests()
         self.addCleanup(fixture.doCleanups)
@@ -36,6 +39,8 @@ class BMForgeReleaseTests(unittest.TestCase):
     def test_project_release_preserves_changelog_and_publishes_consistent_metadata(self):
         fixture, version = self.fixture, self.version
         before = (fixture.repo / 'CHANGELOG.md').read_text()
+        fixture.assert_rejected((version, 'BMForge test release'), 'Missing release checkpoint')
+        fixture.record_checkpoint()
         result = fixture.release(version, 'BMForge test release')
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         values = fixtures.checker.validate((fixture.repo / CONSTANTS).read_text(), 'BMForge', CONSTANTS)
@@ -56,14 +61,9 @@ class BMForgeReleaseTests(unittest.TestCase):
 
     def test_release_installs_a_verifiable_entry_point_and_project_skill(self):
         fixture = self.fixture
-        shutil.copytree(ROOT / 'skills/bmforge', fixture.repo / 'skills/bmforge',
-                        ignore=shutil.ignore_patterns('__pycache__'))
-        inputs = {path for name in manager.SKILLS for path in manager.bundle_paths(name).values()}
-        for path in inputs:
-            dest = fixture.repo / path
-            dest.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(ROOT / path, dest)
+        copy_skill_source(fixture.repo)
         fixture.commit('Package BMForge skills')
+        fixture.record_checkpoint()
         result = fixture.release(self.version, 'Skill rehearsal')
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
@@ -80,18 +80,38 @@ class BMForgeReleaseTests(unittest.TestCase):
         self.assertTrue((installed / 'references/maintenance.md').is_file())
         self.assertTrue((installed / 'references/setup.md').is_file())
 
+        fresh = fixture.root / 'fresh'
+        fixture.command('git', 'init', '-q', fresh)
+        fixture.command(sys.executable, '-B', entry, 'init', '--source', source,
+                        '--project', fresh, '--name', 'Fresh')
+        checkpoint = fresh / '.agents/skills/bmforge-checkpoint'
+        pins = json.loads((fresh / manager.LOCK).read_text())['skills']
+        self.assertEqual(pins['bmforge-checkpoint']['source_commit'], tip)
+        self.assertEqual(pins['bmforge-checkpoint']['spec_version'], '0.1.0')
+        self.assertEqual((checkpoint / 'references/specification.md').read_bytes(),
+                         (ROOT / 'pages/component-checkpoint.md').read_bytes())
+        self.assertIn('bmforge-checkpoint/SKILL.md', (fresh / 'AGENTS.md').read_text())
+        self.assertIn('0.1.0', (fresh / 'docs/up/components/checkpoint.md').read_text())
+        self.assertFalse((fresh / '.git/bmforge-release-checkpoint').exists())
+        self.assertFalse((source / '.git/bmforge-release-checkpoint').exists())
+
         project = fixture.root / 'consumer'
         fixture.command('git', 'init', '-q', project)
         owner = project / 'AGENTS.md'
         owner.write_text('Local policy')
         fixture.command(sys.executable, '-B', entry, 'attach', '--source', source,
-                        '--project', project, '--components', 'bmforge-up-docs')
+                        '--project', project, '--components', 'bmforge-up-docs,bmforge-testing')
         self.assertFalse((project / 'docs').exists())
         lock = json.loads((project / manager.LOCK).read_text())
-        self.assertEqual(set(lock['skills']), {'bmforge-up-docs'})
+        self.assertEqual(set(lock['skills']), {'bmforge-up-docs', 'bmforge-testing'})
+        testing = project / '.agents/skills/bmforge-testing'
+        self.assertEqual(lock['skills']['bmforge-testing']['source_commit'], tip)
+        self.assertEqual((testing / 'assets/test').read_bytes(),
+                         (ROOT / 'components/templates/testing/test.py').read_bytes())
+        self.assertFalse((project / 'scripts/test').exists())
         pin = lock['skills']['bmforge-up-docs']
         self.assertEqual(pin['source_commit'], tip)
-        self.assertEqual(pin['spec_version'], '0.2.0')
+        self.assertEqual(pin['spec_version'], '0.3.0')
         spec = project / '.agents/skills/bmforge-up-docs/references/specification.md'
         self.assertIn('## Release review', spec.read_text())
 

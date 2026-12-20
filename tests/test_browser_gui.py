@@ -1,6 +1,7 @@
 """Opt-in real Qt WebEngine/Mermaid integration, including keyboard navigation."""
 
 from dataclasses import replace
+import json
 import os
 from pathlib import Path
 import time
@@ -61,15 +62,23 @@ class BrowserGuiTests(unittest.TestCase):
             self.assertTrue(window.grab().save(str(Path(screenshot).resolve())))
 
         # A second in-memory test record exercises navigation without changing MariaDB.
-        second = replace(view.use_cases[0], id='UC-002', title='Inspect "details"', goal='<script>inert data</script>')
+        second = replace(view.use_cases[0], id='UC-002', title='Inspect "details"',
+                         actor_id='reviewer', actor_name='Reviewer', goal='<script>inert data</script>',
+                         precondition='A review is open', basic_flow=('Select', 'Compare'),
+                         postcondition='The reviewer has read the differences')
         window.web.setHtml(UseCasePage(localizer, 'en').render(replace(view, use_cases=(*view.use_cases, second))),
                            window.web.url())
         await_diagram(expected_cases=2)
         evaluate("document.querySelectorAll('.case-button')[1].focus()")
         QTest.keyClick(window.web.focusProxy(), Qt.Key.Key_Space)
         QTest.qWait(100)
-        self.assertEqual(evaluate("document.getElementById('case-id').textContent"), 'UC-002')
-        self.assertEqual(evaluate("document.getElementById('case-goal').textContent"), second.goal)
+        for field, expected in (('id', second.id), ('title', second.title), ('actor', second.actor_name),
+                                ('goal', second.goal), ('precondition', second.precondition),
+                                ('postcondition', second.postcondition)):
+            with self.subTest(field=field):
+                self.assertEqual(evaluate(f"document.getElementById('case-{field}').textContent"), expected)
+        flow = evaluate("JSON.stringify(Array.from(document.querySelectorAll('#case-flow li'), li => li.textContent))")
+        self.assertEqual(json.loads(flow), list(second.basic_flow))
         self.assertFalse(evaluate("Boolean(document.querySelector('#case-goal script'))"))
         window.resize(580, 900)
         QTest.qWait(100)

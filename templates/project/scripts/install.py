@@ -68,13 +68,13 @@ class Installation:
                 or self.destination.is_relative_to(self.checkout)):
             raise ValueError("Run deployment from a separate checkout outside the installation")
 
-    def installed_files(self) -> list[str] | None:
+    def read_ownership(self) -> dict:
         manifest = self.destination / MANIFEST
         reject_symlinks(manifest)
         if not manifest.exists():
             if self.destination.exists():
                 raise ValueError("Installation directory exists without an ownership manifest; inspect it before proceeding")
-            return None
+            return {}
         data = json.loads(manifest.read_text())
         if (not isinstance(data, dict) or data.get('project') != PROJECT_NAME
                 or not isinstance(data.get('files'), list)):
@@ -90,7 +90,11 @@ class Installation:
             reject_symlinks(path)
             if path.exists() and not path.is_file():
                 raise ValueError(f"Managed file is no longer a regular file: {path}")
-        return names
+        return data
+
+    def write_ownership(self, record: dict) -> None:
+        content = json.dumps(record, indent=2) + '\n'
+        self.atomic_write(self.destination / MANIFEST, content.encode())
 
     def source_files(self) -> list[str]:
         names = {relative_path(name) for name in COPY_FILES}
@@ -123,7 +127,9 @@ class Installation:
     def plan(self, action: str) -> tuple[list[str] | None, list[str]]:
         if not DEPLOYMENT_READY:
             raise ValueError("Deployment is not configured: implement provisioning, lifecycle, and health checks before enabling it")
-        previous = self.installed_files()
+        self.ownership = self.read_ownership()
+        previous = self.ownership.get("files")
+        self.venv_owned = self.ownership.get("venv_owned", False)
         if action == 'upgrade' and not previous:
             raise ValueError("No installation found; run install.sh first")
         current = [] if action == 'uninstall' else self.source_files()
@@ -134,10 +140,8 @@ class Installation:
         self.state_dirs = [relative_path(name) for name in STATE_DIRS]
         if any('/' in name or name == VENV_DIR for name in self.state_dirs):
             raise ValueError("Use dedicated top-level state directories")
-        if previous:
-            record = json.loads((self.destination / MANIFEST).read_text())
-            if record.get("state_dirs") != self.state_dirs:
-                raise ValueError("State ownership does not match this installation")
+        if previous and self.ownership.get("state_dirs") != self.state_dirs:
+            raise ValueError("State ownership does not match this installation")
         for name in self.state_dirs:
             tree = self.destination / name
             reject_symlinks(tree)
@@ -154,10 +158,6 @@ class Installation:
                 print(f"Destroy configuration and persistent data in {tree}")
         self.preflight_python(action)
         return previous, current
-
-    def venv_owned(self) -> bool:
-        manifest = self.destination / MANIFEST
-        return manifest.is_file() and json.loads(manifest.read_text()).get('venv_owned') is True
 
     @staticmethod
     def python_environment() -> dict[str, str]:
@@ -183,7 +183,7 @@ class Installation:
             if (entry.startswith(('-e ', '--editable')) or '/opt/dev/' in entry):
                 raise ValueError('Production Python dependencies must not use editable or /opt/dev installs')
         if venv.exists():
-            if not self.venv_owned():
+            if not self.venv_owned:
                 raise ValueError(f'Refusing an unowned virtual environment: {venv}')
             configuration = venv / 'pyvenv.cfg'
             binary = venv / 'bin/python'
@@ -264,7 +264,7 @@ class Installation:
             print(f"Remove owned files, installation record and version under {self.destination}")
             for name in previous:
                 print("  ", name)
-            if self.venv_owned():
+            if self.venv_owned:
                 print("  ", VENV_DIR)
         if check:
             print(f"{action}: checks passed for {self.destination}; no files changed.")
@@ -279,7 +279,7 @@ class Installation:
                 self.remove_files(previous)
                 venv = self.destination / VENV_DIR
                 reject_symlinks(venv)
-                if venv.is_dir() and self.venv_owned():
+                if venv.is_dir() and self.venv_owned:
                     shutil.rmtree(venv)
                 (self.destination / VERSION_MARKER).unlink(missing_ok=True)
                 (self.destination / MANIFEST).unlink()
@@ -289,7 +289,7 @@ class Installation:
                     # Remember that retained state belongs to this project so
                     # repeated removal or reinstallation can recognize it.
                     removed = {'project': PROJECT_NAME, 'files': [], 'removed': True}
-                    self.atomic_write(self.destination / MANIFEST, (json.dumps(removed, indent=2) + '\n').encode())
+                    self.write_ownership(removed)
             print(f"Removed managed {PROJECT_NAME} files; unowned files are retained.")
             return
         self.destination.mkdir(parents=True, exist_ok=True)
@@ -297,20 +297,18 @@ class Installation:
         # Keep ownership information for partial copies so a retry or uninstall can
         # account for new files. Advance the successful-version marker only last.
         owned = sorted(set(previous or ()) | set(names))
-        previous_venv = self.venv_owned() if previous is not None else False
         ownership = {'project': PROJECT_NAME, 'files': owned, 'state_dirs': self.state_dirs,
-                     'venv_owned': REQUIREMENTS_FILE is not None or previous_venv}
-        self.atomic_write(self.destination / MANIFEST, (json.dumps(ownership, indent=2) + '\n').encode())
+                     'venv_owned': REQUIREMENTS_FILE is not None or self.venv_owned}
+        self.write_ownership(ownership)
         # Existing managed files may change before success; this is not rollback.
-        for name in [item for item in names if item != self.version_file]:
+        for name in names:
             source = self.checkout / name
             mode = 0o755 if source.stat().st_mode & 0o111 else 0o644
             self.atomic_write(self.destination / name, source.read_bytes(), mode)
         self.prepare_python()
         self.remove_files(sorted(set(previous or ()) - set(names)))
-        self.atomic_write(self.destination / self.version_file, (self.checkout / self.version_file).read_bytes())
         ownership['files'] = names
-        self.atomic_write(self.destination / MANIFEST, (json.dumps(ownership, indent=2) + '\n').encode())
+        self.write_ownership(ownership)
         self.atomic_write(self.destination / VERSION_MARKER, (self.metadata['VERSION'] + '\n').encode())
         print(f"{action}: {PROJECT_NAME} {self.metadata['VERSION']} deployed to {self.destination}.")
 

@@ -45,8 +45,13 @@ Animated GIF exports are separately covered by [GIF Animation]({{ site.baseurl }
 
 Use `bmforge-up-docs` to connect each relevant use case, analysis and design to project-owned files and checks. Update the local scenario after implementation and flag differences from approved intent.
 
+New projects also pin [Checkpoint]({{ site.baseurl }}{% link pages/component-checkpoint.md %}).
+Use it optionally after an iteration and in full before every release.
+Only the verified candidate commit can receive a release pass.
+
 ## Blueprints
 
+- [Testing from use cases]({{ site.baseurl }}{% link pages/component-testing.md %}) (optional development skill)
 - [Unified Process Documentation]({{ site.baseurl }}{% link pages/component-up-docs.md %})
 - [Project GitHub Pages: shared theme, required logo and site scaffold]({{ site.baseurl }}{% link pages/jekyll-setup.md %})
 - [HTTP Display Server]({{ site.baseurl }}{% link pages/component-http.md %})
@@ -63,6 +68,7 @@ Use `bmforge-up-docs` to connect each relevant use case, analysis and design to 
 - [Static graphics and Bear & Moose diagram templates]({{ site.baseurl }}{% link pages/component-graphics.md %})
 - [Display Visualizations: charts, maps and graphs]({{ site.baseurl }}{% link pages/component-visualization.md %})
 - [GIF Animation: rendered frames to animated GIF]({{ site.baseurl }}{% link pages/component-gif-animation.md %})
+- [Git operations]({{ site.baseurl }}{% link pages/component-git.md %})
 - [Constants]({{ site.baseurl }}{% link pages/component-constants.md %})
 - [Application Localization]({{ site.baseurl }}{% link pages/component-localization.md %})
 - [Application Credentials]({{ site.baseurl }}{% link pages/component-credentials.md %})

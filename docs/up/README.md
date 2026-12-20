@@ -1,15 +1,20 @@
-# BMForge Skills
+# BMForge project guide
 
-This project covers how a maintainer changes a skill, how an operator
-obtains it and how a project owner adopts it. Its boundary ends at the
-project's pinned copy and editable scenarios. The desktop browser owns
-its own model.
+[Candidate review](candidate.md) · [Test guide](testing.md) ·
+[Next-step proposals](next-steps.md) · [Decision record](../../DECISIONS.md)
+
+Follow a goal to the design, implementation and tests that realize it.
+The desktop browser and skills have separate models. The test model
+uses their existing identifiers and the library's component IDs.
 
 | Start here | Decision | Evidence |
 | --- | --- | --- |
-| [SK-01 · Change a skill](SK-01.md) | Which requirements and packages does the change affect? | [Impact and test review](review-2026-12-20.md#change-impact) |
-| [SK-02 · Check a user installation](SK-02.md) | Does an installed entry point match the requested release? | [Two release comparisons](review-2026-12-20.md#installation-evidence) |
-| [SK-03 · Adopt a skill in a project](SK-03.md) | Which files may change and what stays with the owner? | [Release rehearsal](review-2026-12-20.md#release-rehearsal) |
+| [UC-001 · Browse use cases](../../pages/bmforge-browser.md) | Can the Human inspect the selected case without changing the project? | [Desktop draft](../../model/bmforge.sql) and [verification](candidate.md#verification) |
+| [SK-01 · Change a skill](SK-01.md) | Which requirements and packages does the change affect? | [Impact and test review](candidate.md#package-impact) |
+| [SK-02 · Check a user installation](SK-02.md) | Does an installed entry point match the requested release? | [Earlier release comparisons](review-2026-12-20.md#installation-evidence) |
+| [SK-03 · Adopt a skill in a project](SK-03.md) | Which files may change and what stays with the owner? | [Preservation checks](candidate.md#challenging-the-checks) |
+| [SK-04 · Check completed work](SK-04.md) | Has the whole release candidate been reviewed and verified? | [Release decision](candidate.md#release-decision) |
+| [TF-01–08 · Test a build](testing.md) | What would expose a wrong result, and which cases have evidence? | [Test evaluation](testing.md#evaluation) |
 
 The [maintenance procedure](../../skills/bmforge/references/maintenance.md)
 uses the [UP skill](../../skills/bmforge-up-docs/SKILL.md) and its
@@ -28,5 +33,6 @@ entry point or a project's pinned copy before choosing a check.
 A person or agent can perform the analysis, design, implementation or test
 work. At handoff, retain the scenario ID, the decision under review and the
 evidence so far. The repository owner decides publication. Each installation
-owner decides adoption. [Review record](review-2026-12-20.md) ·
+owner decides adoption. [Earlier skills review](review-2026-12-20.md) ·
+[BMSMTP field report](bmsmtp-2026-12-15.md) ·
 [Policy](../../DECISIONS.md) · [Changelog](../../CHANGELOG.md)

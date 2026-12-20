@@ -41,8 +41,10 @@ agent-skill generation remain later increments.
 | Localized presentation | [UseCasePage](../bmforge/interface/UseCasePage.py), [HTML](../bmforge/ui/index.html), [CSS](../bmforge/ui/style.css) and [JavaScript](../bmforge/ui/app.js) |
 | Desktop host | [BrowserWindow](../bmforge/interface/BrowserWindow.py) and [BrowserPage](../bmforge/interface/BrowserPage.py) |
 
-The browser loads one consistent database snapshot at startup and closes its
-connection before entering the Qt event loop. Relaunch after changing the
+The browser loads one consistent database snapshot at startup. `UseCaseDb`
+groups the ordered steps by use-case ID in one pass. A use case with no
+steps has an empty flow. The browser closes its connection before entering
+the Qt event loop. Relaunch after changing the
 model. There is no HTTP listener, background polling, automatic model update,
 content validation workflow or model editing UI. Operational `--check` reads
 the same view and required local assets without opening a window.
@@ -119,11 +121,12 @@ Releases, publishing and real-host deployment require separate authorization.
 
 ## Verification of this increment
 
-On 2026-11-21, the five boundary checks, three real MariaDB checks and one
-real Qt WebEngine check passed. The GUI check exercises the bundled Mermaid
+The boundary checks cover configuration, rendering, model text, ordered
+steps and the required template copies. MariaDB tests check the model,
+collation and read-only account. The GUI check exercises the bundled Mermaid
 renderer, keyboard selection, inert text presentation and a narrow window.
-An additional offline lifecycle check passed with the actual pinned wheels:
-install, reinstall, failed upgrade without a false success marker, successful
+The offline lifecycle check uses the pinned wheels to exercise installation,
+reinstallation, a failed upgrade without a false success marker, successful
 upgrade, execution with the source checkout unavailable, and repeat uninstall
 preserving the external model and removing installed configuration.
 
@@ -132,22 +135,18 @@ unrelated executable or broken link, read-only preflight, upgrades, and command
 removal. The offline lifecycle test invokes `bmforge` through PATH with the
 source checkout unavailable and with spaces in installation and command paths.
 
-Run the browser boundary tests with:
+Preview the [test cases]({{ site.baseurl }}{% link pages/component-testing.md %})
+with `scripts/test --use-case UC-001 --list`. Run them by omitting
+`--list`. The selection check uses different values for every field.
+The database check requires the specific permission error and compares
+the complete model before and after the attempted update. The offline
+lifecycle check also compares the original and final model snapshots.
 
-```sh
-.venv/bin/python -B -m unittest discover -s tests -p test_browser.py
-```
-
-Set `BMFORGE_TEST_CONFIG` to a dedicated test database configuration to enable
-the database checks. In a desktop session, also set `BMFORGE_GUI_TEST=1` and
-run `test_browser_gui.py`. For `test_browser_lifecycle.py`, additionally set
-`BMFORGE_TEST_WHEELS` to an offline wheel directory containing the exact pinned
-requirements. Tests never provision or modify a production database.
-
-The broader repository suite has 12 existing failures/errors reproduced on
-the unchanged starting revision: stale documentation assertions, release-test
-newline expectations and one installer fixture import failure. They are
-separate from the passing browser increment checks.
+Set `BMFORGE_TEST_CONFIG` to a dedicated test database configuration and
+provide the configured password variable. Set `BMFORGE_GUI_TEST=1` for Qt
+and point `BMFORGE_TEST_WHEELS` at the offline runtime wheels. Missing
+prerequisites leave the corresponding cases blocked. The tests never
+provision or modify a production database.
 
 ---
 

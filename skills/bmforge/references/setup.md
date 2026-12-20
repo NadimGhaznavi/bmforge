@@ -37,12 +37,16 @@ Refuse to overwrite `AGENTS.md` or `.agents/`.
 python3 ~/.agents/skills/bmforge/scripts/manage.py init --project . --name AcmeApp
 ```
 
-This installs the six baseline skills. For additional selections, append
+This installs the seven baseline skills. For additional selections, append
 `--components` with a comma-separated list. For example, timeline editing
 requires explicit selection of `bmforge-http,bmforge-timeline`.
 Prefer `--source "$HOME/.cache/bmforge-upstream"` when the cache is a clean
 BMForge main checkout. Without a local source, initial setup can clone
 published main once. Respect project network restrictions.
+
+For a local source, `init`, `attach` and `add` refuse uncommitted changes
+to the files they pin. The lock identifies the source commit for those
+files. Unrelated edits can stay in the checkout.
 
 Verify the lock, local manager, pinned bundles, `AGENTS.md`, release scaffold,
 credential declaration and editable `docs/up/` scenarios. Report the source
@@ -56,8 +60,10 @@ omitting `--dry-run`. No remote branches are created.
 
 Inspect the project instructions and selected paths. Preserve the project's
 architecture, skills, code, dependencies, release tooling, changelog and refs.
-Select only requested optional skills. Installation, credentials and UP
-documentation can also be selected individually. Never impose the baseline.
+Select only requested optional skills. Installation, credentials, UP
+documentation and `bmforge-checkpoint` can also be selected individually.
+Never impose the baseline. Attaching the checkpoint does not retrofit
+the release script. Adoption of that change needs separate project approval.
 
 ```sh
 python3 ~/.agents/skills/bmforge/scripts/manage.py attach --project . --components bmforge-rca

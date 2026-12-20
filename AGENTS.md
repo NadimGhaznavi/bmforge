@@ -1,131 +1,329 @@
-# BMForge agent guidance
+# Working on BMForge
 
-BMForge contains an **engineering specification library and its own desktop browser**. The browser is BMForge's first project using its project-local USDP view data. Every application owns its implementation; the reusable library is never a runtime dependency of consuming applications. **Specify only the current desired design:** do not add automatic legacy migrations, file-format translators, compatibility shims, runtime fallbacks or special handling for old application configurations. Deliberately refactor older consuming projects when they adopt a new BMForge specification; historical contracts remain available through their original Git revisions.
+BMForge adapts the **Unified Software Development Process (USDP)** so a
+human architect and AI agents can build and maintain software together.
+The architect decides what people need, which tradeoffs are acceptable
+and when to adopt a change. As an agent, turn those decisions into
+reviewable designs, working software and evidence. Bring discrepancies
+back to the architect.
 
-For the desktop application, follow [BMForge Browser](pages/bmforge-browser.md). The first increment is a read-only MariaDB-backed use-case view in PySide6 Qt WebEngine, with Mermaid diagrams and the existing dark web presentation contract. Author model changes in VS Code. Trust the model; do not build a model validator or editor. Keep application-specific model data separate from reusable library specifications. Add further views and skill generation only in later explicitly selected increments.
+Leave enough context in the project for a future contributor to answer
+these questions without the original conversation.
 
-## Default project workspace
+- Who needs this behaviour, and what must they be able to accomplish?
+- Which design decisions deliver that outcome?
+- How can we tell whether the software delivers it?
 
-Use the local `/opt/dev/bmforge` checkout directly. Verify the repository,
-branch and existing changes before editing. Preserve unrelated changes.
-Use a different workspace or create a separate Git worktree only when the
-user explicitly requests it.
+## What we are building
 
-## Repository boundary and skill adoption
+- **An engineering library.** Turn decisions that recur across applications
+  into versioned specifications with acceptance checks, templates and frozen
+  examples. A field failure can expose a gap in a standard. Establish what
+  went wrong before changing the rule for everyone.
+- **Skills that travel with the code.** A project pins the guidance it needs
+  so future contributors and agents can apply the same decisions offline.
+  Each application owns its source, tests, configuration and deployment.
+  Never add BMForge or a reference application as a runtime dependency.
+  Independent applications communicate through documented public APIs.
+- **A desktop browser for the architect.** The aim is to let a human explore
+  reusable engineering knowledge alongside the views of a particular project.
+  BMForge is the first project it models. Today the browser displays the
+  use-case view. Keep project facts out of the reusable library.
 
-Develop and review BMForge specifications, templates, skills, and their tests **in
-the BMForge repository only**. Consuming projects (e.g. Ax3l and BMCyber) are
-read-only references during BMForge work: inspect their code and failure reports
-to improve the reusable standard, but do not modify, commit to, or create PRs in
-those repositories as part of this task.
+The [project overview](index.md) illustrates this [development lifecycle](pages/images/bmforge-sdlc.en.svg).
+For example, SnakeLab and Ax3l used different MariaDB collations. A join
+across their databases failed when it compared two text identifiers.
+BMForge turned that experience into a [shared collation rule](pages/component-db-server.md#character-set-and-collation-standard)
+and a [test using two disposable schemas](pages/component-db-server.md#acceptance-checks).
+Each owner still decides when and how to migrate existing data.
 
-After the BMForge change is reviewed and merged, the application owner decides
-when to update the project's pinned BMForge skill. Codex then applies that
-updated specification inside the consuming application as a **separate**
-application-scoped task. Never bypass this sequence by directly patching a
-consumer when the requested work belongs to BMForge.
+## Start a session
 
-## Implementation authorization gate
+1. Work directly in `/opt/dev/bmforge`. Verify the repository root, branch
+   and working changes before editing. Preserve unrelated work. Use another
+   workspace or Git worktree only at the user's explicit request.
+2. Read the [engineering contract](pages/engineering-contract.md) and
+   [class responsibilities](pages/classification.md) first. Check the
+   [decision record](DECISIONS.md) for rationale, superseded choices and open
+   work. Use the [technical reference](pages/technical-reference.md) to find
+   the relevant process. Read only the scenarios and contracts you need.
+3. Identify the actor, the requested outcome and who owns the affected
+   artifact. Keep inferred requirements visible as proposals. If a test,
+   implementation or example disagrees with approved intent, show the
+   discrepancy. Change approved intent only by explicit decision.
 
-**Discussion is not authorization to implement.** Codex may inspect the
-repository read-only, explore alternatives, draft designs and propose tests
-without changing project files. Do not write code, modify tests, configuration
-or documentation, install dependencies, or perform other mutating work until
-the user clearly authorizes implementation of the agreed scope. No special
-phrase is required: a direct request to implement or fix something counts;
-tentative agreement during discussion does not. If intent is unclear, ask.
+**Keep discussion read-only.** Investigate, explore designs and propose tests.
+Wait for clear authorization before editing files, changing configuration,
+installing dependencies, running migrations or otherwise changing state.
+A direct request to implement, fix or rewrite something authorizes that
+scope. Ask if intent is unclear. Once authorized, complete the work, tests
+and changelog without per-edit prompts. Pause for new dependencies or
+material changes in scope, design or technology. Commits, pushes, releases
+and deployments each need separate authorization.
 
-After authorization, complete the agreed implementation, tests and changelog
-without requesting permission for every edit. Pause for new dependencies or
-material changes in design, technology or scope. Approval to implement does
-not authorize commits, pushes, releases or deployments; those require separate
-permission.
+**Stay in BMForge.** Develop and review its specifications, templates, skills
+and tests here. Inspect consumers such as Ax3l, BMCyber and DevLog read-only.
+Never edit, commit or open a PR in a consumer as part of BMForge work.
+After review and merge here, the application owner decides when to upgrade
+the pin. Apply and retest the change in a separate application-scoped task.
 
-## Codex component skills
+## Use the Unified Process to make decisions
 
-For changes to the skills themselves, start with the
-[BMForge Skills scenarios](docs/up/README.md) and the
-[maintenance procedure](skills/bmforge/references/maintenance.md).
-Use the [UP skill](skills/bmforge-up-docs/SKILL.md) and its
-[source contract](pages/component-up-docs.md) for the affected scenario
-and release review. Keep the browser's model separate.
+BMForge [tailors the process](docs/references/unified-process/USDP-Chapter-17/USDP-Chapter-17.md#174-specializing-the-unified-process)
+to each project's needs. Follow the [BMForge iteration guide](pages/component-up-docs.md#how-to-run-an-iteration).
+Consult the linked local books when the method or notation matters. Apply
+BMForge's approved decisions and the applicable version of each contract.
 
-The user-facing [BMForge skill](pages/codex-skills.md) lives under `skills/bmforge/` and installs self-contained, pinned skills from `skills/bmforge-{project,constants,localization,installation,credentials,up-docs,http,timeline,zmq,bmcyber,haproxy,keepalived,nftables,fail2ban,db-server,git,containerization,github-pages,graphics,visualization,gif-animation,rca,security-events}/`. Its `manage.py check` is **read-only** and reports changes without applying them. For **new projects**, always install the project/constants/localization/installation/credentials/up-docs baseline and the canonical release-tooling scaffold. Require a canonical `--name` to configure `scripts/new-release.sh` and its existing prerequisites. For **existing projects**, use `manage.py attach` to install only the explicitly selected skills plus their lock and manager. Preserve all existing agent instructions, code, release tooling and Git refs; never implicitly impose the new-project baseline. Never run the release script, commit, tag, push or deploy during file generation. A user-authorized post-commit `manage.py setup-branches` operation may establish the local `dev`/feature branch lineage, but never alters remote branches or pushes automatically. Add other infrastructure only by explicit selection. Keep installer tests hermetic and require user consent for any upgrade.
+- **Use cases drive the work.** Start with what an actor needs to accomplish
+  across a system boundary. A scenario follows one path through that use case.
+  A [use-case realization](docs/references/unified-process/USDP-Chapter-03/USDP-Chapter-03.md#34-analysis-design-and-implementation-to-realize-the-use-cases)
+  explains how participants collaborate to deliver the observable result.
+- **Architecture shapes the solution.** Look for decisions that affect more
+  than one scenario, such as who owns a credential or where a transaction
+  ends. Exercise those [architectural choices](docs/references/unified-process/USDP-Chapter-04/USDP-Chapter-04.md#43-use-cases-and-architecture)
+  against the affected use cases, including their failure paths.
+- **Iterate to reduce risk.** Identify the [risk](docs/references/unified-process/USDP-Chapter-05/USDP-Chapter-05.md#53-the-iterative-approach-is-risk-driven)
+  that matters most within scope. Deliver the smallest useful increment
+  that tests the uncertain assumption. Revisit the affected views together.
+  [Inception, elaboration, construction and transition](docs/references/unified-process/USDP-Chapter-12/USDP-Chapter-12.md#122-the-phases-are-the-first-division-of-work)
+  describe where the project is in its lifecycle. Each iteration can include
+  requirements, analysis, design, implementation and testing.
 
-For [Unified Process Documentation](pages/component-up-docs.md), include an
-`assets/up.md` starter with each skill. New projects own their editable
-`docs/up/` scenarios. Preserve those pages on updates. Attached projects
-only create documentation through an explicitly authorized `manage.py docs`
-step. Keep the documentation independent of site publishing and runtime code.
+### Follow one scenario in both directions
 
-## Read only what the task needs
+Use these questions to review a change. Start at the view that answers the
+question at hand. A small correction may need only a link and a test result.
+Reuse existing IDs and keep the explanation close to the decision.
 
-1. Read `pages/engineering-contract.md` and `pages/classification.md` first. Build the smallest clear implementation that satisfies the requirement, and fail visibly when internal contracts cannot be met.
-2. Follow `pages/component-constants.md` for stable domain-grouped identifiers and `pages/component-localization.md` for runtime UI/CLI messages from the first user-facing feature. These are **different** from `pages/multilingual-documentation.md` (Jekyll documentation).
-3. The [Installation Lifecycle](pages/component-installation.md) is mandatory: after implementing an application, complete and test install/upgrade/uninstall, preserve client/server roles if present, and produce a successful-version/CMDB identity under `BASE_DIR`, including library-only installations. DevLog is a reference, not a runtime dependency.
-4. Use `index.md` to find the relevant process. For components, read `pages/component-blueprints.md` and only the needed component specifications. For chart, map or graph capabilities, also read `pages/component-visualization.md`. For animated GIF encoding, read `pages/component-gif-animation.md`. For editing timeline objects, read `pages/component-timeline.md` and require the HTTP skill; use its pinned vis-timeline standard.
-5. Treat each selected component specification's **Approved runtime modules** section as a fixed implementation inventory. Copy/adapt only from that list. If it cannot meet the requirement, **pause and ask the user before adding packages or changing technologies**; don't silently swap in another framework.
-6. Use locally pinned reference examples for understanding, not runtime imports. HTTP/ZeroMQ may adapt `components/reference/bmgeoip/`; **DB Server must copy `components/templates/db-server/interface/DbMgr.py` unchanged**, passing app configuration and implementing domain `*Db` interfaces around it. Never fetch moving examples or transplant source-app business logic.
-7. Follow existing BMForge configuration, CMDB, install, and release processes when those concerns apply. Never add BMForge or an example project as a runtime dependency. Independent applications interact through documented public APIs.
-8. When creating a BMForge-derived component, apply the literal source marker specified in `pages/specification-lifecycle.md`, using the selected specification's ID and version.
-9. For a running application, implement the on-demand checks in `pages/health-checks.md` using existing HTTP/ZeroMQ interfaces and the application's own DB layer. Never give CMDB direct MariaDB access.
-10. Run the component's acceptance checks in the destination project and report what actually passed, failed, or was not tested. A copied example is not a completed component.
+| View | Question to answer |
+| --- | --- |
+| [Requirements](docs/references/unified-process/USDP-Chapter-07/USDP-Chapter-07.md#743-activity-detail-a-use-case) | Who initiates the [use case](docs/references/unified-process/UMLRM-Chapter-06/UMLRM-Chapter-06.md#use-case), under what conditions, and what must hold after success or a significant exception? Who agreed to it? |
+| [Analysis](docs/references/unified-process/USDP-Chapter-08/USDP-Chapter-08.md#862-activity-analyze-a-use-case) | Which domain concepts, rules and responsibilities explain the outcome independently of technology? |
+| [Design](docs/references/unified-process/USDP-Chapter-09/USDP-Chapter-09.md#952-activity-design-a-use-case) | Who owns state, which interfaces collaborate and where can they fail? Explain consequential choices in text and an editable UML [sequence](docs/references/unified-process/UMLRM-Chapter-09/UMLRM-Chapter-09.md#sequence-diagram) or [class diagram](docs/references/unified-process/UMLRM-Chapter-14/terms/class-diagram.md). |
+| [Implementation](docs/references/unified-process/USDP-Chapter-10/USDP-Chapter-10.md#105-workflow) | Which project files, symbols, schema and configuration carry out the decision? Link to the actual owners. |
+| [Deployment](docs/references/unified-process/UMLRM-Chapter-10/UMLRM-Chapter-10.md) | Which artifact and configuration belong on which target? What version was actually observed there? |
+| [Test](docs/references/unified-process/USDP-Chapter-11/USDP-Chapter-11.md#1152-activity-design-test) | Given the initial state and inputs, what should happen and what must remain untouched? Derive expectations from the goal before comparing them to observed results. |
 
-For applications requesting BMCyber routing or local protection, select
-[`bmforge-bmcyber`](pages/component-bmcyber.md). List explicit public method
-and path pairs. Prepare an inactive JSON handoff. Apply registrations and
-operator changes only in separately authorized BMCyber work.
+Then start at a changed file, test or reported symptom and trace it back to
+the actor's goal. Check other scenarios that rely on the same rule. Report
+the first discrepancy, whether it is in the requirement, design, code,
+deployment or test. A passing test can encode the wrong expectation.
 
-For a public HTTP gateway, select [HAProxy](pages/component-haproxy.md)
-for TLS and application policy. Select [Keepalived](pages/component-keepalived.md)
-independently for a floating address. Keep address ownership separate from
-backend health, application restrictions and host bans.
+**Local reading.** The book links open read-only Markdown in this
+checkout. For other questions use the [USDP contents](docs/references/unified-process/USDP-Table-of-Contents.md),
+[subject index](docs/references/unified-process/USDP-Subject-Index.md) or
+[UML Reference Manual](docs/references/unified-process/UMLRM-TOC.md).
+Git ignores the books. Search them explicitly with
+`rg --no-ignore -il 'use case' docs/references/unified-process/`.
+A fresh clone lacks these files. Keep copyrighted material local. Never
+commit book text, publish it or include it in skill bundles.
 
-For an application that only publishes security events, read `pages/component-security-events.md` and select `bmforge-security-events` **without** a ZMQ/Fail2ban/nftables prerequisite. Business logic emits named events only; the trusted ingress adapter binds an IP and the systemd service's journald stream carries the canonical message. For blocking services, read `pages/component-fail2ban.md` and `pages/component-nftables.md`: native journal filters/jails, a thin local ZMQ action client and timed nftables address sets. Do not clone either tool, create an application retry queue, or add a centralized controller.
+## Know which project you are changing
 
-For image publishing, select `bmforge-containerization` and read
-`pages/component-containerization.md`. Keep the canonical scripts unchanged.
-Follow `pages/component-credentials.md` for all credential ownership.
-Native and container projects share `scripts/uninstall.sh`. It destroys
-owned application data, configuration and databases. Only confirmed
-`--decommission` also retires owned credentials. Keep publication and
-workload control independent.
+### Desktop browser
 
-For static diagrams and project artwork, select `bmforge-graphics` independently.
-Read `pages/component-graphics.md` and the skill's visual references. Keep
-technical content editable and verify it against the project before publication.
+Follow the [browser specification](pages/bmforge-browser.md). The human
+owns the use cases and analysis. Codex produces the authorized design,
+implementation, deployment and test artifacts. Author the model in VS Code.
+Trust it. Keep the browser read-only, with no editor, model validator,
+HTTP listener or background refresh. Further views and generation of skills
+from the model require separately selected increments.
 
-For project documentation sites, select `bmforge-github-pages` and read
-`pages/jekyll-setup.md`. Use the canonical configuration, Markdown scaffold and
-publishing workflow, the shared dark theme and the project's required logo.
-Keep theme styling shared and avoid duplicate front-matter/body titles. This
-static-site skill has no application HTTP or Git component prerequisite.
+**UC-001 · Browse use cases.** In the [draft model](model/bmforge.sql), the
+Human selects a use case to understand its intended behaviour. The model
+must remain unchanged. At [startup](bmforge/__main__.py),
+[UseCaseDb.load](bmforge/interface/UseCaseDb.py) reads one MariaDB snapshot
+with a SELECT-only account. The connection closes before the Qt event loop.
+[UseCasePage](bmforge/interface/UseCasePage.py) supplies the dark HTML view
+in PySide6 Qt WebEngine. Bundled Mermaid renders the overview. Keep diagram
+syntax out of the model. The [navigation test](tests/test_browser_gui.py)
+checks that the Human can inspect the selected use case. The
+[database test](tests/test_browser.py) checks that MariaDB refuses writes.
 
-## Changelog discipline
+### BMForge Skills
 
-- **Every completed logical change must update `CHANGELOG.md`**, including small code fixes, tests, documentation, configuration, maintenance and refactoring. Record it under the single `## [Unreleased]` heading in the same task, before reporting completion or committing; never defer it until release time. Consolidate related file edits into one clear entry rather than listing individual files.
-- **Add or refresh `### Summary` routinely**, even when one meaningful feature, bug fix or operational improvement is the only unreleased change. Explain the outcome and why it matters in plain English. Keep one `### Summary` per unreleased or versioned section, ahead of `Added`/`Changed`/`Fixed` headings. Consult `pages/changelog-maintenance.md` before finishing a task.
+Keep the [skills scenarios](docs/up/README.md) separate from the browser's
+SQL model. Follow the [maintenance procedure](skills/bmforge/references/maintenance.md)
+and use the [UP skill](skills/bmforge-up-docs/SKILL.md) with its
+[source contract](pages/component-up-docs.md) for iteration and release review.
+Use the sources in this checkout to evaluate a candidate.
+For [SK-04 · Check completed work](docs/up/SK-04.md), use the
+[checkpoint skill](skills/bmforge-checkpoint/SKILL.md) and its
+[source contract](pages/component-checkpoint.md).
 
-## HTTP GUI appearance
+- [SK-01 · Change a skill](docs/up/SK-01.md). The [catalogue](skills/bmforge/SKILL.md)
+  guides selection, the component contract defines behaviour and the
+  [manager](skills/bmforge/scripts/manage.py) enforces prerequisites and
+  packages files. Trace shared inputs through `bundle_paths`. Every skill
+  needs an `assets/up.md` starter. Update affected starters, assets and
+  checks together. Keep BMForge-specific evidence in this project. Test
+  installs in isolated, disposable repositories.
+- [SK-02 · Check a user installation](docs/up/SK-02.md). Compare the
+  user-level `bmforge` entry point to an explicit local tag or commit with
+  read-only `check-entry`. Report missing, changed and extra files or
+  explain why comparison was unavailable.
+- [SK-03 · Adopt a skill](docs/up/SK-03.md). A project can intentionally
+  pin a different revision. `manage.py verify` checks local integrity.
+  `manage.py check` also compares against a local source snapshot. Both are
+  read-only. Report the revision and differences. Never upgrade without
+  owner approval.
 
-For user-facing HTML, follow the HTTP component's `pages/component-http.md` design contract. Treat BMDynIP's pinned HTML/CSS as a **visual reference**: use dark surfaces, strong contrast and AI-chosen saturated primary accents, **not pastel colors**. Keep controls keyboard/mobile accessible. Do not copy its DNS features or create a GUI for an API-only service.
+**Example.** An established project wants [root cause analysis guidance](skills/bmforge-rca/SKILL.md)
+while keeping its release process. Follow SK-03 to
+`attach` and the [preservation test](tests/test_skill_bootstrap.py)
+`test_attach_preserves_established_project_and_supports_add_check`.
+Verify both the new RCA pin and the preservation of existing instructions,
+release tooling and Git history.
 
-Display human-facing timestamps in the application's local timezone (default: server local time), using zero-padded `yyyy-mm-dd hh:mm:ss`, a 24-hour clock and no fractional seconds. Apply the same timezone in server-rendered pages and browser widgets; keep machine-facing timestamp/storage contracts unambiguous. Follow the HTTP specification's date/time acceptance checks.
+Preserve these [project setup rules](pages/codex-skills.md) when changing
+the manager or its instructions.
 
-## Engineering rules
+- For new projects, `init` requires a canonical `--name` for
+  `scripts/new-release.sh`. Supply the canonical scaffold and prerequisites,
+  editable scenarios and all seven baseline skills. Pin `bmforge-project`,
+  `bmforge-constants`, `bmforge-localization`, `bmforge-installation`,
+  `bmforge-credentials`, `bmforge-up-docs` and `bmforge-checkpoint`.
+  Add optional infrastructure only by explicit selection.
+- For existing projects, `attach` installs only selected pins, lock and
+  manager. Preserve agent instructions, other skills, code, release tooling
+  and Git refs. Never impose the baseline. Creating documentation requires
+  a separately authorized `manage.py docs` step. Preserve project-owned
+  `docs/up/` edits on updates. Keep scenarios independent of site publishing
+  and runtime code.
+- Never run a release, commit, tag, push or deploy during generation.
+  Only after a reviewed initial commit on local `main` and explicit approval
+  may `manage.py setup-branches` establish local `dev` and feature branches
+  for a new project. Leave remotes untouched.
 
-- For applications with more than one service, create an executable `scripts/services` supporting `start` and `stop`. Run the application's start/stop commands sequentially in an explicit order. Keep it simple; no dependency awareness is required.
-- Classify substantial classes explicitly: `activity/` orchestrates work, `interface/` owns external and domain data access, `entity/` carries data. Domain `*Db` classes compose with the unchanged `DbMgr`. Do not put SQL in activity or entity classes.
-- Use `db.lab.osoyalce.com:3306` for the MariaDB cluster. Require TLS 1.3 or later, a trusted CA and verified server identity for every TCP connection, including provisioning. Pin PyMySQL 1.2.0 or later. Declare matching `account_hosts` lists for credential and resource management. Use one password and a dedicated `REQUIRE SSL` login per source.
-- Pin MariaDB application databases, tables, ordinary text columns and connections to `utf8mb4` / `utf8mb4_unicode_ci` under `pages/component-db-server.md`, preserving its JSON type exception. Do not rely on server defaults or query-level collation workarounds for cross-database text joins; existing schema adoption is an explicit reviewed migration.
-- Validate untrusted inputs at external boundaries. Trust established internal contracts instead of repeating defensive checks.
-- Never introduce a new module, server framework, database driver, ORM, plotting library, or dependency to replace an approved component implementation without explicit user approval and a specification update. Charts use Plotly.js, geographic maps use Leaflet, and relationship graphs use Cytoscape.js at the versions listed in `pages/component-visualization.md`; select only the libraries the application requires.
-- Don't swallow exceptions or invent fallbacks, retries, workers, queues, abstractions, or optional features. Include additional complexity only for a named requirement or observed failure.
-- A critical distributed operation needs its defined result, timeout, and error semantics. Never claim success before it is known.
-- A failed required dependency or unexpected internal state must surface clearly. Gracefully reject invalid external requests without disguising internal defects.
-- When improving BMForge, distinguish implementation bugs from contract gaps. Update acceptance checks and specification versions intentionally; record policy-level decisions in `DECISIONS.md`.
-- Ask before materially expanding an application's scope. This project is not a licence to build unrequested infrastructure.
+## Maintain one current engineering standard
 
-For Git publishing or commits, read `pages/component-git.md` and copy `components/templates/git/Git.py` into the application's own namespace. Use only its approved modules. The frozen Snake Web `GitPublisher.py` is a source reference, not a runtime dependency. Do not invent release automation, switch Git libraries, or alter the prescribed commit commands.
+For a reported failure, compare the observed implementation with its pinned
+contract. If the implementation violates a clear rule, identify the defect
+for its owner. If the rule is missing or wrong, follow the
+[specification lifecycle](pages/specification-lifecycle.md). Define the
+expected behaviour and acceptance check, revise the contract and advance
+its specification version when requirements change. Record policy decisions
+and their rationale in [DECISIONS.md](DECISIONS.md).
 
-For current status and unresolved work, read `DECISIONS.md`. Native component skills are available; CMDB component scanning is planned, not yet present.
+Describe only the current desired design. Git preserves earlier contracts.
+Never add automatic migrations, format translators, compatibility shims,
+runtime fallbacks or branches for old configurations. Owners deliberately
+refactor and retest older applications when adopting a new standard.
+
+Read the [component blueprints](pages/component-blueprints.md) and each
+selected specification in full. Its **Approved runtime modules** list is
+binding. If insufficient, stop for user approval and a specification update
+before adding modules or changing technologies. Use frozen local examples
+only for their documented purpose. Never fetch moving examples or transplant
+another application's business logic.
+
+Put the literal `BMFORGE_COMPONENT` marker in the owning runtime module with
+the selected specification ID and version. Tests establish compliance.
+Keep this provenance separate from application versions and CMDB backup
+declarations. CMDB component scanning remains planned.
+
+### Apply the contracts where they matter
+
+Build the smallest clear solution. Validate untrusted inputs at the boundary
+and reject invalid requests gracefully. Trust internal contracts and fail visibly
+on broken assumptions or missing dependencies. Never swallow exceptions.
+Define results, timeouts and errors for critical distributed operations.
+Claim success only on evidence. Require a named need or observed failure
+before adding layers, workers, queues, retries or optional behaviour.
+
+- **Responsibilities.** `activity/` coordinates a use case, `interface/` owns
+  external access and domain SQL, and `entity/` carries data. Use ordinary
+  composition. Keep SQL out of activities and entities. Use domain-grouped
+  [constants](pages/component-constants.md) for stable identifiers and
+  [localization](pages/component-localization.md) for UI and CLI messages
+  from the first user-facing feature.
+- **Data.** Follow [DB Server](pages/component-db-server.md). Copy
+  [DbMgr.py](components/templates/db-server/interface/DbMgr.py) unchanged,
+  supply application configuration and inject it into domain `*Db` interfaces.
+  Use `db.lab.osoyalce.com:3306` for the cluster and pin PyMySQL 1.2.0 or
+  later. All TCP connections, including provisioning, require TLS 1.3 or
+  later, trusted CA and server identity verification. Match `account_hosts`
+  across credentials and resources. Use one application password and a
+  dedicated `REQUIRE SSL` login per source. Set `utf8mb4` and
+  `utf8mb4_unicode_ci` on databases, tables, ordinary text columns and
+  connections. Preserve the JSON exception. Existing schemas need explicit
+  reviewed migration. Avoid server defaults and query-level collation fixes.
+- **Services.** Adapt [BMGeoIP](components/reference/bmgeoip/) mechanics for
+  [HTTP](pages/component-http.md) and [ZeroMQ](pages/component-zmq-contract.md).
+  Provide [on-demand health checks](pages/health-checks.md) through existing
+  interfaces and the application's own DB layer. Never give CMDB direct
+  MariaDB access. For multiple services supply executable `scripts/services`
+  with sequential `start` and `stop` in explicit order.
+- **Delivery.** Follow [runtime configuration](pages/runtime-configuration.md),
+  [CMDB](pages/cmdb-compliance.md) and the [installation lifecycle](pages/component-installation.md).
+  Complete and test install, upgrade and uninstall for each supported role.
+  Preserve client/server roles. Record ownership, CMDB identity and the
+  last verified version under `BASE_DIR`, including library-only installs.
+  Keep [container publication](pages/component-containerization.md) scripts
+  unchanged and workload control independent. Native and container projects
+  share `scripts/uninstall.sh`. It removes owned data, configuration and databases.
+  Preserve external resources. Only confirmed `--decommission` also retires
+  owned [credentials](pages/component-credentials.md).
+- **Git operations in applications.** Follow the [Git contract](pages/component-git.md)
+  and copy [Git.py](components/templates/git/Git.py) into the application's
+  namespace. Keep the prescribed commands and approved modules. Treat
+  [Snake Web](components/reference/snake-web-code/snakewebcode/interface/GitPublisher.py)
+  as reference only. Never invent release automation.
+
+### Choose capabilities explicitly
+
+Use the [skill catalogue](skills/bmforge/SKILL.md#optional-skills) for
+exact names and prerequisites. Select only what the scenario requires.
+
+| Need | Selection and boundary |
+| --- | --- |
+| Human-facing HTML | Follow [HTTP presentation and time checks](pages/component-http.md) and the pinned [BMDynIP reference](components/reference/bmdynip/bmdynip/server/static/). Choose saturated primary accents on dark surfaces, strong contrast and keyboard/mobile access. Avoid pastels, DNS features and GUIs for API-only services. |
+| Human-facing timestamps | Render `yyyy-mm-dd hh:mm:ss` with zero padding, 24-hour time and no fractions. Use the same application timezone on server and client, defaulting to server local time. Keep machine timestamps unambiguous. |
+| Interactive displays | Select only the [pinned libraries](pages/component-visualization.md) needed. Use Plotly.js for charts, Leaflet for maps and Cytoscape.js for relationships. [Timeline editing](pages/component-timeline.md) requires HTTP and pinned vis-timeline. |
+| Artwork | Select [graphics](pages/component-graphics.md) independently, consult the skill's visual references and verify editable diagrams against the project. Use [GIF animation](pages/component-gif-animation.md) for encoding. |
+| Documentation site | [GitHub Pages](pages/jekyll-setup.md) uses the canonical scaffold, configuration, publishing workflow, shared dark theme and project logo. Avoid duplicate titles. It requires neither HTTP nor Git skills. Keep [site translations](pages/multilingual-documentation.md) separate from runtime messages. |
+| Public routes or local protection | Prepare an inactive [BMCyber](pages/component-bmcyber.md) JSON handoff with explicit public method/path pairs. Registration and operator changes require separate BMCyber authorization. |
+| Gateway and failover | [HAProxy](pages/component-haproxy.md) owns gateway TLS and application policy. Select [Keepalived](pages/component-keepalived.md) independently for floating addresses. Separate address ownership, backend health, restrictions and host bans. |
+| Security event production | Select [Security Events](pages/component-security-events.md) alone. Business logic names the event, trusted ingress binds the IP and systemd carries the canonical message to journald. |
+| Host blocking | Use native [Fail2ban](pages/component-fail2ban.md) journal filters and jails, a thin local ZeroMQ action client and timed [nftables](pages/component-nftables.md) sets. Never duplicate enforcement, queue retries or build a central controller. |
+
+## Finish the iteration
+
+Use [BMForge Testing](skills/bmforge-testing/SKILL.md) and its
+[source contract](pages/component-testing.md) for case design and evaluation.
+Start at [the test model and iteration guide](docs/up/testing.md).
+`scripts/test --list` shows expectations without importing tests.
+Run `scripts/test --plan framework` for the testing tool or select an affected
+goal. Run `scripts/test` to reconcile the model with full discovery. Every
+BMForge method should trace to a case. Investigate extra, missing and
+blocked checks and report manual observations separately. Flag gaps in our
+USDP practice as [next-step proposals](docs/up/next-steps.md) with the
+observed example and a verifiable outcome. Keep project-specific
+cases in [tests/model.toml](tests/model.toml) and the reusable command
+in [the template](components/templates/testing/test.py).
+
+Use `bmforge-checkpoint` for a lightweight cleanup pass when requested
+after an iteration. **Before every release**, complete the full checkpoint
+from the previous release or initial approved scope. Apply authorized
+cleanup and rerun the affected checks. Include the findings in the UP
+release review. Record a pass only for the exact clean commit verified.
+An iteration, an unresolved blocker or an earlier commit cannot qualify.
+Never record a pass merely to satisfy the release script.
+
+1. Run the applicable acceptance checks. In application work, verify the
+   component in its destination project. In BMForge, distinguish isolated
+   tests from consumer evidence. Report passed, failed and unrun checks,
+   revision or working tree, environment, remaining risk and decisions.
+2. Keep affected scenarios, design links and evidence current in the same
+   authorized iteration. When a human or another agent takes over, hand
+   off the scenario ID, decision source, evidence and next open question.
+   For [release review](pages/component-up-docs.md#release-review),
+   compare changes with the prior release or approved scope. Separate
+   rehearsal results, publication and observed deployments. Follow the
+   [release process](pages/creating-a-release.md) only when authorized.
+3. Follow [changelog maintenance](pages/changelog-maintenance.md) before
+   reporting completion or committing. Record every completed logical
+   change, including tests, documentation, configuration and maintenance,
+   under the single `## [Unreleased]` in [CHANGELOG.md](CHANGELOG.md).
+   Consolidate related edits. Refresh one `### Summary` before categorized
+   entries to explain the outcome and why it matters. Preserve release history.

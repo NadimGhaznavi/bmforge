@@ -9,6 +9,72 @@ permalink: /CHANGELOG/
 
 ## [Unreleased]
 
+## [0.31.0] - 2026-12-20 @ 16:48
+
+### Summary
+
+BMForge now traces its tests to use cases and engineering rules. A project
+can adopt the same method offline, preserve its own work and review the
+exact commit before release.
+
+### Added
+
+- Added the optional `bmforge-testing` skill with a USDP testing standard,
+  a worked model, an evaluation starter and a standalone unittest command.
+  Projects can attach it offline without replacing their own tools.
+- Added `scripts/test`, test requirements and a project model covering
+  the desktop, engineering library, skill adoption, deployment and release
+  rehearsals. The command checks for missing results, discovers additional
+  tests and isolates cached bytecode on each run.
+- Added `bmforge-checkpoint` for optional iteration cleanup and mandatory
+  release review. New projects receive it by default. Existing projects
+  can attach it independently. The release scripts in BMForge and its
+  project template reject missing or stale reviews before publication.
+
+### Changed
+
+- Connected the README, English and Ukrainian guides, UP scenarios and
+  skill maintenance procedure to test plans and evaluations. Recorded
+  controlled faults and proposed USDP improvements for missing evidence,
+  retests and build identification.
+- The browser installer selects the scripts it ships explicitly. The
+  test launcher, test model and development dependencies stay in the checkout.
+- Rewrote the agent guide around BMForge's goals, with worked examples
+  from the desktop browser and skill adoption. Links lead directly to
+  the relevant sections of the local Unified Process and UML books.
+- Excluded `docs/references/unified-process/` from Git so the read-only
+  books stay local. The published site already excludes `docs/`.
+- Bootstrap and release rehearsals now share real package inputs. Check
+  the identities, navigation, approved modules and acceptance sections
+  of packaged contracts. Rehearse testing and UP adoption from a local tag.
+- Grouped browser steps by use case in one pass. Tests cover ordered
+  steps and empty flows across multiple cases.
+- Simplified ownership checks in both installers and reused one offline
+  wheel fixture for initial installation and dependency upgrades.
+- Retired obsolete DevLog setup notes and a stale browser failure report.
+  Preserved the BMSMTP findings and proposed acceptance checks with the
+  project evidence.
+
+### Fixed
+
+- The project and template metadata checkers require explicit filesystem,
+  database and listener inventories. Use empty tuples when adopting the
+  checker in a project with no resources in a category.
+- Strengthened checks for stale selection details, MariaDB write refusal,
+  unchanged models after uninstall, rollback errors, owner edits during
+  skill attachment and unavailable installation comparisons.
+- BMForge and its project template reject truncated checkpoint records
+  and embedded NUL bytes before fetching. Both scripts recheck branch
+  ancestry after confirmation to catch unreviewed changes on `dev` or `main`.
+- Skill setup now shares one pinning procedure, refuses uncommitted inputs
+  and protects existing agent instructions and redirected skill directories.
+- The project installer copies constants before checking deployed imports.
+  A failed install or upgrade still leaves the success marker unchanged.
+- Selective deployments validate prior ownership before copying and only
+  remove files listed in the previous manifest. Temporary writes preserve
+  neighboring files. The tools check release history against source constants
+  and read the last installed version from its success marker.
+
 ## [0.30.0] - 2026-12-20 @ 14:33
 
 ### Summary

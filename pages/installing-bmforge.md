@@ -53,9 +53,10 @@ sudo --preserve-env=BMFORGE_DB_PASSWORD scripts/upgrade.sh
 ```
 
 Installation can be repeated. Upgrade requires an existing managed installation.
-Both copy the `bmforge/`, `scripts/`, `templates/`, `pages/` and `model/` source
-trees plus the root documents, site configuration, example connection settings
-and pinned requirements. The installer owns `.venv`, installs those requirements,
+Both copy the `bmforge/`, `templates/`, `pages/` and `model/` trees, the
+browser launcher, lifecycle, metadata and release scripts, root documents,
+site configuration, example connection settings and runtime requirements.
+The test launcher, model and test dependencies stay in the checkout. The installer owns `.venv`, installs those requirements,
 checks imports and reads the model through the deployed interpreter. Git
 history, tests, caches, and compiled bytecode are not deployed. Obsolete
 managed files are removed; unowned files are retained. A new source file that
