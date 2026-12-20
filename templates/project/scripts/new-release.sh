@@ -267,15 +267,18 @@ record_checkpoint() {
 }
 
 check_checkpoint() {
-    local -a record
+    local record="" header="release passed ${candidate}"$'\n'
+    local invalid="Invalid or stale release checkpoint. Review candidate ${candidate} and record it again."
     [[ -f ${checkpoint_file} && ! -L ${checkpoint_file} ]] ||
         fail "Missing release checkpoint for ${candidate}. Complete bmforge-checkpoint and use --record-checkpoint."
-    mapfile -t record < "${checkpoint_file}"
-    if [[ ${#record[@]} != 2 || ${record[0]} != "release passed ${candidate}" ]] ||
-        ! valid_checkpoint_evidence "${record[1]}"; then
-        fail "Invalid or stale release checkpoint. Review candidate ${candidate} and record it again."
+    # With a NUL delimiter, read succeeds only if it finds a forbidden NUL before EOF.
+    if IFS= read -r -d '' record < "${checkpoint_file}"; then
+        fail "${invalid}"
     fi
-    checkpoint_evidence=${record[1]}
+    [[ ${record} == "${header}"*$'\n' ]] || fail "${invalid}"
+    checkpoint_evidence=${record#"${header}"}
+    checkpoint_evidence=${checkpoint_evidence%$'\n'}
+    valid_checkpoint_evidence "${checkpoint_evidence}" || fail "${invalid}"
 }
 
 preflight_local() {
@@ -321,6 +324,10 @@ preflight_remote() {
             status WARNING "Remote ${remote}/${branch} is absent and will be created."
         fi
     done
+    check_release_ancestry
+}
+
+check_release_ancestry() {
     git merge-base --is-ancestor "${main_branch}" "${dev_branch}" || fail "Merge ${main_branch} into ${dev_branch} before releasing."
     git merge-base --is-ancestor "${dev_branch}" "${candidate}" || fail "Merge ${dev_branch} into the feature branch before releasing."
 }
@@ -410,6 +417,7 @@ main() {
     [[ ${candidate} == "${reviewed_commit}" && ${source_branch} == "${reviewed_branch}" ]] ||
         fail "Release candidate changed during confirmation. Review the candidate again."
     check_checkpoint
+    check_release_ancestry
     step "Switch to ${dev_branch}" git switch "${dev_branch}"
     step "Merge ${source_branch} into ${dev_branch}" git merge --no-ff "${candidate}" -m "Merge ${source_branch} for ${tag}"
     step "Check merged deployment dependencies" check_deployment

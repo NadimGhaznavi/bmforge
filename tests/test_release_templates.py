@@ -229,10 +229,16 @@ class ReleaseTests(unittest.TestCase):
         candidate = self.git('rev-parse', 'HEAD')
         for record in ('', f'iteration passed {candidate}\nSmoke tests passed\n',
                        f'release failed {candidate}\nTests failed\n',
+                       f'release passed {candidate}\0stale\nChecks passed\n',
+                       f'release passed {candidate}\nChecks passed\0incomplete\n',
+                       f'release passed {candidate}\nTruncated evidence',
                        f'release passed {candidate}\n   \n',
                        f'release passed {candidate}\nChecks passed\nextra\n'):
-            self.write('.git/bmforge-release-checkpoint', record)
-            self.assert_rejected(('0.1.0', 'Release'), 'Invalid or stale release checkpoint')
+            with self.subTest(record=record):
+                self.write('.git/bmforge-release-checkpoint', record)
+                self.assert_rejected(('0.1.0', 'Release'), 'Invalid or stale release checkpoint',
+                                     terminal=False)
+        self.assertFalse((self.repo / '.git/FETCH_HEAD').exists())
 
     def test_candidate_is_rechecked_after_confirmation(self):
         self.record_checkpoint()
@@ -253,6 +259,31 @@ class ReleaseTests(unittest.TestCase):
         self.record_checkpoint()
         self.assert_rejected(('0.1.0', 'Release'), 'Missing release checkpoint',
                              before_confirm=record.unlink)
+
+    def assert_unreviewed_target_rejected(self, target):
+        candidate = self.record_checkpoint()
+        feature = self.git('branch', '--show-current')
+        remote = self.git('ls-remote', 'origin')
+
+        def advance_target():
+            self.git('switch', target)
+            self.write('late-change.txt', 'Outside the reviewed candidate')
+            self.commit('Advance destination while awaiting confirmation')
+            self.git('switch', feature)
+
+        result = self.release('0.1.0', 'Release', before_confirm=advance_target)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn(f'Merge {target} into', result.stderr)
+        self.assertEqual(self.git('branch', '--show-current'), feature)
+        self.assertEqual(self.git('rev-parse', 'HEAD'), candidate)
+        self.assertEqual(self.git('tag'), '')
+        self.assertEqual(self.git('ls-remote', 'origin'), remote)
+
+    def test_dev_cannot_introduce_unreviewed_work_during_confirmation(self):
+        self.assert_unreviewed_target_rejected('dev')
+
+    def test_main_cannot_introduce_unreviewed_work_during_confirmation(self):
+        self.assert_unreviewed_target_rejected('main')
 
     def test_release_publishes_metadata_and_matching_refs(self):
         source = (self.repo / CONSTANTS).read_text().replace('class DAcmeApp:', 'raise RuntimeError("never execute")\n\nclass DAcmeApp:')

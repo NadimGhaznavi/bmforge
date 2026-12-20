@@ -43,8 +43,10 @@ Recording requires a clean feature branch. It writes only local Git
 metadata at `git rev-parse --git-path bmforge-release-checkpoint`. It
 does not execute the review or authorize publication. Never substitute
 a newly resolved tip for the ID reviewed. A missing, malformed or stale
-record stops release before the remote fetch. The script checks again
-after confirmation. Each clone needs its own record.
+record stops release before the remote fetch. Each clone needs its own
+record. After confirmation the script rechecks the candidate and record,
+then verifies that `dev` still contains `main` and that the reviewed
+commit still contains `dev`. If either check fails, it stops before merging.
 
 ## Run the Script
 

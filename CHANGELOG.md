@@ -12,8 +12,9 @@ permalink: /CHANGELOG/
 ### Summary
 
 Agents can trace a design decision from a use case to the checks that
-verify it, then review and simplify the finished work. Releases now
-require a recorded checkpoint for the exact feature commit being merged.
+verify it, then review and simplify the finished work. Releases require
+a checkpoint for the exact feature commit and stop if another branch
+would introduce unreviewed work during confirmation.
 
 ### Added
 
@@ -29,6 +30,14 @@ require a recorded checkpoint for the exact feature commit being merged.
   the relevant sections of the local Unified Process and UML books.
 - Excluded `docs/references/unified-process/` from Git so the read-only
   books stay local. The published site already excludes `docs/`.
+- Reused the packager's asset list in bootstrap tests and checked that
+  the checkpoint scenario exists before testing preservation of local edits.
+
+### Fixed
+
+- BMForge and its project template reject truncated checkpoint records
+  and embedded NUL bytes before fetching. Both scripts recheck branch
+  ancestry after confirmation to catch unreviewed changes on `dev` or `main`.
 
 ## [0.30.0] - 2026-12-20 @ 14:33
 

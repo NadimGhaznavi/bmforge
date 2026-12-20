@@ -167,18 +167,11 @@ class SkillBootstrapTests(unittest.TestCase):
             path = self.source / common
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(f"# {path.name}\n")
-        for original in (*module.RELEASE_TEMPLATES.values(),
-                         *module.GITHUB_PAGES_ASSETS.values(),
-                         *module.CONTAINER_FILES.values(),
-                         *module.CREDENTIAL_FILES.values(),
-                         *module.UP_FILES.values(),
-                         *module.GRAPHICS_FILES.values(),
-                         "skills/bmforge-checkpoint/agents/openai.yaml",
-                         "skills/bmforge-github-pages/agents/openai.yaml",
-                         "skills/bmforge-bmcyber/assets/orders.json"):
+        assets = {source for files in module.SKILL_FILES.values() for source in files.values()}
+        for original in assets:
             path = self.source / original
             path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_bytes((ROOT / original).read_bytes())
+            shutil.copyfile(ROOT / original, path)
         for name, (spec, references) in module.SKILLS.items():
             if spec:
                 path = self.source / spec
@@ -188,12 +181,6 @@ class SkillBootstrapTests(unittest.TestCase):
                 path = self.source / original
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_text(f"# Frozen reference: {original}\n")
-        for original in (module.DB_TEMPLATE, module.GIT_TEMPLATE, module.GIF_TEMPLATE,
-                         module.SECURITY_EVENTS_TEMPLATE, module.CONSTANTS_TEMPLATE,
-                         module.LOCALIZER_TEMPLATE, module.TEXT_TEMPLATE, module.EN_CATALOG):
-            path = self.source / original
-            path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_bytes((ROOT / original).read_bytes())
         self.commit_source()
 
     def commit_source(self):
@@ -343,6 +330,7 @@ class SkillBootstrapTests(unittest.TestCase):
         self.assertFalse((self.project / "docs").exists())
         self.assertEqual(self.run_manager("docs").returncode, 0)
         page = self.project / "docs/up/components/checkpoint.md"
+        self.assertIn("bmforge-checkpoint", page.read_text())
         page.write_text("Local review evidence")
         self.assertEqual(self.run_manager("docs").returncode, 0)
         self.assertEqual(page.read_text(), "Local review evidence")
