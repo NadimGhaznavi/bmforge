@@ -9,6 +9,19 @@ permalink: /CHANGELOG/
 
 ## [Unreleased]
 
+### Summary
+
+New AI sessions can see why BMForge uses the Unified Process and how to
+trace an architect's decision from a use case to the checks that verify it.
+
+### Changed
+
+- Rewrote the agent guide around BMForge's goals, with worked examples
+  from the desktop browser and skill adoption. Links lead directly to
+  the relevant sections of the local Unified Process and UML books.
+- Excluded `docs/references/unified-process/` from Git so the read-only
+  books stay local. The published site already excludes `docs/`.
+
 ## [0.30.0] - 2026-12-20 @ 14:33
 
 ### Summary
