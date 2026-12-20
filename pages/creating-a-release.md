@@ -8,6 +8,12 @@ translation_key: bmforge-creating-a-release
 
 Publish a completed feature branch using the tooling from [Release Setup]({{ site.baseurl }}{% link pages/release-setup.md %}). The project owner chooses the release version and message.
 
+For projects using `bmforge-up-docs`, complete the
+[release review]({{ site.baseurl }}{% link pages/component-up-docs.md %}#release-review)
+before publication. Use the pinned skill's specification in a managed
+project. Record the candidate results and keep actual deployments open
+until each target has been checked.
+
 ## Prepare the Release
 
 If the project has a `pyproject.toml` with `[project]` package metadata, keep its literal `version` aligned with the application's canonical `D<Name>.VERSION` before releasing. The release script checks that agreement before merging, updates both to the new release version, and commits both files. Dynamic or ambiguous `[project].version` declarations fail clearly rather than being silently skipped. Tool-only `pyproject.toml` files without `[project]` are unaffected.

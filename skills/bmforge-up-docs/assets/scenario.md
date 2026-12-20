@@ -3,7 +3,7 @@
 [Project scenarios](README.md) · [Analysis](#analysis) · [Design](#design) · [Artifacts](#artifacts) · [Acceptance](#acceptance)
 
 **Intent** — Proposed, inferred or approved. Cite the requirement or decision.
-**Scope** — Name the system boundary and the iteration objective.
+**Scope** — Name the system boundary, iteration objective and decision owner.
 
 ## Use case
 
@@ -41,16 +41,22 @@ sequenceDiagram
 
 ## Artifacts
 
-Link existing files relative to this page. Name the owning symbol beside
-each link. Mark missing or planned work explicitly. Include configuration,
-schema, deployment artifacts and tests only where relevant.
+**Implementation** — Link the files and symbols that realize the decision.
+Identify shared rules and the other scenarios they affect.
+
+**Deployment** — Where relevant, identify the artifact, target and configuration
+source. Link version evidence separately. Mark missing or planned work.
 
 ## Acceptance
 
-| Scenario | Input | Expected outcome | Test or procedure | Observed result and revision |
+| Scenario | Initial state and input | Expected outcome and invariant | Procedure or test | Result, revision and environment |
 | --- | --- | --- | --- | --- |
 | Main | Define the trigger | Define the outcome | Identify a check | Not run |
 | Alternative | Define the exception | Define the invariant | Identify a check | Not run |
+
+**Release review** — Link the review or record the baseline, affected views,
+unchanged decisions and why, coverage gaps and disposition. Distinguish
+candidate results, publication and each deployment.
 
 ## Open decisions
 

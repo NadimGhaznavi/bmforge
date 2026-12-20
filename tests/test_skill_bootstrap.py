@@ -31,6 +31,31 @@ def git(repo, *args):
     return result.stdout.strip()
 
 
+class SkillCatalogueTests(unittest.TestCase):
+    def test_selection_guide_and_packaged_skills_agree(self):
+        guide = (ROOT / "skills/bmforge/SKILL.md").read_text()
+        baseline, optional = guide.split("### Optional skills")
+        row = r"^\| `(bmforge-[\w-]+)` \|"
+        self.assertCountEqual(re.findall(row, baseline, re.M), module.BASE_SKILLS)
+        self.assertCountEqual(re.findall(row, optional, re.M),
+                              set(module.SKILLS) - set(module.BASE_SKILLS))
+        for line in optional.splitlines():
+            match = re.match(row, line)
+            if match:
+                requires = re.findall(r"`(bmforge-[\w-]+)`", line.split("|")[-2])
+                self.assertCountEqual(requires, module.REQUIRES.get(match[1], ()), match[1])
+
+        for name in module.SKILLS:
+            with self.subTest(skill=name):
+                bundle = module.bundle(ROOT, name)
+                self.assertTrue(bundle["SKILL.md"].startswith(f"---\nname: {name}\n".encode()))
+                self.assertIn("assets/up.md", bundle)
+                for path in (ROOT / "skills" / name).rglob("*"):
+                    if path.is_file() and "__pycache__" not in path.parts:
+                        dest = path.relative_to(ROOT / "skills" / name).as_posix()
+                        self.assertEqual(bundle[dest], path.read_bytes(), dest)
+
+
 class DatabaseBundleTests(unittest.TestCase):
     def test_current_database_specs_and_packaged_implementations_agree(self):
         for component, version, asset in (
@@ -134,9 +159,9 @@ class SkillBootstrapTests(unittest.TestCase):
             (folder / "SKILL.md").write_bytes(original.read_bytes())
             (folder / "assets").mkdir()
             shutil.copyfile(original.parent / "assets/up.md", folder / "assets/up.md")
-        manager = self.source / "skills/bmforge/scripts/manage.py"
-        manager.parent.mkdir(parents=True)
-        manager.write_bytes(MANAGER.read_bytes())
+        self.entry = self.source / "skills/bmforge"
+        shutil.copytree(ROOT / "skills/bmforge", self.entry,
+                        ignore=shutil.ignore_patterns("__pycache__"))
         for common in (*module.COMMON, module.HEALTH, *module.RELEASE_GUIDES,
                        *module.INSTALLATION_GUIDES, *module.GITHUB_PAGES_GUIDES):
             path = self.source / common
@@ -198,6 +223,52 @@ class SkillBootstrapTests(unittest.TestCase):
         self.assertIn("bmforge-rca", skill)
         self.assertFalse((ROOT / "skills/bmforge-new-project").exists())
         self.assertIn("tree/main/skills/bmforge", (ROOT / "pages/codex-skills.md").read_text())
+
+    def check_entry(self, installed, revision="HEAD"):
+        return command("python3", "-B", MANAGER, "check-entry", "--installed", installed,
+                       "--source", self.source, "--revision", revision)
+
+    def test_entry_comparison_reads_the_named_commit_and_never_runs_or_repairs_files(self):
+        marker = self.source.parent / "executed"
+        (self.entry / "scripts/manage.py").write_text(f"open({str(marker)!r}, 'w').close()\n")
+        (self.entry / "binary data").write_bytes(b"\xff\x00\n")
+        self.commit_source()
+        target = git(self.source, "rev-parse", "HEAD")
+        installed = shutil.copytree(self.entry, self.source.parent / "user skill")
+        (self.entry / "SKILL.md").write_text("A later release")
+        self.commit_source()
+        (self.entry / "SKILL.md").write_text("Work in progress")
+        result = self.check_entry(installed, target)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(json.loads(result.stdout)["commit"], target)
+        self.assertEqual(json.loads(self.check_entry(installed).stdout)["changed"], ["SKILL.md"])
+
+        (installed / "binary data").write_bytes(b"\xff\x00")
+        (installed / "references/setup.md").unlink()
+        (installed / "personal note").write_text("Retain")
+        before = module.installed_bundle(installed)
+        result = self.check_entry(installed, target)
+        self.assertEqual(result.returncode, 1, result.stderr)
+        self.assertEqual(json.loads(result.stdout), {
+            "commit": target, "installed": str(installed), "missing": ["references/setup.md"],
+            "changed": ["binary data"], "extra": ["personal note"]})
+        self.assertEqual(module.installed_bundle(installed), before)
+        self.assertEqual((self.entry / "SKILL.md").read_text(), "Work in progress")
+        self.assertFalse(marker.exists())
+
+    def test_entry_comparison_distinguishes_unavailable_evidence_from_differences(self):
+        installed = self.source.parent / "absent"
+        self.assertEqual(self.check_entry(installed).returncode, 2)
+        self.assertFalse(installed.exists())
+        shutil.copytree(self.entry, installed)
+        self.assertEqual(self.check_entry(installed, "unknown-tag").returncode, 2)
+        (installed / "link").symlink_to(self.entry)
+        result = self.check_entry(installed)
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("Symlinks", result.stderr)
+        (self.entry / "scripts/manage.py").unlink()
+        self.commit_source()
+        self.assertIn("Incomplete BMForge entry point", self.check_entry(installed).stderr)
 
     def test_implementation_gate_is_in_entry_point_and_bootstrapped_guidance(self):
         self.bootstrap("")
@@ -286,8 +357,30 @@ class SkillBootstrapTests(unittest.TestCase):
         result = self.run_manager("check")
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("UPDATE AVAILABLE bmforge-project", result.stdout)
+        self.assertEqual([line for line in result.stdout.splitlines() if line.startswith("CHANGED INPUT")],
+                         ["CHANGED INPUT pages/engineering-contract.md: " +
+                          ", ".join(sorted(module.BASE_SKILLS))])
         self.assertIn("No updates were applied", result.stdout)
         self.assertEqual(installed.read_bytes(), previous)
+
+    def test_check_explains_shared_inputs_without_attributing_local_edits_to_upstream(self):
+        self.bootstrap("bmforge-http")
+        local = self.project / ".agents/skills/bmforge-http/SKILL.md"
+        local.write_text("Local edits")
+        (self.source / "pages/component-blueprints.md").write_text("New catalogue")
+        (self.source / "skills/bmforge-up-docs/assets/up.md").write_text("New starter")
+        self.commit_source()
+        before = module.installed_bundle(self.project / ".agents")
+        result = self.run_manager("check")
+        self.assertEqual(result.returncode, 1, result.stderr)
+        self.assertIn("LOCALLY MODIFIED bmforge-http", result.stdout)
+        self.assertIn("UPDATE AVAILABLE bmforge-http", result.stdout)
+        self.assertIn("File comparison unavailable for modified pin bmforge-http", result.stdout)
+        self.assertEqual([line for line in result.stdout.splitlines() if line.startswith("CHANGED INPUT")],
+                         ["CHANGED INPUT pages/component-blueprints.md: " +
+                          ", ".join(sorted(module.BASE_SKILLS)),
+                          "CHANGED INPUT skills/bmforge-up-docs/assets/up.md: bmforge-up-docs"])
+        self.assertEqual(module.installed_bundle(self.project / ".agents"), before)
 
     def test_http_design_references_are_pinned_with_selected_skill(self):
         self.bootstrap("bmforge-http")
@@ -562,7 +655,8 @@ class SkillBootstrapTests(unittest.TestCase):
                 lock = json.loads((project / module.LOCK).read_text())
                 self.assertEqual(set(lock["skills"]), {name})
                 self.assertEqual(set(project.iterdir()), {project / ".git", project / ".agents"})
-                self.assertEqual(module.local_pin_integrity(project, lock), ([], False))
+                verified = command("python3", project / module.MANAGER, "verify", "--project", project)
+                self.assertEqual(verified.returncode, 0, verified.stderr)
 
     def test_bmcyber_add_pins_example_without_registering_or_installing_infrastructure(self):
         self.bootstrap("")

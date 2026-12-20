@@ -1,0 +1,83 @@
+# Project setup
+
+Use the manager beside the installed user skill for `init` or `attach`.
+Run subsequent commands from the project root with its own manager.
+Confirm the selected components and destination before any writes.
+The owner need not know the manager syntax.
+
+## Project checks
+
+Before the first BMForge-derived edit of a managed project in a session,
+run `python3 .agents/bmforge/manage.py check --project .`. It compares local
+files with the lock and looks for changes against a clean local BMForge
+`main` checkout. Use an explicit `--source` or `BMFORGE_SOURCE` for an approved
+local checkout. A recorded local source or `~/.cache/bmforge-upstream` may
+also be used. Record the reported snapshot. The check never fetches.
+
+If Git is prohibited, use `python3 .agents/bmforge/manage.py verify --project .`.
+It checks local pin and manager hashes without Git, network or writes.
+Report modifications separately from available updates and unavailable
+comparisons. An unavailable cache leaves currency unknown. Preserve the
+pins and obtain approval separately before adoption.
+
+For each `CHANGED INPUT`, review the source once and follow its effects
+through the listed skills. A shared guide can change many packages without
+changing each component's behaviour. An edited or missing pin cannot
+establish which files changed upstream. The lock can still establish that
+an update exists. Report either finding independently of the exit status.
+
+## New project
+
+Use `init` only in a new Git repository. Ask before initializing Git.
+Obtain the canonical Python application class name and optional CMDB subtype
+(default `Application`). Never infer the class name from the repository slug.
+Refuse to overwrite `AGENTS.md` or `.agents/`.
+
+```sh
+python3 ~/.agents/skills/bmforge/scripts/manage.py init --project . --name AcmeApp
+```
+
+This installs the six baseline skills. For additional selections, append
+`--components` with a comma-separated list. For example, timeline editing
+requires explicit selection of `bmforge-http,bmforge-timeline`.
+Prefer `--source "$HOME/.cache/bmforge-upstream"` when the cache is a clean
+BMForge main checkout. Without a local source, initial setup can clone
+published main once. Respect project network restrictions.
+
+Verify the lock, local manager, pinned bundles, `AGENTS.md`, release scaffold,
+credential declaration and editable `docs/up/` scenarios. Report the source
+revision. This prepares files only. Leave releases and deployments alone.
+After the owner reviews and commits on local main, a separately authorized
+`python3 .agents/bmforge/manage.py setup-branches --project . --dry-run`
+previews the local dev and feature branches. Apply only with approval by
+omitting `--dry-run`. No remote branches are created.
+
+## Existing project
+
+Inspect the project instructions and selected paths. Preserve the project's
+architecture, skills, code, dependencies, release tooling, changelog and refs.
+Select only requested optional skills. Installation, credentials and UP
+documentation can also be selected individually. Never impose the baseline.
+
+```sh
+python3 ~/.agents/skills/bmforge/scripts/manage.py attach --project . --components bmforge-rca
+```
+
+Apply the same source rules as for a new project. Verify that only the
+selected bundles, `.agents/bmforge/manage.py` and `.agents/bmforge/lock.json`
+were added. Attachment confers no authority to change the application,
+access production or run `setup-branches`.
+
+## Managed project
+
+For an authorized addition, run
+`python3 .agents/bmforge/manage.py add --project . --components NAME`.
+Prerequisites must be pinned already or explicitly selected together.
+Refuse collisions. Check the new pins and confirm existing files were preserved.
+
+Bootstrapped projects get an editable scenario per added component. In
+attached projects, pin `bmforge-up-docs` explicitly and obtain separate
+documentation authorization before running
+`python3 .agents/bmforge/manage.py docs --project .`.
+It uses local pins offline and fills missing pages. Keep project edits.
+Use the local UP skill to connect those pages to actual project work.
