@@ -142,8 +142,8 @@ class SecurityEventTests(unittest.TestCase):
         self.assertEqual(manager.REQUIRES["bmforge-fail2ban"], ("bmforge-zmq",))
         self.assertEqual(manager.SECURITY_EVENTS_TEMPLATE,
                          "components/templates/security-events/interface/SecurityEvents.py")
-        self.assertIn("assets/SecurityEvents.py",
-                      manager.bundle.__code__.co_consts)
+        producer = manager.bundle(ROOT, "bmforge-security-events")
+        self.assertEqual(producer["assets/SecurityEvents.py"], SOURCE.read_bytes())
         fail2ban = (ROOT / "pages/component-fail2ban.md").read_text()
         self.assertIn('spec_version: "0.3.1"', fail2ban)
         self.assertIn("backend = systemd", fail2ban)

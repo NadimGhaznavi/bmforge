@@ -43,6 +43,13 @@ permission.
 
 ## Codex component skills
 
+For changes to the skills themselves, start with the
+[BMForge Skills scenarios](docs/up/README.md) and the
+[maintenance procedure](skills/bmforge/references/maintenance.md).
+Use the [UP skill](skills/bmforge-up-docs/SKILL.md) and its
+[source contract](pages/component-up-docs.md) for the affected scenario
+and release review. Keep the browser's model separate.
+
 The user-facing [BMForge skill](pages/codex-skills.md) lives under `skills/bmforge/` and installs self-contained, pinned skills from `skills/bmforge-{project,constants,localization,installation,credentials,up-docs,http,timeline,zmq,bmcyber,haproxy,keepalived,nftables,fail2ban,db-server,git,containerization,github-pages,graphics,visualization,gif-animation,rca,security-events}/`. Its `manage.py check` is **read-only** and reports changes without applying them. For **new projects**, always install the project/constants/localization/installation/credentials/up-docs baseline and the canonical release-tooling scaffold. Require a canonical `--name` to configure `scripts/new-release.sh` and its existing prerequisites. For **existing projects**, use `manage.py attach` to install only the explicitly selected skills plus their lock and manager. Preserve all existing agent instructions, code, release tooling and Git refs; never implicitly impose the new-project baseline. Never run the release script, commit, tag, push or deploy during file generation. A user-authorized post-commit `manage.py setup-branches` operation may establish the local `dev`/feature branch lineage, but never alters remote branches or pushes automatically. Add other infrastructure only by explicit selection. Keep installer tests hermetic and require user consent for any upgrade.
 
 For [Unified Process Documentation](pages/component-up-docs.md), include an

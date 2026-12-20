@@ -9,6 +9,38 @@ permalink: /CHANGELOG/
 
 ## [Unreleased]
 
+## [0.30.0] - 2026-12-20 @ 14:33
+
+### Summary
+
+BMForge now uses its own Unified Process guidance to review skill changes.
+Maintainers can trace a requirement to its tests and compare a user's
+installation with a release while leaving project decisions and pins intact.
+
+### Added
+
+- Compare the user-level BMForge skill with a selected local Git revision
+  using `check-entry`. Report missing, changed and extra files separately.
+- Group available project skill updates by changed source file in `check`.
+  Only intact pins supply evidence for a file-level comparison.
+- Trace skill maintenance, distribution and project adoption through
+  BMForge's own scenarios and an isolated release rehearsal.
+
+### Changed
+
+- Make each skill's package inputs available for impact analysis through
+  the same file map that builds its offline bundle.
+- Separate setup and maintenance instructions. Unified Process Documentation
+  0.2.0 guides each role through test design, release review and verification
+  of deployment evidence.
+
+### Fixed
+
+- Preserve final newlines when testing released package metadata and follow
+  the component catalogue when checking visualization skill navigation.
+- Check the actual security event producer delivered to a project without
+  depending on how the packaging function is written.
+
 ## [0.29.0] - 2026-12-19 @ 16:45
 
 ### Summary

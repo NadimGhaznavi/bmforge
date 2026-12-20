@@ -1,9 +1,13 @@
 """Verify BMForge's own scripts in an isolated project with a local remote."""
 
+import json
 from pathlib import Path
+import shutil
+import sys
 import unittest
 
 import test_release_templates as fixtures
+from test_skill_bootstrap import module as manager
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -11,8 +15,8 @@ CONSTANTS = 'bmforge/constants/DBMForge.py'
 
 
 class BMForgeReleaseTests(unittest.TestCase):
-    def test_project_release_preserves_changelog_and_publishes_consistent_metadata(self):
-        fixture = fixtures.ReleaseTests()
+    def setUp(self):
+        fixture = self.fixture = fixtures.ReleaseTests()
         self.addCleanup(fixture.doCleanups)
         fixture.setUp()
         for name in ['scripts/new-release.sh', 'scripts/check-cmdb.py', 'scripts/install.sh',
@@ -26,7 +30,12 @@ class BMForgeReleaseTests(unittest.TestCase):
         patch += 1
         while f'## [{major}.{minor}.{patch}]' in before:
             patch += 1
-        version = f'{major}.{minor}.{patch}'
+        self.version = f'{major}.{minor}.{patch}'
+        self.next_branch = f'feat/maint-{major}.{minor}.{patch + 1}'
+
+    def test_project_release_preserves_changelog_and_publishes_consistent_metadata(self):
+        fixture, version = self.fixture, self.version
+        before = (fixture.repo / 'CHANGELOG.md').read_text()
         result = fixture.release(version, 'BMForge test release')
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         values = fixtures.checker.validate((fixture.repo / CONSTANTS).read_text(), 'BMForge', CONSTANTS)
@@ -42,8 +51,73 @@ class BMForgeReleaseTests(unittest.TestCase):
         for ref in ['main', 'dev', 'origin/main', 'origin/dev', f'v{version}^{{commit}}']:
             self.assertEqual(fixture.git('rev-parse', ref), tip)
         self.assertEqual(fixture.git('cat-file', '-t', f'v{version}'), 'tag')
-        self.assertEqual(fixture.git('branch', '--show-current'), f'feat/maint-{major}.{minor}.{patch + 1}')
+        self.assertEqual(fixture.git('branch', '--show-current'), self.next_branch)
         self.assertEqual(fixture.git('status', '--porcelain'), '')
+
+    def test_release_installs_a_verifiable_entry_point_and_project_skill(self):
+        fixture = self.fixture
+        shutil.copytree(ROOT / 'skills/bmforge', fixture.repo / 'skills/bmforge',
+                        ignore=shutil.ignore_patterns('__pycache__'))
+        inputs = {path for name in manager.SKILLS for path in manager.bundle_paths(name).values()}
+        for path in inputs:
+            dest = fixture.repo / path
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(ROOT / path, dest)
+        fixture.commit('Package BMForge skills')
+        result = fixture.release(self.version, 'Skill rehearsal')
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+        # Only the contents of the disposable remote reach the installation.
+        source = fixture.root / 'published'
+        fixture.command('git', 'clone', '-q', '-b', 'main', fixture.root / 'remote.git', source)
+        installed = shutil.copytree(source / 'skills/bmforge', fixture.root / 'user/skills/bmforge')
+        entry = installed / 'scripts/manage.py'
+        tag = f'v{self.version}'
+        report = fixture.command(sys.executable, '-B', entry, 'check-entry', '--source', source,
+                                 '--revision', tag, '--installed', installed)
+        tip = fixture.git('rev-parse', tag + '^{commit}')
+        self.assertEqual(json.loads(report.stdout)['commit'], tip)
+        self.assertTrue((installed / 'references/maintenance.md').is_file())
+        self.assertTrue((installed / 'references/setup.md').is_file())
+
+        project = fixture.root / 'consumer'
+        fixture.command('git', 'init', '-q', project)
+        owner = project / 'AGENTS.md'
+        owner.write_text('Local policy')
+        fixture.command(sys.executable, '-B', entry, 'attach', '--source', source,
+                        '--project', project, '--components', 'bmforge-up-docs')
+        self.assertFalse((project / 'docs').exists())
+        lock = json.loads((project / manager.LOCK).read_text())
+        self.assertEqual(set(lock['skills']), {'bmforge-up-docs'})
+        pin = lock['skills']['bmforge-up-docs']
+        self.assertEqual(pin['source_commit'], tip)
+        self.assertEqual(pin['spec_version'], '0.2.0')
+        spec = project / '.agents/skills/bmforge-up-docs/references/specification.md'
+        self.assertIn('## Release review', spec.read_text())
+
+        def run(action, *args):
+            return fixture.command(sys.executable, '-B', project / manager.MANAGER,
+                                   action, '--project', project, *args).stdout
+
+        run('docs')
+        page = project / 'docs/up/components/up-docs.md'
+        self.assertIn(pin['spec_version'], page.read_text())
+        page.write_text('Local acceptance decision')
+        run('docs')
+        run('verify')
+        self.assertIn('CURRENT bmforge-up-docs', run('check', '--source', source))
+
+        # A subsequent revision is discoverable without updating the installed pin.
+        before = manager.installed_bundle(project / '.agents')
+        starter = 'skills/bmforge-up-docs/assets/up.md'
+        (source / starter).write_text('Changed upstream starter')
+        fixture.command('git', '-C', source, 'commit', '-qm', 'Revise starter', '--', starter)
+        changes = run('check', '--source', source)
+        self.assertIn('UPDATE AVAILABLE bmforge-up-docs', changes)
+        self.assertIn(f'CHANGED INPUT {starter}: bmforge-up-docs', changes)
+        self.assertEqual(manager.installed_bundle(project / '.agents'), before)
+        self.assertEqual(page.read_text(), 'Local acceptance decision')
+        self.assertEqual(owner.read_text(), 'Local policy')
 
 
 if __name__ == '__main__':

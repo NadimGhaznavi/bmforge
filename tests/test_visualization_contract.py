@@ -75,12 +75,14 @@ class VisualizationContractTests(unittest.TestCase):
         self.assertIn("from jinja2 import", (ROOT / "components/reference/mycount/mycount/server/ControlPages.py").read_text())
 
     def test_codex_navigation_and_jekyll_links(self):
-        paths = ("index.md", "AGENTS.md", "pages/component-blueprints.md",
+        paths = ("index.md", "pages/technical-reference.md", "AGENTS.md", "pages/component-blueprints.md",
                  "pages/component-http.md", "pages/engineering-contract.md",
                  "pages/component-visualization.md")
         for relative in paths:
             content = (ROOT / relative).read_text()
-            if relative != "pages/component-visualization.md":
+            if relative == "index.md":
+                self.assertIn("{% link pages/technical-reference.md %}", content)
+            elif relative != "pages/component-visualization.md":
                 self.assertIn("pages/component-visualization.md", content, relative)
             for match in re.findall(r"{%\s*link\s+([^\s%]+)\s*%}", content):
                 self.assertTrue((ROOT / match).is_file(), f"{relative} -> {match}")
