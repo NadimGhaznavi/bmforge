@@ -9,6 +9,8 @@ permalink: /CHANGELOG/
 
 ## [Unreleased]
 
+## [0.30.0] - 2026-12-20 @ 14:33
+
 ### Summary
 
 BMForge now uses its own Unified Process guidance to review skill changes.
