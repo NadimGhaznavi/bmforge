@@ -9,6 +9,8 @@ permalink: /CHANGELOG/
 
 ## [Unreleased]
 
+## [0.32.0] - 2026-12-20 @ 17:32
+
 ### Summary
 
 Each BMForge skill now includes an offline guide to reasoning from a
