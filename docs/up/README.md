@@ -1,20 +1,24 @@
 # BMForge project guide
 
-[Candidate review](candidate.md) · [Test guide](testing.md) ·
+[Plum review](candidate.md) · [Ochre review](review-0.31.0.md) · [Test guide](testing.md) ·
 [Next-step proposals](next-steps.md) · [Decision record](../../DECISIONS.md)
 
 Follow a goal to the design, implementation and tests that realize it.
 The desktop browser and skills have separate models. The test model
 uses their existing identifiers and the library's component IDs.
+Use [USDP for agents](../../skills/bmforge/references/usdp.md) for the
+workflow questions and shared vocabulary.
 
 | Start here | Decision | Evidence |
 | --- | --- | --- |
 | [UC-001 · Browse use cases](../../pages/bmforge-browser.md) | Can the Human inspect the selected case without changing the project? | [Desktop draft](../../model/bmforge.sql) and [verification](candidate.md#verification) |
 | [SK-01 · Change a skill](SK-01.md) | Which requirements and packages does the change affect? | [Impact and test review](candidate.md#package-impact) |
 | [SK-02 · Check a user installation](SK-02.md) | Does an installed entry point match the requested release? | [Earlier release comparisons](review-2026-12-20.md#installation-evidence) |
-| [SK-03 · Adopt a skill in a project](SK-03.md) | Which files may change and what stays with the owner? | [Preservation checks](candidate.md#challenging-the-checks) |
+| [SK-03 · Adopt a skill in a project](SK-03.md) | Which files may change and what stays with the owner? | [Offline adoption](candidate.md#package-impact) |
 | [SK-04 · Check completed work](SK-04.md) | Has the whole release candidate been reviewed and verified? | [Release decision](candidate.md#release-decision) |
+| [SK-05 · Use USDP offline](SK-05.md) | Can an agent reason about an unfamiliar scenario using only its project? | [Offline trial](SK-05.md#evaluation) |
 | [TF-01–08 · Test a build](testing.md) | What would expose a wrong result, and which cases have evidence? | [Test evaluation](testing.md#evaluation) |
+| [UP-01 · Find missing evidence](UP-01.md) | Which agreed outcomes still need an observation, and who can supply it? | [Review of required evidence](UP-01.md#evaluation) |
 
 The [maintenance procedure](../../skills/bmforge/references/maintenance.md)
 uses the [UP skill](../../skills/bmforge-up-docs/SKILL.md) and its

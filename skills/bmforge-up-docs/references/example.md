@@ -2,6 +2,8 @@
 
 Worked example for a fictional dispatch application. The sample paths
 illustrate links from `docs/up/UC-07.md`. Replace them with real project paths.
+The [design workflow](usdp.md#design) shows the order of events when the
+driver leaves while the editor is open.
 
 **Intent** — The dispatcher may change a collection time until the driver
 starts the route. Assume the architect approved this rule in decision D-04.

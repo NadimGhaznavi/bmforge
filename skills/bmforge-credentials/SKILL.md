@@ -5,6 +5,8 @@ description: Declare application credentials, provision or reuse them through Fr
 
 # Application credentials
 
+Trace a credential through the [design](references/usdp.md#design) to its owner, recipients and retirement decision.
+
 Read `references/specification.md` and `references/engineering-contract.md`.
 This skill implements `bmforge.credentials` 0.2.0 and is mandatory for new projects. A project with no secrets keeps
 an empty manifest and needs no credential infrastructure.

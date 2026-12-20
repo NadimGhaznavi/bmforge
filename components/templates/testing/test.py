@@ -10,7 +10,7 @@ import tomllib
 import unittest
 
 
-BMFORGE_COMPONENT = {"id": "bmforge.testing", "spec_version": "0.1.0"}
+BMFORGE_COMPONENT = {"id": "bmforge.testing", "spec_version": "0.2.0"}
 LEVELS = ("unit", "integration", "system", "acceptance")
 
 
@@ -23,28 +23,30 @@ def names(values, label):
     return values
 
 
-def fields(record, label, required, array=None):
-    expected = set(required)
-    if array:
-        expected.add(array)
+def fields(record, label, required, *arrays):
+    expected = set(required).union(arrays)
     if not isinstance(record, dict) or set(record) != expected:
         raise ValueError(f"{label} requires exactly {', '.join(sorted(expected))}")
     for key in required:
         if not isinstance(record[key], str) or not record[key].strip():
             raise ValueError(f"{label} requires text for {key}")
-    if array:
+    for array in arrays:
         names(record[array], f"{label}.{array}")
 
 
-def read_model():
-    with Path("tests/model.toml").open("rb") as stream:
+def tables(filename, sections):
+    with Path("tests", filename).open("rb") as stream:
         model = tomllib.load(stream)
-    if set(model) != {"cases", "procedures", "plans"}:
-        raise ValueError("Expected cases, procedures and plans in tests/model.toml")
+    if set(model) != set(sections):
+        raise ValueError(f"Expected {', '.join(sections)} in tests/{filename}")
     for section, table in model.items():
         if not isinstance(table, dict) or not table or not all(key.strip() for key in table):
             raise ValueError(f"Expected named entries in {section}")
-    cases, procedures, plans = model["cases"], model["procedures"], model["plans"]
+    return tuple(model[key] for key in sections)
+
+
+def read_model():
+    cases, procedures, plans = tables("model.toml", ("cases", "procedures", "plans"))
     for key, procedure in procedures.items():
         if isinstance(procedure, dict) and "manual" in procedure:
             fields(procedure, key, ["manual"])
@@ -56,7 +58,12 @@ def read_model():
                         or not parts[-3].startswith("test") or not parts[-1].startswith("test")):
                     raise ValueError(f"{key} needs an exact unittest method ID, got {method}")
     for key, case in cases.items():
-        fields(case, key, ["goal", "level", "given", "expect"], "via")
+        text = ["goal", "level", "given", "expect"]
+        lists = ["via"]
+        if isinstance(case, dict) and ("target" in case or "obligations" in case):
+            text.append("target")
+            lists.append("obligations")
+        fields(case, key, text, *lists)
         if case["level"] not in LEVELS:
             raise ValueError(f"{key} has unknown level {case['level']}")
         for name in case["via"]:
@@ -67,6 +74,60 @@ def read_model():
             if name not in cases:
                 raise ValueError(f"{key} references unknown case {name}")
     return cases, procedures, plans
+
+
+def read_obligations(cases, requested):
+    """Start from the required observations, even if no case names them."""
+    targets, obligations = tables("obligations.toml", ("targets", "obligations"))
+    for name, target in targets.items():
+        fields(target, name, ["owner", "kind", "context"])
+        if target["kind"] not in ("inspection", "substitute", "real"):
+            raise ValueError(f"{name} has unknown evidence kind {target['kind']}")
+    for key, rule in obligations.items():
+        fields(rule, key, ["source", "expect"], "requires", "scenarios")
+        for target in rule["requires"]:
+            if target not in targets:
+                raise ValueError(f"{key} requires unknown target {target}")
+    for case_id, case in cases.items():
+        for key in case.get("obligations", ()):
+            if key not in obligations:
+                raise ValueError(f"{case_id} references unknown obligation {key}")
+            if case["target"] not in obligations[key]["requires"]:
+                raise ValueError(f"{case_id} names unrequested target {case['target']} for {key}")
+    if requested is not True:
+        if requested not in obligations:
+            raise ValueError(f"Unknown obligation {requested}")
+        obligations = {requested: obligations[requested]}
+    return targets, obligations
+
+
+def report_coverage(review, cases, outcomes=None):
+    targets, obligations = review
+    total = passed = missing = 0
+    for key, rule in obligations.items():
+        print(f"{key}  {rule['source']}")
+        print("  Affects", ", ".join(rule["scenarios"]))
+        print("  Expect", rule["expect"])
+        for name in rule["requires"]:
+            total += 1
+            target = targets[name]
+            linked = [case_id for case_id, case in cases.items()
+                      if case.get("target") == name and key in case["obligations"]]
+            if not linked:
+                status = "NO CASE"
+                missing += 1
+            elif outcomes is None:
+                status = "PLANNED"
+            else:
+                observed = {outcomes[case_id] for case_id in linked}
+                status = next(s for s in ("FAIL", "BLOCKED", "NOT RUN", "PASS") if s in observed)
+                passed += status == "PASS"
+            print(f"  {status}  {name} [{target['kind']}] {target['owner']} — {target['context']}")
+            if linked:
+                print("    Cases", ", ".join(linked))
+    summary = f"Required observations: {total}, {missing} without a case"
+    print(summary if outcomes is None else f"{summary}, {passed} passed")
+    return passed == total
 
 
 def select(args, cases, plans):
@@ -155,7 +216,7 @@ def report_problems(result):
     return failed
 
 
-def execute(selected, procedures, full):
+def execute(selected, procedures, full, review):
     checks = {key: {method for name in case["via"]
                     for method in procedures[name].get("checks", [])}
               for key, case in selected.items()}
@@ -171,6 +232,7 @@ def execute(selected, procedures, full):
     suite.run(result)
     failed = report_problems(result)
     counts = dict.fromkeys(("PASS", "FAIL", "BLOCKED", "NOT RUN"), 0)
+    outcomes = {}
     for key, case in selected.items():
         pending = [name for name in case["via"] if "manual" in procedures[name]]
         if checks[key] & failed:
@@ -182,6 +244,7 @@ def execute(selected, procedures, full):
         else:
             outcome = "PASS"
         counts[outcome] += 1
+        outcomes[key] = outcome
         print(f"{outcome:<8} {key}  {case['goal']}  via {', '.join(case['via'])}")
         if outcome != "PASS":
             print("  Expected", case["expect"])
@@ -192,10 +255,11 @@ def execute(selected, procedures, full):
 
     print("Cases:", ", ".join(f"{count} {status}" for status, count in counts.items()))
     print(f"Methods: {result.testsRun} run, {len(inventory - required)} outside the model")
+    complete = review is None or report_coverage(review, selected, outcomes)
     if not result.wasSuccessful():
         print("Execution: FAIL")
         return 1
-    if counts["PASS"] != len(selected) or inventory != result.passed or result.skipped:
+    if not complete or counts["PASS"] != len(selected) or inventory != result.passed or result.skipped:
         print("Execution: INCOMPLETE")
         return 2
     print("Execution: PASS")
@@ -209,25 +273,36 @@ def main():
     scope.add_argument("--case")
     scope.add_argument("--use-case")
     scope.add_argument("--plan")
+    scope.add_argument("--coverage", nargs="?", const=True, metavar="OBLIGATION",
+                       help="check required evidence for all declared obligations or one ID")
     scope.add_argument("--regression", dest="plan", action="store_const", const="regression")
     for level in LEVELS:
         scope.add_argument("--" + level, dest="level", action="store_const", const=level)
     args = parser.parse_args()
     try:
         cases, procedures, plans = read_model()
-        selected = select(args, cases, plans)
-        if not selected:
-            raise ValueError("No cases match this selection")
+        review = None
+        if args.coverage is not None:
+            review = read_obligations(cases, args.coverage)
+            obligations = review[1]
+            selected = {key: case for key, case in cases.items()
+                        if any(name in obligations for name in case.get("obligations", ()))}
+        else:
+            selected = select(args, cases, plans)
+            if not selected:
+                raise ValueError("No cases match this selection")
         if args.list:
+            if review:
+                report_coverage(review, selected)
             list_cases(selected, procedures)
             return 0
-        full = not any((args.plan, args.case, args.use_case, args.level))
+        full = not any((review, args.plan, args.case, args.use_case, args.level))
         print("Build:", revision(), sys.platform, sys.version.split()[0], flush=True)
         print("Scope:", "full discovery" if full else " ".join(sys.argv[1:]), flush=True)
         # -B suppresses writes but can still read stale timestamp-based bytecode.
         with TemporaryDirectory(prefix="test-cache-") as cache:
             sys.pycache_prefix = cache
-            return execute(selected, procedures, full)
+            return execute(selected, procedures, full, review)
     except (ValueError, OSError, subprocess.CalledProcessError) as error:
         parser.error(str(error))
 

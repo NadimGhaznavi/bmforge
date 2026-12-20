@@ -9,6 +9,44 @@ permalink: /CHANGELOG/
 
 ## [Unreleased]
 
+## [0.32.0] - 2026-12-20 @ 17:32
+
+### Summary
+
+Each BMForge skill now includes an offline guide to reasoning from a
+user's goal to a working system. Projects can also see which agreed
+outcomes still lack evidence even when every existing test passes.
+
+### Added
+
+- Added **USDP for agents** with five workflows, a linked glossary and two
+  editable diagrams following a disputed schedule change. Each skill links
+  to the relevant topic in its own pin, including when attached alone.
+- Added `scripts/test --coverage` and a project inventory for database
+  transactions, ZeroMQ recovery and the testing command itself. A preview
+  shows which cases exist without running them.
+- Added checks for transaction visibility across two MariaDB connections,
+  rollback after a rejected insert, the desktop reader's commit and the
+  rollback rule delivered in the DB Server skill. The write tests require
+  a separate disposable schema.
+
+### Changed
+
+- Updated Unified Process documentation to 0.4.0. The project index and
+  starters lead to the local guide. Added checks for offline navigation,
+  guide integrity and update reporting across shared skills. Flagged
+  site-specific links in other technical guidance for review under UP-05.
+- Updated the optional `bmforge-testing` specification and offline skill
+  to 0.2.0. The worked example, review guidance and UP-01 evaluation
+  distinguish inspections, substitutes and execution on a real target.
+  The framework tests now remove the final case and its check to verify
+  that the missing observation stays visible. Recorded UP-04 to review
+  changes in which observations a project requires.
+- Made the driver reject a write in the transaction test. This exposed a
+  deliberately suppressed write exception that passed the earlier checks.
+- Consolidated the offline skill and test evidence in the Plum release
+  review and retained the separate Ochre review.
+
 ## [0.31.0] - 2026-12-20 @ 16:48
 
 ### Summary

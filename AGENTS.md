@@ -69,6 +69,11 @@ the pin. Apply and retest the change in a separate application-scoped task.
 
 ## Use the Unified Process to make decisions
 
+Use [USDP for agents](skills/bmforge/references/usdp.md) for the workflows
+and [glossary](skills/bmforge/references/usdp.md#glossary). In this source
+checkout, that file supplies the `references/usdp.md` links in every
+project skill. In an application, follow the link inside the selected pin.
+
 BMForge [tailors the process](docs/references/unified-process/USDP-Chapter-17/USDP-Chapter-17.md#174-specializing-the-unified-process)
 to each project's needs. Follow the [BMForge iteration guide](pages/component-up-docs.md#how-to-run-an-iteration).
 Consult the linked local books when the method or notation matters. Apply
@@ -293,6 +298,10 @@ Use [BMForge Testing](skills/bmforge-testing/SKILL.md) and its
 [source contract](pages/component-testing.md) for case design and evaluation.
 Start at [the test model and iteration guide](docs/up/testing.md).
 `scripts/test --list` shows expectations without importing tests.
+For [UP-01](docs/up/UP-01.md), compare the affected rules with
+[required observations](tests/obligations.toml) before reviewing cases.
+Preview with `scripts/test --coverage --list`. Run `scripts/test --coverage`
+with the isolated fixtures and report missing application evidence separately.
 Run `scripts/test --plan framework` for the testing tool or select an affected
 goal. Run `scripts/test` to reconcile the model with full discovery. Every
 BMForge method should trace to a case. Investigate extra, missing and

@@ -2,14 +2,14 @@
 
 [Project guide](README.md) · [Evidence](candidate.md) · [Testing method](testing.md)
 
-These are proposals for the architect to select. Each addresses a question
-that took manual reconstruction during this iteration. The examples show
-how to judge a solution. They leave the representation and tooling open.
+The architect selected UP-01 for the first experiment. The remaining
+proposals describe observed gaps and how to judge a solution.
 
 ## UP-01 · Find an obligation without evidence
 
-**First priority.** A test designer wants to start at an agreed outcome
-and find the observations that would establish it on the intended target.
+**[Pilot implemented](UP-01.md).** A test designer can start at an agreed
+outcome and find the observations needed on each target. Two
+[application observations](UP-01.md#open-observations) remain open.
 
 The initial suite passed with 277 methods outside the model. The current
 model accounts for each method, yet the [ZeroMQ case](../../tests/test_component_blueprints.py)
@@ -29,7 +29,7 @@ scenario affected by a changed contract.
 **First experiment.** Use the database transaction rule. Link success,
 write failure and rollback failure to TC-DB-03. Record the separate need
 to verify persisted rows on a disposable database, then supply the
-[separate observation](candidate.md#verification). Ask a second reviewer
+[separate observation](review-0.31.0.md#verification). Ask a second reviewer
 to identify what remains unproven using only the project artifacts.
 
 ## UP-02 · Follow a discrepancy through retest
@@ -38,7 +38,7 @@ A maintainer needs the original expectation, first disagreement,
 responsible role and evidence of resolution, even across iterations.
 
 The [stale postcondition](testing.md#initial-iteration) and the
-[rollback and attachment experiments](candidate.md#challenging-the-checks)
+[rollback and attachment experiments](review-0.31.0.md#challenging-the-checks)
 were defects in the checks. The missing inventories were a discrepancy
 between setup, verification policy and checker behaviour. Each required
 a different correction. The classification and retest live in prose
@@ -66,3 +66,35 @@ A reviewer can tell the runs apart, identify a missing manual observation
 and see which environment supplied each result. Evidence from one build
 cannot complete the other. A rehearsal stays separate from publication
 and from observation on a deployment target.
+
+## UP-04 · Review a change in required evidence
+
+The architect needs to distinguish a resolved gap from a narrower claim.
+In the [disposable accounts project](../../tests/test_testing.py), three
+cases passed while REFUSE lacked application evidence. Changing only
+`requires` from `["driver", "app"]` to `["driver"]` turned 3 of 4 into
+3 of 3 and returned success. The command accurately described the edited
+inventory. No evidence had been added. Detecting that change in scope
+still depends on manual comparison.
+
+**Acceptance.** Compare the proposed inventory with the last agreed scope.
+Identify the removed target, affected rule and scenarios, prior owner and
+decision authorizing retirement. Distinguish an unexplained removal, an
+approved narrowing of scope and a new observation that actually closes
+the gap. Keep the checks and their results identical in the first two runs.
+
+## UP-05 · Check references in the reader's environment
+
+The [offline trial](SK-05.md#evaluation) found that a reference valid on
+the documentation site can be unusable in an installed skill. The USDP
+guide now links entirely within its own text. Other technical material
+still needs a broader review. For example, the engineering contract in
+a standalone DB Server pin uses site markup for classification, which
+is present locally, and credentials, which is a separate selection.
+
+**Acceptance.** Follow the same decision from a source checkout, a
+standalone pin and an adopted project page without access to the site.
+Distinguish available local guidance, an unselected capability and a
+missing required artifact. An optional reference must never trigger an
+installation or require a network lookup. Deliberately break a topic
+link and verify the review identifies the referring skill and destination.

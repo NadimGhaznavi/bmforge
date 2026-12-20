@@ -5,6 +5,8 @@ description: Add BMForge's approved Python Git interface with exactly two operat
 
 # Git component
 
+Define the [postconditions](references/usdp.md#conditions) for local and remote state if publication fails.
+
 Read `references/specification.md` and `references/engineering-contract.md` first. Copy `assets/Git.py` into the consuming application's own interface package and adapt only application configuration.
 
 - **Commit:** use exactly `git add . -v`, `git commit -m <message>`, `git push` from the specified repository root. It stages all changes. Do not add automatic fetches, merges, rebases, force-pushes or retry policies.

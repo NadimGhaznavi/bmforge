@@ -1,9 +1,11 @@
 ---
 name: bmforge-testing
-description: Design, run and evaluate USDP tests from use cases, design interactions and component contracts. Use for iteration test plans, coverage gaps, regression selection and investigating what a passing or failed test actually establishes.
+description: Design, run and evaluate USDP tests from use cases, design interactions and component contracts. Use for iteration plans, missing evidence, coverage reviews, regression selection and assessing what a passing or failed test establishes.
 ---
 
 # Decide what the build must demonstrate
+
+Use [testing](references/usdp.md#testing) to separate the [case](references/usdp.md#test-case), [procedure](references/usdp.md#test-procedure) and [evidence](references/usdp.md#evidence).
 
 Read the affected project scenario and the relevant sections of
 `references/specification.md`. In BMForge itself use
@@ -13,6 +15,11 @@ Start where the question arises.
 - **Plan.** Identify the actor, decision source, riskiest uncertainty,
   build and environment. Set criteria before running tests. Use
   [the review starter](assets/review.md) if the project lacks a record.
+- **Review coverage.** Start with the source of each obligation. Check
+  [the inventory](assets/obligations.toml) pattern against the project's
+  own scope. Trace every affected scenario. Identify who must observe
+  what on each target. Separate inspection, substitutes and real execution.
+  Name any obligation with no case, including when all tests passed.
 - **Design.** Before reading assertions, derive a success and a consequential
   exception. State what changes and what must survive. Walk the design for
   failure points. Name one plausible wrong implementation per important
@@ -21,11 +28,14 @@ Start where the question arises.
   Reuse procedures and controlled fixtures. For unittest projects the
   optional command and [worked model](assets/model.toml) are described in
   the specification. In a pin the command is `assets/test`. Leave pins
-  intact. A discussion or coverage review alone is read-only.
+  intact. For read-only review of an adopted model, use
+  `scripts/test --coverage --list`. Run `--coverage` only when authorized.
 - **Evaluate.** Compare the plan with the actual run. Distinguish PASS,
   FAIL, BLOCKED and NOT RUN. For each gap, follow the evidence back to
   the earliest disagreement, including a faulty assertion or fixture.
-  Preserve approved intent. Recheck repairs and shared callers.
+  Keep NO CASE distinct from blocked execution. Record what a passing
+  check still leaves unproven. Name the next check and owner for each
+  gap. Preserve approved intent. Recheck shared callers.
 
 Return the scope, revision, environment, case evidence, remaining uncertainty
 and decision owner. Link the project evaluation from the scenario when

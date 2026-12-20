@@ -10,7 +10,7 @@ All implementations follow [Activity / Interface / Entity classification]({{ sit
 
 BMForge is a **standalone specification and reference-code repository**, not a shared runtime library, package registry, or framework dependency. A new application owns its generated/copied code. Do not import BMForge or another project's Python modules in production. Cross-project integration is permitted only via the other project's explicitly documented public API.
 
-Every new application uses the pinned [constants]({{ site.baseurl }}{% link pages/component-constants.md %}), [application localization]({{ site.baseurl }}{% link pages/component-localization.md %}), [installation lifecycle]({{ site.baseurl }}{% link pages/component-installation.md %}), [credential]({{ site.baseurl }}{% link pages/component-credentials.md %}) and [Unified Process documentation]({{ site.baseurl }}{% link pages/component-up-docs.md %}) **standards** from the beginning. Constants define stable program identifiers; locale catalogues define the user-visible text. Neither adds a server or selects an unrequested technology.
+Every new application uses the pinned [constants]({{ site.baseurl }}{% link pages/component-constants.md %}), [application localization]({{ site.baseurl }}{% link pages/component-localization.md %}), [installation lifecycle]({{ site.baseurl }}{% link pages/component-installation.md %}), [credential]({{ site.baseurl }}{% link pages/component-credentials.md %}) and Unified Process documentation **standards** from the beginning. Constants define stable program identifiers and locale catalogues define the user-visible text. Neither adds a server or selects an unrequested technology.
 
 Display-visualization libraries are selected by requested **capability** (chart, geographic map or relationship graph) under the [visualization component]({{ site.baseurl }}{% link pages/component-visualization.md %}); they do not become dependencies of every HTTP server. **Module lists are mandatory, not suggestions.** The **Approved runtime modules** section of each selected component is the complete technology inventory for that component's reusable infrastructure. Codex may supply local names, constants and bindings, but must pause for user approval if a requirement cannot be met with those modules. No ad hoc replacement with a new server, driver, ORM, broker, or UI library. Application-specific activities and separately approved components have their own dependencies.
 
@@ -52,7 +52,7 @@ Only the verified candidate commit can receive a release pass.
 ## Blueprints
 
 - [Testing from use cases]({{ site.baseurl }}{% link pages/component-testing.md %}) (optional development skill)
-- [Unified Process Documentation]({{ site.baseurl }}{% link pages/component-up-docs.md %})
+- Unified Process documentation (`bmforge-up-docs`, specification source `pages/component-up-docs.md`). Use **USDP for agents** in the selected skill's `references/usdp.md` offline.
 - [Project GitHub Pages: shared theme, required logo and site scaffold]({{ site.baseurl }}{% link pages/jekyll-setup.md %})
 - [HTTP Display Server]({{ site.baseurl }}{% link pages/component-http.md %})
 - [Timeline Editing: vis-timeline, requires HTTP]({{ site.baseurl }}{% link pages/component-timeline.md %})

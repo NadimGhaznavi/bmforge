@@ -5,6 +5,8 @@ description: Enforce BMForge's domain-grouped Python constants and stable progra
 
 # Application constants
 
+Follow a [shared rule](references/usdp.md#analysis) to its owner before assigning a constant to a domain.
+
 Read `references/specification.md` and `references/engineering-contract.md`. This is a **baseline greenfield skill** installed with `bmforge-project`; no separate runtime service or dependency is introduced.
 
 1. Bootstrap already creates `<app>/constants/D<Name>.py` from the canonical `assets/DProject.py`, with project name and subtype resolved. Use this existing literal-version file; don't overwrite or regenerate it. Create other `D<Name>.py` modules by domain only when needed.
