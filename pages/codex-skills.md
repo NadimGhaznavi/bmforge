@@ -73,8 +73,10 @@ the pinned templates intact.
 Select [`bmforge-testing`]({{ site.baseurl }}{% link pages/component-testing.md %})
 independently. Try “Use `$bmforge-testing` to identify a defect that our
 existing checks could miss. Show me the smallest case that would catch it.”
-It includes a worked test model, an evaluation starter and an optional
-unittest command. Attaching it leaves the project's tests and tools intact.
+Use the worked inventory and test model to identify which outcomes lack
+evidence and who can supply it. The optional unittest command can show
+these gaps with `--coverage`. Attaching the skill leaves the project's
+tests and tools intact.
 
 ## 5. Check the finished work
 

@@ -27,6 +27,9 @@ with the host interpreter used by the installer.
 | Question | Command |
 | --- | --- |
 | What would establish correct selection? | `scripts/test --case TC-UC-001-02 --list` |
+| Who can supply each required observation? | `scripts/test --coverage --list` |
+| Does this build demonstrate a successful transaction? | `scripts/test --coverage DB-COMMIT` |
+| Which declared obligations still lack evidence? | `scripts/test --coverage` |
 | Does the test framework work in disposable projects? | `scripts/test --plan framework` |
 | Can an operator compare a user installation safely? | `scripts/test --use-case SK-02` |
 | What does the browser demonstrate? | `scripts/test --use-case UC-001` |
@@ -44,9 +47,40 @@ Keep the database, passwords and temporary installation paths outside the
 repository. Run only on the isolated model. The launcher never provisions
 a database or chooses an installation for you.
 
+### Transaction fixture
+
+TC-DB-04 and TC-DB-05 require a **separate disposable schema** on a private
+MariaDB Unix socket. Set `BMFORGE_TEST_TRANSACTION_CONFIG` to a JSON file
+outside the checkout. For example, adjust the path and user to your fixture
+and supply the password in `BMFORGE_TEST_WRITER`.
+
+```json
+{
+  "database": {
+    "host": "localhost",
+    "port": 3306,
+    "unix_socket": "/absolute/path/to/test.sock",
+    "database": "bmforge_test_transactions",
+    "user": "writer",
+    "password_env": "BMFORGE_TEST_WRITER"
+  }
+}
+```
+
+Grant the fixture user SELECT, INSERT, CREATE and DROP only in that schema.
+Keep the desktop account SELECT-only. Each test creates an InnoDB table
+named `transaction_probe`, compares two sessions and drops the table it
+created. A name collision stops setup. Run these checks serially. Missing
+fixture settings leave the corresponding observations BLOCKED.
+
 ## Find the decision
 
-The [model](../../tests/model.toml) is the list of required observations.
+The [inventory](../../tests/obligations.toml) records the agreed scope of
+[UP-01](UP-01.md). The [model](../../tests/model.toml) records cases,
+procedures and plans. `--coverage` compares the two and runs linked cases.
+The pilot leaves two application targets without cases, so this review
+returns 2 even with every local fixture available.
+
 The default run discovers all tests independently. Investigate any method
 outside the model, including a passing one. Leave a new check in discovery
 until its obligation has been understood. In BMForge the review target is
@@ -57,6 +91,7 @@ zero missing or additional methods. Other projects decide their own scope.
 | `UC-001` | [Desktop draft](../../model/bmforge.sql) and [browser](../../pages/bmforge-browser.md). Includes startup, selection, permissions and the installed command. |
 | `SK-01` to `SK-04` | [Project scenarios](README.md) cover package maintenance, inspection, adoption and release review. |
 | `TF-02` to `TF-08` | The command and skill are themselves under test. TF-01 is a separate design review. |
+| `UP-01` | [Missing observations](UP-01.md) in disposable projects. Use `--coverage TEST-GAP` to include the offline skill. |
 | A component ID, for example `bmforge.db-server` | Look up the [component contract](../../pages/technical-reference.md). Distinguish template tests, frozen examples and contract inspections from application acceptance. |
 | `deployment-impact` | [Dependency ownership, target selection and completion](../../pages/deployment-impact-tracking.md). |
 | `cmdb-compliance` | [Metadata](../../pages/cmdb-compliance.md) and [listener declarations](../../pages/network-configuration.md). |
@@ -68,8 +103,8 @@ in the model leads to the `transaction` procedure, case `TC-DB-03` and
 [the database rule](../../pages/component-db-server.md#acceptance-checks).
 Follow it forward with `scripts/test --case TC-DB-03 --list`. Run the case
 without `--list`. The fake driver establishes which calls and exceptions
-reach the caller. See the [separate database observation](candidate.md#verification)
-for the effect of real writes.
+reach the caller. Follow [the three obligations](UP-01.md#trace-a-transaction-change)
+for the effect of real writes and the desktop snapshot.
 
 ## Use cases
 
@@ -154,7 +189,7 @@ sequenceDiagram
 
 ## Acceptance
 
-For the current iteration use the [candidate criteria](candidate.md#scope-and-criteria).
+For the current iteration use the [UP-01 criteria](UP-01.md#acceptance).
 Run the named plan, check regressions and reconcile the full run with
 the model. Record manual challenges independently.
 
@@ -177,9 +212,10 @@ experiment. Keep its evidence separate from automated case counts.
 
 ## Evaluation
 
-The [current evaluation](candidate.md#verification) covers the whole
-project. The evidence below describes the first iteration, before the
-rest of the methods were traced and the plan changed.
+See [UP-01](UP-01.md#evaluation) for the current evaluation and
+[Ochre](candidate.md#verification) for the preceding sweep. The evidence
+below describes the first iteration, before the rest of the methods
+were traced and the plan changed.
 
 ### Initial iteration
 

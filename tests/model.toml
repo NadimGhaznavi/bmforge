@@ -2,6 +2,8 @@
 # Run scripts/test without a selector for the whole project.
 [plans]
 iteration = [
+  "TC-UP-01-01", "TC-UP-01-02", "TC-UP-01-03", "TC-UC-001-08",
+  "TC-DB-04", "TC-DB-05", "TC-DB-06", "TC-ZMQ-01",
   "TC-UC-001-02", "TC-UC-001-03", "TC-UC-001-05", "TC-DB-03",
   "TC-SK-01-01", "TC-SK-02-01", "TC-SK-02-02", "TC-SK-03-04",
   "TC-INS-06", "TC-META-02", "TC-SK-04-02", "TC-SK-04-03",
@@ -11,7 +13,7 @@ regression = [
   "TC-UC-001-02", "TC-UC-001-03", "TC-SK-02-01", "TC-SK-02-02",
   "TC-TF-04", "TC-TF-05", "TC-DB-03", "TC-SK-03-04", "TC-INS-06", "TC-SK-04-02",
 ]
-framework = ["TC-TF-02", "TC-TF-03", "TC-TF-04", "TC-TF-05", "TC-TF-06", "TC-TF-07", "TC-TF-08"]
+framework = ["TC-UP-01-01", "TC-UP-01-02", "TC-UP-01-03", "TC-TF-02", "TC-TF-03", "TC-TF-04", "TC-TF-05", "TC-TF-06", "TC-TF-07", "TC-TF-08"]
 
 # Desktop draft, model/bmforge.sql. The application model remains human-owned.
 [cases.TC-UC-001-01]
@@ -140,10 +142,12 @@ expect = "Full discovery includes the additional method and fails. The report di
 via = ["discover"]
 
 [cases.TC-TF-08]
+target = "pin"
+obligations = ["TEST-GAP"]
 goal = "TF-08"
 level = "acceptance"
-given = "Attach testing alone, then exercise an edited project copy offline."
-expect = "Owner files and release tooling survive. The copy runs independently and pin drift is detected."
+given = "Attach testing alone, disconnect the source and remove the last link for SCHEDULE-MOVE in the project copy."
+expect = "The offline command changes NOT RUN to NO CASE and returns 2. Owner files and release tooling survive attachment. Only pin edits break integrity."
 via = ["attach"]
 
 [procedures.preview]
@@ -172,8 +176,51 @@ steps = "Compare a focused plan and full discovery against identical files."
 checks = ["test_testing.TestCommandTests.test_full_discovery_keeps_unmapped_tests"]
 
 [procedures.attach]
-steps = "Install from a temporary Git history. Check the delivered command and verify the local pin offline."
+steps = "Attach from temporary history, copy the runner, inventory and model, and check the manual target before and after unlinking it. Verify the intact pin, then edit the pin and repeat."
 checks = ["test_skill_bootstrap.SkillBootstrapTests.test_testing_attaches_independently_and_runs_offline"]
+
+# Forward review, docs/up/UP-01.md
+[cases.TC-UP-01-01]
+goal = "UP-01"
+level = "system"
+given = "Two rules share a scenario. Only one has evidence on the application target."
+expect = "List affected scenarios and separate evidence by target and owner. Invalid references stop before test imports."
+via = ["scope-review"]
+target = "command"
+obligations = ["TEST-GAP"]
+
+[procedures.scope-review]
+steps = "Preview the required observations, run all and one rule, then vary identifiers, kinds, selections and reference links."
+checks = [
+  "test_testing.TestCommandTests.test_required_targets_and_shared_scenarios",
+  "test_testing.TestCommandTests.test_bad_obligation_links_stop_before_imports",
+]
+
+[cases.TC-UP-01-02]
+goal = "UP-01"
+level = "system"
+given = "Withdraw the last real case and then all links to an obligation while other checks pass."
+expect = "The coverage review still names every missing observation and returns 2."
+via = ["withdraw-case"]
+target = "command"
+obligations = ["TEST-GAP"]
+
+[procedures.withdraw-case]
+steps = "Retain the independent inventory and compare full test discovery with a focused review after each withdrawal."
+checks = ["test_testing.TestCommandTests.test_lost_last_case_survives_green_discovery"]
+
+[cases.TC-UP-01-03]
+goal = "UP-01"
+level = "system"
+given = "A linked case fails, loses its method or needs a manual observation."
+expect = "Only a successful execution can satisfy the target. Failure takes precedence over missing evidence."
+via = ["review-outcomes"]
+target = "command"
+obligations = ["TEST-GAP"]
+
+[procedures.review-outcomes]
+steps = "Change the disposable implementation, available methods and pending procedure. Check the report and process exit."
+checks = ["test_testing.TestCommandTests.test_observations_need_actual_results"]
 
 # Browser startup and presentation
 
@@ -206,6 +253,18 @@ checks = [
   "test_browser.BrowserBoundaryTests.test_configuration_requires_explicit_secrets_and_valid_external_values",
 ]
 
+[cases.TC-UC-001-08]
+goal = "UC-001"
+level = "integration"
+given = "Load a snapshot with the desktop reader on an isolated MariaDB session."
+expect = "The requested project is returned, the server counts one commit and no transaction remains active."
+via = ["finish-snapshot"]
+target = "browser"
+obligations = ["DB-COMMIT"]
+
+[procedures.finish-snapshot]
+steps = "Compare the session commit counter before and after UseCaseDb.load and query the transaction state."
+checks = ["test_browser.BrowserDatabaseTests.test_snapshot_completes_one_transaction"]
 
 # Maintaining the catalogue and its packaged contracts
 
@@ -302,6 +361,8 @@ checks = [
 ]
 
 [cases.TC-ZMQ-01]
+target = "zmq-guide"
+obligations = ["ZMQ-RECOVERY"]
 goal = "bmforge.zmq-server"
 level = "unit"
 given = "An implementer follows the architecture diagrams to the message contract."
@@ -417,6 +478,8 @@ checks = [
 ]
 
 [cases.TC-DB-03]
+target = "driver"
+obligations = ["DB-COMMIT", "DB-ABORT", "DB-ROLLBACK"]
 goal = "bmforge.db-server"
 level = "unit"
 given = "Complete normal and read-only work, then interrupt a write with and without a second error during rollback."
@@ -431,6 +494,47 @@ checks = [
   "test_db_mgr.DbMgrTests.test_read_only_transaction",
 ]
 
+[cases.TC-DB-04]
+goal = "bmforge.db-server"
+level = "integration"
+given = "Insert two records into a scratch table inside a successful transaction."
+expect = "Only the writer sees the records during the transaction. A second connection sees both after commit."
+via = ["commit-pair"]
+target = "rows"
+obligations = ["DB-COMMIT"]
+
+[procedures.commit-pair]
+steps = "Use BMFORGE_TEST_TRANSACTION_CONFIG. Create an isolated InnoDB table, compare both sessions around commit and drop the owned table."
+checks = ["test_db_transactions.TransactionTests.test_commit_publishes_both_rows"]
+
+[cases.TC-DB-05]
+goal = "bmforge.db-server"
+level = "integration"
+given = "After two inserts, interrupt the transaction or attempt a duplicate primary key."
+expect = "Neither session sees either row after rollback. The caller receives the original interruption or MariaDB duplicate key error 1062."
+via = ["abort-pair"]
+target = "rows"
+obligations = ["DB-ABORT"]
+
+[procedures.abort-pair]
+steps = "Use BMFORGE_TEST_TRANSACTION_CONFIG. Inject each failure separately before commit, read from both sessions and drop the owned table."
+checks = [
+  "test_db_transactions.TransactionTests.test_interruption_leaves_neither_row",
+  "test_db_transactions.TransactionTests.test_rejected_write_rolls_back_previous_writes",
+]
+
+[cases.TC-DB-06]
+goal = "SK-01"
+level = "unit"
+given = "Inspect the database contract and implementation in the offline package."
+expect = "The original-error requirement and the unchanged canonical manager reach the same pin."
+via = ["inspect-rollback"]
+target = "db-pin"
+obligations = ["DB-ROLLBACK"]
+
+[procedures.inspect-rollback]
+steps = "Compare the delivered guide and template to their approved sources and locate the rollback rule."
+checks = ["test_skill_bootstrap.DatabaseBundleTests.test_transaction_contract_and_template_reach_the_same_pin"]
 
 # Publication and resource ownership with substitute infrastructure
 

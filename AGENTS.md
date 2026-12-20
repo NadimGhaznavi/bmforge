@@ -293,6 +293,10 @@ Use [BMForge Testing](skills/bmforge-testing/SKILL.md) and its
 [source contract](pages/component-testing.md) for case design and evaluation.
 Start at [the test model and iteration guide](docs/up/testing.md).
 `scripts/test --list` shows expectations without importing tests.
+For [UP-01](docs/up/UP-01.md), compare the affected rules with
+[required observations](tests/obligations.toml) before reviewing cases.
+Preview with `scripts/test --coverage --list`. Run `scripts/test --coverage`
+with the isolated fixtures and report missing application evidence separately.
 Run `scripts/test --plan framework` for the testing tool or select an affected
 goal. Run `scripts/test` to reconcile the model with full discovery. Every
 BMForge method should trace to a case. Investigate extra, missing and

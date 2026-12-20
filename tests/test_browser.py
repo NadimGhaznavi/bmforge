@@ -104,6 +104,15 @@ class BrowserDatabaseTests(unittest.TestCase):
         self.database = DbMgr(**self.settings)
         self.addCleanup(self.database.close)
 
+    def test_snapshot_completes_one_transaction(self):
+        def commits():
+            return int(self.database.query("SHOW SESSION STATUS LIKE 'Com_commit'")[0]['Value'])
+
+        before = commits()
+        self.assertEqual(UseCaseDb(self.database).load('bmforge').id, 'bmforge')
+        self.assertEqual(commits(), before + 1)
+        self.assertEqual(self.database.query('SELECT @@in_transaction AS active'), [{'active': 0}])
+
     def test_real_model_load_and_database_charset(self):
         view = UseCaseDb(self.database).load('bmforge')
         self.assertEqual(view.title, 'BMForge')

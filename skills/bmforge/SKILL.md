@@ -55,7 +55,7 @@ Never select everything by default or add an implicit prerequisite.
 
 | Skill | Responsibility | Requires |
 | --- | --- | --- |
-| `bmforge-testing` | USDP test cases, procedures, execution and evaluation | |
+| `bmforge-testing` | USDP test cases, procedures, execution and review of missing evidence | |
 | `bmforge-http` | HTTP API or user interface | |
 | `bmforge-timeline` | Editable vis-timeline objects | `bmforge-http` |
 | `bmforge-zmq` | ZeroMQ request and reply over TCP or local IPC | |

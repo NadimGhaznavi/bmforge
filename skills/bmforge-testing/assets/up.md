@@ -17,19 +17,23 @@ evidence. The owner resolves unclear intent and decides remaining risk.
 
 ## Design
 
-Trace the main and exception paths to named cases. Link each to its
-procedures and executable checks. Keep manual observations explicit.
+Record each agreed outcome and affected scenarios before selecting cases.
+Name the owner and target for each observation. Trace main and exception
+paths to cases, procedures and checks. Keep manual observations explicit.
 Reconcile the required cases with actual results for this build.
 
 ## Artifacts
 
 Link the project's model, procedures, tests, fixtures and evaluation.
-The [example](../../../.agents/skills/bmforge-testing/assets/model.toml)
+The [inventory](../../../.agents/skills/bmforge-testing/assets/obligations.toml),
+[model](../../../.agents/skills/bmforge-testing/assets/model.toml)
 and [review starter](../../../.agents/skills/bmforge-testing/assets/review.md)
 are pinned starting material.
 
 ## Acceptance
 
 Show that a deliberately wrong result fails its case. Withhold a required
-fixture and verify the review identifies the gap. Rerun the repaired case
-and affected regressions. Record actual evidence and remaining decisions.
+fixture and verify the review identifies the gap. In a disposable copy,
+remove the last case for one outcome. Find the missing observation even
+if the remaining tests pass. Rerun repaired cases and affected regressions.
+Record actual evidence and remaining decisions.

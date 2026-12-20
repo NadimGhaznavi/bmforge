@@ -9,6 +9,33 @@ permalink: /CHANGELOG/
 
 ## [Unreleased]
 
+### Summary
+
+BMForge can now show which agreed outcomes still lack evidence even when
+every existing test passes. The review identifies the affected scenarios
+and who can supply each missing observation.
+
+### Added
+
+- Added `scripts/test --coverage` and a project inventory for database
+  transactions, ZeroMQ recovery and the testing command itself. A preview
+  shows which cases exist without running them.
+- Added checks for transaction visibility across two MariaDB connections,
+  rollback after a rejected insert, the desktop reader's commit and the
+  rollback rule delivered in the DB Server skill. The write tests require
+  a separate disposable schema.
+
+### Changed
+
+- Updated the optional `bmforge-testing` specification and offline skill
+  to 0.2.0. The worked example, review guidance and UP-01 evaluation
+  distinguish inspections, substitutes and execution on a real target.
+  The framework tests now remove the final case and its check to verify
+  that the missing observation stays visible. Recorded UP-04 to review
+  changes in which observations a project requires.
+- Made the driver reject a write in the transaction test. This exposed a
+  deliberately suppressed write exception that passed the earlier checks.
+
 ## [0.31.0] - 2026-12-20 @ 16:48
 
 ### Summary

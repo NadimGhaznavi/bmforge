@@ -9,6 +9,25 @@ permalink: /decisions/
 
 # BMForge decision record
 
+## 2026-12-20 — Keep required observations independent of the suite
+
+The architect selected UP-01 after the Ochre review. All discovered
+methods had cases, yet the ZeroMQ recovery check inspected guidance and
+the database rollback check observed driver calls. Neither could show
+the effect in an adopting application.
+
+In [Testing from use cases]({{ site.baseurl }}{% link pages/component-testing.md %}#review-required-evidence)
+0.2.0, keep the agreed obligations, scenarios and required targets in a
+project inventory that survives case retirement. A designer reviews
+this scope against the source. A case can support several rules on one
+target. Each required observation needs its own evidence and owner.
+Run the inventory review separately from full discovery so the architect
+can see both an intact suite and a gap in what it establishes.
+
+Keep the testing skill optional. A consuming project decides which
+observations apply to it and authorizes its own checks. The pilot
+changes neither release policy nor any deployed application.
+
 ## 2026-12-20 — Apply one standard to the release candidate
 
 The architect asked for a clean reference project and delegated this

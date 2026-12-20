@@ -27,5 +27,6 @@ scripts/test --case TC-SK-03-04
 - [Use the engineering library](https://bmforge.osoyalce.com) or [select a skill](skills/bmforge/SKILL.md).
 - [Trace a scenario](docs/up/README.md) through design, implementation and tests.
 - [Run the full suite](docs/up/testing.md) with the browser, database and offline installation fixtures.
+- [Find missing evidence](docs/up/UP-01.md) with `scripts/test --coverage --list`, even when the suite passes.
 - [Browse BMForge's use cases](pages/bmforge-browser.md) in the read-only desktop application.
 - [Review the candidate](docs/up/candidate.md), [proposed USDP features](docs/up/next-steps.md) and [changelog](CHANGELOG.md).

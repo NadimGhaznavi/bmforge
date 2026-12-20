@@ -196,6 +196,7 @@ SKILL_FILES = {
         "agents/openai.yaml": "skills/bmforge-testing/agents/openai.yaml",
         "assets/test": "components/templates/testing/test.py",
         "assets/model.toml": "skills/bmforge-testing/assets/model.toml",
+        "assets/obligations.toml": "skills/bmforge-testing/assets/obligations.toml",
         "assets/review.md": "skills/bmforge-testing/assets/review.md",
     },
     "bmforge-db-server": {"assets/DbMgr.py": DB_TEMPLATE},

@@ -1,0 +1,77 @@
+# UP-01 review scope. A designer records required observations before linking cases.
+# Keep a target even when the application owner has supplied no evidence.
+
+[targets.driver]
+owner = "BMForge"
+kind = "substitute"
+context = "Transaction calls and exception identity with a fake PyMySQL connection"
+
+[targets.rows]
+owner = "BMForge"
+kind = "real"
+context = "Two independent connections to a disposable MariaDB schema"
+
+[targets.browser]
+owner = "BMForge desktop"
+kind = "real"
+context = "UseCaseDb.load on the SELECT-only model connection"
+
+[targets.db-pin]
+owner = "BMForge"
+kind = "inspection"
+context = "Rollback rule and canonical implementation delivered in the offline DB Server skill"
+
+[targets.application-write]
+owner = "Adopting application"
+kind = "real"
+context = "Interrupt a domain write through the consuming application and independently inspect its data"
+
+[targets.zmq-guide]
+owner = "BMForge"
+kind = "inspection"
+context = "Malformed Unicode and continued service in the ZeroMQ contract and skill"
+
+[targets.zmq-worker]
+owner = "Adopting application"
+kind = "real"
+context = "Malformed request followed by a valid request on the same running worker"
+
+[targets.command]
+owner = "BMForge"
+kind = "real"
+context = "Standalone testing command in disposable projects"
+
+[targets.pin]
+owner = "BMForge"
+kind = "real"
+context = "Project copy of the testing command from an offline pin"
+
+[obligations.DB-COMMIT]
+source = "bmforge.db-server 0.6.0 · pages/component-db-server.md#required-contract and acceptance 3"
+scenarios = ["UC-DB-SERVER", "UC-001"]
+expect = "Successful work commits once. Two writes become visible together. The browser completes its read-only transaction."
+requires = ["driver", "rows", "browser"]
+
+[obligations.DB-ABORT]
+source = "bmforge.db-server 0.6.0 · pages/component-db-server.md#acceptance-checks 3"
+scenarios = ["UC-DB-SERVER"]
+expect = "A failed write propagates the original error and leaves no partial domain change."
+requires = ["driver", "rows", "application-write"]
+
+[obligations.DB-ROLLBACK]
+source = "bmforge.db-server 0.6.0 · pages/component-db-server.md#required-contract"
+scenarios = ["UC-DB-SERVER", "UC-001", "SK-01"]
+expect = "Even a second error during rollback must preserve the original exception."
+requires = ["db-pin", "driver"]
+
+[obligations.ZMQ-RECOVERY]
+source = "bmforge.zmq-server 0.4.0 · pages/component-zmq-contract.md#acceptance-checks"
+scenarios = ["UC-ZMQ", "UC-02"]
+expect = "The worker rejects malformed Unicode and answers the next valid request."
+requires = ["zmq-guide", "zmq-worker"]
+
+[obligations.TEST-GAP]
+source = "bmforge.testing 0.2.0 · pages/component-testing.md#review-required-evidence"
+scenarios = ["UP-01", "TF-02", "TF-05", "TF-07", "TF-08"]
+expect = "Identify each missing observation independently of passing checks, including after losing the last case."
+requires = ["command", "pin"]

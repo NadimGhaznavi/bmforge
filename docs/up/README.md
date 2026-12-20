@@ -15,6 +15,7 @@ uses their existing identifiers and the library's component IDs.
 | [SK-03 · Adopt a skill in a project](SK-03.md) | Which files may change and what stays with the owner? | [Preservation checks](candidate.md#challenging-the-checks) |
 | [SK-04 · Check completed work](SK-04.md) | Has the whole release candidate been reviewed and verified? | [Release decision](candidate.md#release-decision) |
 | [TF-01–08 · Test a build](testing.md) | What would expose a wrong result, and which cases have evidence? | [Test evaluation](testing.md#evaluation) |
+| [UP-01 · Find missing evidence](UP-01.md) | Which agreed outcomes still need an observation, and who can supply it? | [Review of required evidence](UP-01.md#evaluation) |
 
 The [maintenance procedure](../../skills/bmforge/references/maintenance.md)
 uses the [UP skill](../../skills/bmforge-up-docs/SKILL.md) and its

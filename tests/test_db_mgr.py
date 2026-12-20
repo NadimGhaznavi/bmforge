@@ -91,9 +91,10 @@ class DbMgrTests(unittest.TestCase):
                 self.connection.reset_mock()
                 self.connection.rollback.side_effect = rollback_error
                 original = RuntimeError('write failed')
+                self.cursor.execute.side_effect = original
                 with self.assertRaises(RuntimeError) as raised:
                     with self.db.transaction():
-                        raise original
+                        self.db.execute('UPDATE t SET value=%s WHERE id=%s', ('a', 1))
                 self.assertIs(raised.exception, original)
                 self.connection.rollback.assert_called_once_with()
                 self.connection.commit.assert_not_called()

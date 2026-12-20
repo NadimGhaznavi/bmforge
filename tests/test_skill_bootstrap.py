@@ -52,6 +52,14 @@ class SkillCatalogueTests(unittest.TestCase):
 
 
 class DatabaseBundleTests(unittest.TestCase):
+    def test_transaction_contract_and_template_reach_the_same_pin(self):
+        package = module.bundle(ROOT, "bmforge-db-server")
+        contract = package["references/specification.md"]
+        self.assertEqual(contract, (ROOT / "pages/component-db-server.md").read_bytes())
+        self.assertIn(b"preserving the original exception even when rollback also fails", contract)
+        self.assertEqual(package["assets/DbMgr.py"],
+                         (ROOT / "components/templates/db-server/interface/DbMgr.py").read_bytes())
+
     def test_current_database_specs_and_packaged_implementations_agree(self):
         for component, version, asset in (
             ("db-server", "0.6.0", "DbMgr.py"),
@@ -325,10 +333,20 @@ class SkillBootstrapTests(unittest.TestCase):
         self.assertEqual(git(self.project, "show-ref"), before)
         self.assertFalse((self.project / "docs").exists())
         self.assertFalse((self.project / "tests/model.toml").exists())
+        self.assertFalse((self.project / "tests/obligations.toml").exists())
+        self.assertEqual(pins["bmforge-testing"]["spec_version"], "0.2.0")
         self.source.rename(self.source.with_name("offline"))
         assets = self.project / ".agents/skills/bmforge-testing/assets"
         runner = shutil.copyfile(assets / "test", self.project / "scripts/evaluate")
-        shutil.copyfile(assets / "model.toml", self.project / "tests/model.toml")
+        model = shutil.copyfile(assets / "model.toml", self.project / "tests/model.toml")
+        shutil.copyfile(assets / "obligations.toml", self.project / "tests/obligations.toml")
+        preview = command("python3", "-B", runner, "--coverage", "--list", cwd=self.project)
+        self.assertEqual(preview.returncode, 0, preview.stderr)
+        self.assertIn("NO CASE  driver-view [real]", preview.stdout)
+        review = command("python3", "-B", runner, "--coverage", "SCHEDULE-REFUSE", cwd=self.project)
+        self.assertEqual(review.returncode, 2, review.stderr)
+        self.assertIn("NO CASE  driver-view [real]", review.stdout)
+        self.assertIn("BLOCKED  schedule [substitute]", review.stdout)
         result = command("python3", "-B", runner, "--list", cwd=self.project)
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("TC-07-02", result.stdout)
@@ -339,6 +357,16 @@ class SkillBootstrapTests(unittest.TestCase):
         self.assertEqual(result.returncode, 2, result.stderr)
         self.assertIn("BLOCKED  TC-07-02", result.stdout)
         self.assertIn("No schedule", result.stdout)
+        # Remove the last link in the owner's model while the source is offline.
+        before_loss = command("python3", "-B", runner, "--coverage", "SCHEDULE-MOVE", cwd=self.project)
+        self.assertEqual(before_loss.returncode, 2, before_loss.stderr)
+        self.assertIn("NOT RUN  driver-view [real]", before_loss.stdout)
+        model.write_text(model.read_text().replace(
+            'target = "driver-view"\nobligations = ["SCHEDULE-MOVE"]', ''))
+        after_loss = command("python3", "-B", runner, "--coverage", "SCHEDULE-MOVE", cwd=self.project)
+        self.assertEqual(after_loss.returncode, 2, after_loss.stderr)
+        self.assertIn("NO CASE  driver-view [real]", after_loss.stdout)
+        self.assertIn("Required observations: 1, 1 without a case, 0 passed", after_loss.stdout)
         self.assertEqual(self.run_manager("verify").returncode, 0)
         (assets / "test").write_text("modified pin")
         self.assertEqual(self.run_manager("verify").returncode, 1)
