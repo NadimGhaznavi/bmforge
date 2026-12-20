@@ -25,10 +25,13 @@ Start with the activity that answers the question.
 | Design tests | Derive success and exception cases from the goal before relying on current behaviour. | Inputs, expected outcomes and invariants. Identify a reusable procedure. |
 | Implement | Within authorization, follow the selected component contracts. Link the symbols, configuration, deployment inputs and checks that realize the decision. | A trace from each change back to a requirement. |
 | Investigate or test | Start with a reported symptom, run or changed file. Follow symbols back to the goal. Compare observations with expectations. | Revision, environment, evidence, uncertainty and the earliest discrepancy. |
-| Review a release | Use **Release review** in the specification. Reconcile the changes since the last release with affected scenarios, including shared dependencies. | A decision for each gap and separate evidence for publication and deployment. |
+| Review a release | Use **Release review** in the specification. Reconcile the mandatory `bmforge-checkpoint` release findings with the affected scenarios, including shared dependencies. | A decision for each gap and separate evidence for publication and deployment. |
 
 ## Keep the project model useful
 
+- When the project selects `bmforge-testing`, use its cases, procedures
+  and evaluation directly. Link them from acceptance. Avoid copying
+  expectations or run results into a second record.
 - Discuss proposals read-only until authorized. Documentation permission
   covers documentation alone. Leave implementation, publication and
   deployment under the project's own authorization rules.

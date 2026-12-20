@@ -8,7 +8,8 @@ translation_key: bmforge-creating-a-release
 
 Publish a completed feature branch using the tooling from [Release Setup]({{ site.baseurl }}{% link pages/release-setup.md %}). The project owner chooses the release version and message.
 
-For projects using `bmforge-up-docs`, complete the
+Every release requires a full [checkpoint]({{ site.baseurl }}{% link pages/component-checkpoint.md %}).
+For projects using `bmforge-up-docs`, include the results in the
 [release review]({{ site.baseurl }}{% link pages/component-up-docs.md %}#release-review)
 before publication. Use the pinned skill's specification in a managed
 project. Record the candidate results and keep actual deployments open
@@ -21,6 +22,31 @@ If the project has a `pyproject.toml` with `[project]` package metadata, keep it
 Finish the relevant verification and documentation, confirm **every completed change** already has an entry accumulated through [Changelog Maintenance]({{ site.baseurl }}{% link pages/changelog-maintenance.md %}), and commit all work. Meaningful work should already have one current `### Summary` in `Unreleased`, even for a single feature or fix; add or refresh it before release if needed. The release script does not write that explanation. Run from a feature branch with a clean working tree. Incorporate any changes from `main` into `dev`, then from `dev` into the feature branch, before releasing.
 
 If deployment tracking is enabled, regenerate and commit a changed dependency map before releasing. See [Deployment Impact Tracking]({{ site.baseurl }}{% link pages/deployment-impact-tracking.md %}).
+
+## Verify and record the candidate
+
+Capture the full candidate ID with `git rev-parse --verify HEAD` at the
+start of the review. Use `$bmforge-checkpoint` in release mode. Review the
+whole change since the previous release, or the approved scope of the
+first release. Resolve blockers and rerun required tests. If any work
+changes, finish it and review the final committed candidate again.
+
+After a pass, supply the saved ID and a single line of actual findings and
+test results. For example, with the reviewed ID stored in `reviewed_commit`
+and the evidence in `evidence`, run the following command.
+
+```sh
+scripts/new-release.sh --record-checkpoint "$reviewed_commit" "$evidence"
+```
+
+Recording requires a clean feature branch. It writes only local Git
+metadata at `git rev-parse --git-path bmforge-release-checkpoint`. It
+does not execute the review or authorize publication. Never substitute
+a newly resolved tip for the ID reviewed. A missing, malformed or stale
+record stops release before the remote fetch. Each clone needs its own
+record. After confirmation the script rechecks the candidate and record,
+then verifies that `dev` still contains `main` and that the reviewed
+commit still contains `dev`. If either check fails, it stops before merging.
 
 ## Run the Script
 
@@ -38,7 +64,7 @@ The optional third argument selects the next feature branch. Otherwise the scrip
 scripts/new-release.sh 0.1.0 "Pioneer" feat/next-feature
 ```
 
-Review the source branch, tag, codename, next branch, and remote in the summary. Answer `y` to create and push the release. Cancellation leaves the working branch and release files unchanged; the preflight fetch may have refreshed remote-tracking refs and tags.
+Review the source branch, candidate commit, checkpoint evidence, tag, codename, next branch and remote in the summary. Answer `y` to create and push the release. Cancellation leaves the working branch and release files unchanged. The preflight fetch may have refreshed remote-tracking refs and tags.
 
 ## What the Script Publishes
 

@@ -5,7 +5,7 @@ locale: en-US
 language_name: English
 translation_key: bmforge-component-up-docs
 component_id: "bmforge.up-docs"
-spec_version: "0.2.0"
+spec_version: "0.3.0"
 spec_status: "draft"
 ---
 
@@ -127,6 +127,12 @@ Review the candidate against the previous release or the initial approved
 scope. Use the project's existing review record or link a short note from
 the affected scenarios. Keep the record with the project.
 
+Require the full [release checkpoint]({{ site.baseurl }}{% link pages/component-checkpoint.md %})
+for the same candidate. Reuse its findings, repairs and rerun results.
+An optional iteration checkpoint cannot satisfy this requirement. If the
+checkpoint is missing or blocked, report the gap and withhold readiness.
+In an attached project obtain permission before adding any missing skill.
+
 1. Start from the release goals and follow each changed outcome to its test.
    Walk the change set back through implementation, deployment inputs and
    shared components. Include removed paths and changes to tests themselves.
@@ -172,6 +178,9 @@ The lock records skill provenance. Runtime components retain their own
 - Review a shared artifact change. Identify all affected scenarios, explain
   unchanged views and trace a failed or unavailable check to a decision.
   Confirm that a successful rehearsal leaves live deployment unverified.
+- Review a candidate with only an iteration checkpoint or a pass from an
+  earlier commit. Keep release readiness open until the full review and
+  required checks cover the actual candidate.
 
 ## Method
 

@@ -17,7 +17,7 @@ Give an application one small **fire-and-forget security-event interface**. Appl
 
 This is an **independently selectable** skill: it requires **none** of `bmforge-http`, `bmforge-zmq`, `bmforge-fail2ban` or `bmforge-nftables`. An application may use a different HTTP stack or have no HTTP transport. Do not install, configure or control Fail2ban, nftables, another event daemon, a broker, a queue, an IP-ban map, a database, or a general logging framework. It is not a telemetry or audit-storage system.
 
-## Approved implementation technology
+## Approved runtime modules
 
 The canonical producer is `assets/SecurityEvents.py`, copied into the application's own `interface/` package and adapted only for its constants and existing logger. BMForge is never a production import.
 
@@ -76,7 +76,7 @@ The local enforcement service and kernel-owned nftables bans remain separate. A 
 - [systemd.exec](https://www.freedesktop.org/software/systemd/man/latest/systemd.exec.html) documents service `StandardOutput`/`StandardError` and journal identifiers.
 - [Fail2ban jail.conf](https://github.com/fail2ban/fail2ban/blob/master/man/jail.conf.5) documents the native `systemd` backend and `journalmatch` used by the consumer.
 
-## Installation and acceptance
+## Acceptance checks
 
 1. Install or attach the producer skill alone with no ZMQ, Fail2ban, HTTP or nftables dependency; verify the pinned specification and `SecurityEvents.py` asset. Installing a skill performs no host mutation, log configuration or service deployment.
 2. Unit-test `emit("abuse")` with a message-only logger, including a valid IPv4 and IPv6 source, no trusted source, unknown/newline event names, forged headers or nonsensical addresses. Test nested, concurrent and restored request context. Assert **no IP parameter on `emit`**, no state tracking or calls to a blocking service.

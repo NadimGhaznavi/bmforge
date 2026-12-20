@@ -32,13 +32,14 @@ class DeploymentFilesTests(unittest.TestCase):
             scan_roots=('acme',), package_roots=('acme',),
             setup_files=('requirements.txt',), full_setup_target='setup',
         )
-        for folder, content in [(self.source, 'new'), (self.installed, 'old')]:
+        for folder, content, version in [(self.source, 'new', '1.0.1'), (self.installed, 'old', '1.0.0')]:
             for name in [*self.owners, 'requirements.txt']:
                 path = folder / name
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_text(content)
+            (folder / self.config.version_file).write_text(f'VERSION = "{version}"\n')
             ReleaseFiles(folder, self.config).write({
-                'releases': [{'version': '1.0.0', 'targets': []}],
+                'releases': [{'version': version, 'targets': []}],
                 'artifacts': {name: {'digest': 'a' * 64, 'targets': owners}
                               for name, owners in self.owners.items()},
             })
@@ -68,6 +69,25 @@ class DeploymentFilesTests(unittest.TestCase):
         self.assertFalse((self.installed / 'acme/old_web.py').exists())
         self.assertTrue((self.installed / 'acme/old_worker.py').exists())
 
+    def test_first_setup_has_no_authority_to_delete_unlisted_files(self):
+        (self.installed / self.config.manifest).unlink()
+        local = self.installed / 'acme/local.txt'
+        local.write_text('Operator data')
+        self.files.copy_application(frozenset({'setup'}))
+        self.assertEqual(local.read_text(), 'Operator data')
+
+    def test_missing_success_marker_cannot_use_partially_copied_constants(self):
+        (self.installed / self.config.version_marker).unlink()
+        (self.installed / self.config.version_file).write_text('VERSION = "2.0.0"\n')
+        with self.assertRaises(FileNotFoundError):
+            ReleaseFiles(self.source, self.config).installed_version(self.installed)
+
+    def test_copy_leaves_unowned_temporary_names_alone(self):
+        local = self.installed / 'acme/web.py.tmp'
+        local.write_text('Operator data')
+        self.files.copy_application(frozenset({'web'}))
+        self.assertEqual(local.read_text(), 'Operator data')
+
     def test_full_setup_and_completion(self):
         self.files.copy_application(frozenset({'setup'}))
         self.files.copy_setup()
@@ -77,6 +97,15 @@ class DeploymentFilesTests(unittest.TestCase):
         self.assertEqual((self.installed / self.config.version_marker).read_text(), '1.0.1\n')
         self.assertEqual((self.installed / self.config.manifest).read_bytes(),
                          (self.source / self.config.manifest).read_bytes())
+
+    def test_completion_requires_matching_history_and_constants(self):
+        with self.assertRaisesRegex(ValueError, 'version'):
+            self.files.complete('2.0.0')
+        (self.source / self.config.version_file).write_text('VERSION = "2.0.0"\n')
+        with self.assertRaisesRegex(ValueError, 'version'):
+            self.files.complete('2.0.0')
+        self.assertEqual((self.installed / self.config.version_marker).read_text(), '1.0.0\n')
+        self.assertEqual((self.installed / self.config.version_file).read_text(), 'VERSION = "1.0.0"\n')
 
     def test_missing_source_cannot_advance_success_marker(self):
         (self.source / 'acme/web.py').unlink()
@@ -91,6 +120,7 @@ class DeploymentFilesTests(unittest.TestCase):
         path.write_text(json.dumps(metadata))
         with self.assertRaisesRegex(ValueError, 'artifact path'):
             self.files.copy_application(frozenset({'web'}))
+        self.assertEqual((self.installed / 'acme/web.py').read_text(), 'old')
 
 
 if __name__ == '__main__':

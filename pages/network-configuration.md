@@ -64,7 +64,7 @@ Include the resolver, configuration defaults, restart tooling, proxy templates, 
 
 ## Verify the Application
 
-- Run the metadata checker to validate the literal declaration. It accepts an omitted declaration for existing projects and validates one when present.
+- Run the metadata checker to validate the literal declaration. Verify that an omitted declaration fails and that an explicit empty tuple passes for an application without listeners.
 - Change declared defaults in a test and confirm server, proxy, health-check, and router consumers use the new bindings where applicable.
 - Check missing and partial JSON configurations and CLI precedence.
 - Check that malformed JSON, unknown settings, invalid addresses, and invalid ports fail before service stops or restart actions.

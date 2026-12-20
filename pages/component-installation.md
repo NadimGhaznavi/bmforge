@@ -17,7 +17,7 @@ translation_key: bmforge-component-installation
 
 Use [Installation Scripts]({{ site.baseurl }}{% link pages/installation-scripts.md %}) and [CMDB Compliance]({{ site.baseurl }}{% link pages/cmdb-compliance.md %}) as companion contracts. Publishing Git tags with `new-release.sh` is not installing a release.
 
-## Approved implementation technology
+## Approved runtime modules
 
 Keep the existing source-file `templates/project/scripts/install.py` and its thin Bash wrappers for a simple source-only, library or CLI installation. Its complete reusable infrastructure imports are fixed:
 

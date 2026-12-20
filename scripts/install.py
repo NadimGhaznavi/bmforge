@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Source-file deployment baseline; configure project-specific work before use."""
+"""Install, upgrade or remove the BMForge browser and library."""
 
 import argparse
 import importlib.util
@@ -14,17 +14,18 @@ import tempfile
 BMFORGE_COMPONENT = {"id": "bmforge.installation", "spec_version": "0.2.0"}
 
 PROJECT_NAME = "BMForge"
-# Turn this on only after implementing the project's full deployment contract.
 DEPLOYMENT_READY = True
-COPY_TREES = ("bmforge", "scripts", "templates", "pages", "model")
-COPY_FILES = ("index.md", "README.md", "CHANGELOG.md", "LICENSE", "_config.yml", "CNAME", "conf/bmforge.example.json")
-# Set to "requirements.txt" for Python applications requiring a production venv.
-# Keep None for applications without Python package dependencies.
+COPY_TREES = ("bmforge", "templates", "pages", "model")
+COPY_FILES = (
+    "index.md", "README.md", "CHANGELOG.md", "LICENSE", "_config.yml", "CNAME",
+    "conf/bmforge.example.json", "scripts/bmforge", "scripts/check-cmdb.py",
+    "scripts/install.py", "scripts/install.sh", "scripts/upgrade.sh",
+    "scripts/uninstall.sh", "scripts/new-release.sh",
+)
 REQUIREMENTS_FILE = "requirements.txt"
 VENV_DIR = ".venv"
 # Use the host interpreter, never an activated development checkout venv.
 SYSTEM_PYTHON = "/usr/bin/python3"
-# Adapt to the deployed application's service/client imports when enabling deployment.
 RUNTIME_IMPORTS = ("bmforge.__main__", "bmforge.interface.BrowserWindow")
 MANIFEST = ".installation-manifest.json"
 VERSION_MARKER = ".deployment-version"
@@ -69,13 +70,13 @@ class Installation:
                 or self.destination.is_relative_to(self.checkout)):
             raise ValueError("Run deployment from a separate checkout outside the installation")
 
-    def installed_files(self) -> list[str] | None:
+    def read_ownership(self) -> dict:
         manifest = self.destination / MANIFEST
         reject_symlinks(manifest)
         if not manifest.exists():
             if self.destination.exists():
                 raise ValueError("Installation directory exists without an ownership manifest; inspect it before proceeding")
-            return None
+            return {}
         data = json.loads(manifest.read_text())
         if (not isinstance(data, dict) or data.get('project') != PROJECT_NAME
                 or not isinstance(data.get('files'), list)):
@@ -91,7 +92,11 @@ class Installation:
             reject_symlinks(path)
             if path.exists() and not path.is_file():
                 raise ValueError(f"Managed file is no longer a regular file: {path}")
-        return names
+        return data
+
+    def write_ownership(self, record: dict) -> None:
+        content = json.dumps(record, indent=2) + '\n'
+        self.atomic_write(self.destination / MANIFEST, content.encode())
 
     def source_files(self) -> list[str]:
         names = {relative_path(name) for name in COPY_FILES}
@@ -124,7 +129,9 @@ class Installation:
     def plan(self, action: str) -> tuple[list[str] | None, list[str]]:
         if not DEPLOYMENT_READY:
             raise ValueError("Deployment is not configured: implement provisioning, lifecycle, and health checks before enabling it")
-        previous = self.installed_files()
+        self.ownership = self.read_ownership()
+        previous = self.ownership.get("files")
+        self.venv_owned = self.ownership.get("venv_owned", False)
         if action == 'upgrade' and not previous:
             raise ValueError("No installation found; run install.sh first")
         current = [] if action == 'uninstall' else self.source_files()
@@ -133,13 +140,12 @@ class Installation:
                 if (self.destination / name).exists():
                     raise ValueError(f"New managed file would overwrite an unowned file: {name}")
         self.preflight_python(action)
-        self.preflight_command(action, previous)
+        self.preflight_command(action)
         if action == 'uninstall' and previous:
             live = self.destination / 'conf/bmforge.json'
             reject_symlinks(live)
             if live.exists():
-                record = json.loads((self.destination / MANIFEST).read_text())
-                if not live.is_file() or record.get('configuration_owned') is not True:
+                if not live.is_file() or self.ownership.get('configuration_owned') is not True:
                     raise ValueError('Cannot establish ownership of the live configuration')
                 previous = [*previous, 'conf/bmforge.json']
             if self.command_owned:
@@ -151,10 +157,8 @@ class Installation:
     def command_record(self) -> dict[str, str]:
         return {'path': str(self.command), 'target': str(self.command_target)}
 
-    def preflight_command(self, action: str, previous: list[str] | None) -> None:
-        recorded = None
-        if previous is not None:
-            recorded = json.loads((self.destination / MANIFEST).read_text()).get('command')
+    def preflight_command(self, action: str) -> None:
+        recorded = self.ownership.get('command')
         expected = self.command_record()
         if recorded is not None and recorded != expected:
             raise ValueError('Installed command ownership does not match this installation')
@@ -182,10 +186,8 @@ class Installation:
     def preflight_configuration(self) -> None:
         target = self.destination / 'conf/bmforge.json'
         reject_symlinks(target)
-        if target.exists():
-            ownership = json.loads((self.destination / MANIFEST).read_text())
-            if ownership.get('configuration_owned') is not True:
-                raise ValueError("Refusing unowned installed configuration")
+        if target.exists() and self.ownership.get('configuration_owned') is not True:
+            raise ValueError("Refusing unowned installed configuration")
         source = target if target.exists() else self.configuration_source
         if source is None:
             raise ValueError('First browser installation requires --config PATH to the database configuration')
@@ -195,10 +197,6 @@ class Installation:
         spec.loader.exec_module(module)
         module.Configuration(source)
         self.configuration_source = Path(source)
-
-    def venv_owned(self) -> bool:
-        manifest = self.destination / MANIFEST
-        return manifest.is_file() and json.loads(manifest.read_text()).get('venv_owned') is True
 
     @staticmethod
     def python_environment() -> dict[str, str]:
@@ -224,7 +222,7 @@ class Installation:
             if (entry.startswith(('-e ', '--editable')) or '/opt/dev/' in entry):
                 raise ValueError('Production Python dependencies must not use editable or /opt/dev installs')
         if venv.exists():
-            if not self.venv_owned():
+            if not self.venv_owned:
                 raise ValueError(f'Refusing an unowned virtual environment: {venv}')
             configuration = venv / 'pyvenv.cfg'
             binary = venv / 'bin/python'
@@ -308,7 +306,7 @@ class Installation:
             print(f"Remove owned files, installation record and version under {self.destination}")
             for name in previous:
                 print("  ", name)
-            if self.venv_owned():
+            if self.venv_owned:
                 print("  ", VENV_DIR)
         if check:
             print(f"{action}: checks passed for {self.destination}; no files changed.")
@@ -320,7 +318,7 @@ class Installation:
                 self.remove_files(previous)
                 venv = self.destination / VENV_DIR
                 reject_symlinks(venv)
-                if venv.is_dir() and self.venv_owned():
+                if venv.is_dir() and self.venv_owned:
                     shutil.rmtree(venv)
                 (self.destination / VERSION_MARKER).unlink(missing_ok=True)
                 (self.destination / MANIFEST).unlink()
@@ -330,7 +328,7 @@ class Installation:
                     # Remember that retained state belongs to this project so
                     # repeated removal or reinstallation can recognize it.
                     removed = {'project': PROJECT_NAME, 'files': [], 'removed': True}
-                    self.atomic_write(self.destination / MANIFEST, (json.dumps(removed, indent=2) + '\n').encode())
+                    self.write_ownership(removed)
             print(f"Removed managed {PROJECT_NAME} files; unowned files are retained.")
             return
         self.destination.mkdir(parents=True, exist_ok=True)
@@ -338,12 +336,11 @@ class Installation:
         # Keep ownership information for partial copies so a retry or uninstall can
         # account for new files. Advance the successful-version marker only last.
         owned = sorted(set(previous or ()) | set(names))
-        previous_venv = self.venv_owned() if previous is not None else False
         ownership = {'project': PROJECT_NAME, 'files': owned,
-                     'venv_owned': REQUIREMENTS_FILE is not None or previous_venv,
+                     'venv_owned': REQUIREMENTS_FILE is not None or self.venv_owned,
                      'configuration_owned': REQUIREMENTS_FILE is not None,
                      'command': self.command_record()}
-        self.atomic_write(self.destination / MANIFEST, (json.dumps(ownership, indent=2) + '\n').encode())
+        self.write_ownership(ownership)
         # Existing managed files may change before success; this is not rollback.
         for name in names:
             source = self.checkout / name
@@ -353,7 +350,7 @@ class Installation:
         self.install_command()
         self.remove_files(sorted(set(previous or ()) - set(names)))
         ownership['files'] = names
-        self.atomic_write(self.destination / MANIFEST, (json.dumps(ownership, indent=2) + '\n').encode())
+        self.write_ownership(ownership)
         self.atomic_write(self.destination / VERSION_MARKER, (self.metadata['VERSION'] + '\n').encode())
         print(f"{action}: {PROJECT_NAME} {self.metadata['VERSION']} deployed to {self.destination}.")
 

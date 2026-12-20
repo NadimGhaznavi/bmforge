@@ -48,9 +48,10 @@ Open Codex in an established Git repository and enter `$bmforge`. Choose only th
 
 The pinned manager offers two read-only checks: `python3 .agents/bmforge/manage.py verify --project .` confirms **local hashes only, without Git or network**, while `... check --project .` also uses Git to compare against a separately refreshed local BMForge cache. Neither changes pins or application files.
 
-New projects pin six core skills for project structure, constants,
-localization, installation, [credentials]({{ site.baseurl }}{% link pages/component-credentials.md %})
-and [Unified Process Documentation]({{ site.baseurl }}{% link pages/component-up-docs.md %}).
+New projects pin seven core skills for project structure, constants,
+localization, installation, [credentials]({{ site.baseurl }}{% link pages/component-credentials.md %}),
+[Unified Process Documentation]({{ site.baseurl }}{% link pages/component-up-docs.md %})
+and [checkpoints]({{ site.baseurl }}{% link pages/component-checkpoint.md %}).
 They include an empty `credentials.json` and `scripts/credentials.sh`.
 An existing project can select `bmforge-installation,bmforge-credentials`
 explicitly. Attachment leaves existing scripts and infrastructure untouched.
@@ -67,7 +68,26 @@ alone, then authorize `python3 .agents/bmforge/manage.py docs --project .`
 to create missing pages from local pins. Edit the project copies, keeping
 the pinned templates intact.
 
-## 5. Review a release
+### Plan and evaluate tests
+
+Select [`bmforge-testing`]({{ site.baseurl }}{% link pages/component-testing.md %})
+independently. Try “Use `$bmforge-testing` to identify a defect that our
+existing checks could miss. Show me the smallest case that would catch it.”
+It includes a worked test model, an evaluation starter and an optional
+unittest command. Attaching it leaves the project's tests and tools intact.
+
+## 5. Check the finished work
+
+After an iteration you can ask, “Use `$bmforge-checkpoint` to review this
+iteration, simplify the implementation, remove confirmed leftovers and
+rerun the tests.” A brief report is enough for this optional pass.
+
+Before every release, ask for the full checkpoint covering all work since
+the previous release. The canonical script requires a recorded pass for
+the exact candidate commit. See [how to record a pass]({{ site.baseurl }}{% link pages/creating-a-release.md %}#verify-and-record-the-candidate).
+Existing projects can attach the skill alone without changing release tooling.
+
+## 6. Review a release
 
 Ask “Which scenarios did we change since the last release? Show me the
 test results, the effects on shared components and what remains unverified

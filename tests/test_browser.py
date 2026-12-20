@@ -6,7 +6,7 @@ import os
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 
 from bmforge.constants.DDesktop import DDesktop
 from bmforge.constants.DText import DText
@@ -29,6 +29,20 @@ def sample_view():
 
 
 class BrowserBoundaryTests(unittest.TestCase):
+    def test_flow_steps_stay_ordered_and_belong_to_their_use_case(self):
+        database = MagicMock()
+        case = vars(sample_view().use_cases[0]).copy()
+        del case['basic_flow']
+        database.query.side_effect = [
+            [dict(id='bmforge', title='BMForge', description='Project model')],
+            [case, dict(case, id='UC-002'), dict(case, id='UC-003')],
+            [dict(use_case_id='UC-001', description='Open'),
+             dict(use_case_id='UC-001', description='Choose'),
+             dict(use_case_id='UC-003', description='Close')],
+        ]
+        view = UseCaseDb(database).load('bmforge')
+        self.assertEqual([case.basic_flow for case in view.use_cases], [('Open', 'Choose'), (), ('Close',)])
+
     def test_application_data_is_inert_and_unicode_round_trips(self):
         view = sample_view()
         hostile = '</script><script>alert("injected")</script> — café'
@@ -109,8 +123,12 @@ class BrowserDatabaseTests(unittest.TestCase):
 
     def test_browser_account_cannot_update_model(self):
         import pymysql
-        with self.assertRaises(pymysql.MySQLError):
+        from pymysql.constants import ER
+        before = UseCaseDb(self.database).load('bmforge')
+        with self.assertRaises(pymysql.MySQLError) as refusal:
             self.database.execute("UPDATE project SET title = title WHERE id = %s", ('bmforge',))
+        self.assertEqual(refusal.exception.args[0], ER.TABLEACCESS_DENIED_ERROR)
+        self.assertEqual(UseCaseDb(self.database).load('bmforge'), before)
 
     def test_missing_project_and_sql_like_ids_are_not_disguised(self):
         with self.assertRaises(LookupError):

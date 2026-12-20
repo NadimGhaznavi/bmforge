@@ -1,0 +1,232 @@
+# Testing an iteration
+
+[Project guide](README.md) · [Decision](../../DECISIONS.md) ·
+[Specification](../../pages/component-testing.md) · [Test model](../../tests/model.toml)
+
+## Run the checks
+
+The launcher uses `.venv/bin/python` from the checkout. On Linux with
+Python 3.11 or later, Bash and Git, create the environment once. Listing
+and the framework and skill checks work with the standard library.
+
+```sh
+python3 -m venv .venv
+scripts/test --plan iteration --list
+scripts/test --plan framework
+```
+
+For full verification install the [test requirements](../../requirements-test.txt)
+in that environment. Provide the [browser prerequisites](../../pages/bmforge-browser.md#run-from-a-checkout)
+on a dedicated test instance. The wheel directory must also be usable
+with the host interpreter used by the installer.
+
+```sh
+.venv/bin/python -m pip install -r requirements-test.txt
+```
+
+| Question | Command |
+| --- | --- |
+| What would establish correct selection? | `scripts/test --case TC-UC-001-02 --list` |
+| Does the test framework work in disposable projects? | `scripts/test --plan framework` |
+| Can an operator compare a user installation safely? | `scripts/test --use-case SK-02` |
+| What does the browser demonstrate? | `scripts/test --use-case UC-001` |
+| Which earlier outcomes might break? | `scripts/test --regression` |
+| Did this iteration meet its automated goals? | `scripts/test --plan iteration` |
+| Do all cases pass with no additional tests? | `scripts/test` |
+
+For UC-001, supply `BMFORGE_TEST_CONFIG` for a disposable model with a SELECT-only
+login and its password via the configured environment variable. Set
+`BMFORGE_GUI_TEST=1` for Qt and `BMFORGE_TEST_WHEELS` to the offline
+wheel directory for [the pinned requirements](../../requirements.txt).
+The GUI can run offscreen with `QT_QPA_PLATFORM=offscreen`. Full discovery
+also needs the [GIF component's Pillow version](../../pages/component-gif-animation.md).
+Keep the database, passwords and temporary installation paths outside the
+repository. Run only on the isolated model. The launcher never provisions
+a database or chooses an installation for you.
+
+## Find the decision
+
+The [model](../../tests/model.toml) is the list of required observations.
+The default run discovers all tests independently. Investigate any method
+outside the model, including a passing one. Leave a new check in discovery
+until its obligation has been understood. In BMForge the review target is
+zero missing or additional methods. Other projects decide their own scope.
+
+| Goal for `--use-case` | Intent and boundary |
+| --- | --- |
+| `UC-001` | [Desktop draft](../../model/bmforge.sql) and [browser](../../pages/bmforge-browser.md). Includes startup, selection, permissions and the installed command. |
+| `SK-01` to `SK-04` | [Project scenarios](README.md) cover package maintenance, inspection, adoption and release review. |
+| `TF-02` to `TF-08` | The command and skill are themselves under test. TF-01 is a separate design review. |
+| A component ID, for example `bmforge.db-server` | Look up the [component contract](../../pages/technical-reference.md). Distinguish template tests, frozen examples and contract inspections from application acceptance. |
+| `deployment-impact` | [Dependency ownership, target selection and completion](../../pages/deployment-impact-tracking.md). |
+| `cmdb-compliance` | [Metadata](../../pages/cmdb-compliance.md) and [listener declarations](../../pages/network-configuration.md). |
+| `release` | [Project setup](../../pages/release-setup.md) and [publication](../../pages/creating-a-release.md) exercised with local remotes. |
+
+For example, start at `test_transaction_rolls_back_and_propagates` in
+[the database checks](../../tests/test_db_mgr.py). Searching for the method
+in the model leads to the `transaction` procedure, case `TC-DB-03` and
+[the database rule](../../pages/component-db-server.md#acceptance-checks).
+Follow it forward with `scripts/test --case TC-DB-03 --list`. Run the case
+without `--list`. The fake driver establishes which calls and exceptions
+reach the caller. See the [separate database observation](candidate.md#verification)
+for the effect of real writes.
+
+## Use cases
+
+The architect delegated this iteration to Codex, including setting the
+criteria and evaluating the result. These decisions apply to the testing framework.
+The desktop [draft](../../model/bmforge.sql) and the [operator's goal](SK-02.md)
+remain independent sources of intent.
+
+| ID | Actor and outcome | Significant exception or invariant |
+| --- | --- | --- |
+| TF-01 | A designer identifies observations that distinguish correct behaviour from a plausible defect. | A passing test that cannot distinguish them leaves a design gap. |
+| TF-02 | The designer selects cases by risk and reviews the plan before running it. | Invalid references stop execution before importing tests. |
+| TF-03 | An engineer reuses a procedure across cases. | Sharing cannot drop another required observation. |
+| TF-04 | A tester executes a selected scope on an identified build. | An unavailable check leaves a visible gap. |
+| TF-05 | The architect compares the observations with the planned outcomes. | A manual step or missing prerequisite prevents an automated pass. |
+| TF-06 | A developer traces a failed case to the responsible check, then retests the repair. | The expectation stays intact. |
+| TF-07 | A maintainer checks for lost coverage when changing the test model. | An additional failing test still fails full discovery. Retirement needs review. |
+| TF-08 | An owner adopts the method in an established project. | Attachment preserves existing files, commands and Git refs. |
+
+## Analysis
+
+The local USDP text grounds [derivation from a use case](../references/unified-process/USDP-Chapter-03/USDP-Chapter-03.md#35-testing-the-use-cases),
+[unit checks](../references/unified-process/USDP-Chapter-10/USDP-Chapter-10.md#1055-activity-perform-unit-test),
+[the test model and workflow](../references/unified-process/USDP-Chapter-11/USDP-Chapter-11.md)
+and [criteria set in advance](../references/unified-process/USDP-Chapter-12/USDP-Chapter-12.md#1244-plan-the-evaluation-criteria).
+The book links require the local reference collection. The identifiers,
+TOML format, commands and exit codes are BMForge design decisions.
+
+A case describes what must be observed for a goal. A procedure defines
+the steps. A method supplies evidence for the procedure. A plan selects
+cases. One procedure may serve several cases and one case may depend on
+several procedures. The tester provides observations for a particular
+build. The designer evaluates their sufficiency. A missing observation
+cannot establish success. A correct refusal can.
+
+## Design
+
+Keep shared expectations in the TOML model. Give the tester a preview
+without importing tests. Use normal unittest discovery for execution so
+fixtures and module-level skips behave consistently. Select exact method
+IDs for focused runs. Deduplicate the required methods and then reconcile
+results against **each** case. Compare against the plan even if discovery
+found fewer methods than expected.
+
+```mermaid
+sequenceDiagram
+    actor Tester
+    participant Command as Project command
+    participant Model as Test model
+    participant Suite as unittest
+    participant Review as Designer
+    Tester->>Command: Select scope and build
+    Command->>Model: Resolve cases and procedures
+    alt Invalid or empty scope
+        Command-->>Tester: Explain gap before imports
+    else Preview
+        Command-->>Tester: Cases, steps and expected observations
+    else Execute
+        Command->>Suite: Discover and run selected methods once
+        Suite-->>Command: Successes, failures, errors and skips
+        Command->>Model: Compare with required checks per case
+        Command-->>Review: Outcomes, missing evidence and additional tests
+        Review-->>Tester: First disagreement and retest decision
+    end
+```
+
+## Artifacts
+
+- [Project launcher](../../scripts/test) runs the [standalone template](../../components/templates/testing/test.py).
+  `read_model` and `select` resolve the scope. `Observations` records positive
+  successes. `execute` reconciles the run. The [command tests](../../tests/test_testing.py)
+  use independent disposable models, method logs and process exits.
+- [Test model](../../tests/model.toml) names the exact methods. UC-001 crosses
+  [UseCaseDb.load](../../bmforge/interface/UseCaseDb.py), [selection](../../bmforge/ui/app.js)
+  and the [offline lifecycle](../../tests/test_browser_lifecycle.py). SK-02
+  crosses [start_check_entry](../../skills/bmforge/scripts/manage.py).
+- [Skill](../../skills/bmforge-testing/SKILL.md) and [manager](../../skills/bmforge/scripts/manage.py)
+  deliver the reusable assets. [SK-01](SK-01.md) covers package changes,
+  [SK-03](SK-03.md) covers adoption and [SK-04](SK-04.md) owns the checkpoint.
+  Only the project uses this model and evaluation. The desktop, its database
+  and deployed payload have no testing dependency.
+
+## Acceptance
+
+For the current iteration use the [candidate criteria](candidate.md#scope-and-criteria).
+Run the named plan, check regressions and reconcile the full run with
+the model. Record manual challenges independently.
+
+### Initial design review
+
+The greatest risk is getting a reassuring answer from incomplete evidence.
+The initial iteration required the original 14 cases, full
+discovery including existing tests, and the following independent review.
+Treat a skipped required check as outstanding. Exclude live publication,
+consumer adoption and deployment.
+
+**TC-TF-01 · Challenge the selection check.** Read step 4 of UC-001 before
+inspecting the test. List the changing fields. In a disposable copy of the
+static assets, have `selectUseCase` set the postcondition only on the first
+selection. Point the test's static directory at the copy. Check that the
+test detects the stale postcondition by name and that the real assets pass
+unchanged. Inspect the source of the second record to verify that the other
+fields would expose the same mistake. This is a design review with a fault
+experiment. Keep its evidence separate from automated case counts.
+
+## Evaluation
+
+The [current evaluation](candidate.md#verification) covers the whole
+project. The evidence below describes the first iteration, before the
+rest of the methods were traced and the plan changed.
+
+### Initial iteration
+
+Iteration on the working tree based on `60d95b7` on Linux, Python 3.13.5.
+Qt WebEngine ran offscreen. A private MariaDB 11.8.9 instance used a Unix
+socket with networking disabled. The lifecycle rehearsal used cached wheels,
+including PyMySQL 1.2.0 and PySide6 6.12.0. GIF checks used Pillow 12.3.0.
+Release exercises used only temporary local Git repositories.
+
+The first regression selection passed 6 cases using 8 methods. The
+iteration plan passed 14 cases using 16 methods. Full discovery passed
+all 293 methods without skips, including the 277 outside the model.
+These are overlapping runs. Only the 14 modeled cases have an explicit
+automated trace here. The independent design review below also passed.
+
+| Scope | Observation and disposition |
+| --- | --- |
+| TC-TF-01 | The original GUI test passed with a deliberately stale postcondition. With distinct records and assertions for every field, the same fault failed on the postcondition alone. The unchanged browser passed. The discrepancy was in the test. |
+| UC-001 | All five cases passed. The read-only login returned MariaDB error 1142 and a subsequent read matched. With the GUI prerequisite withheld, the navigation case reported BLOCKED and exit 2. |
+| SK-02 | Both cases passed. Matching, differing and unavailable installations returned distinct results. The error cases produced reasons without a comparison report. |
+| TF-02 through TF-08 | Seven cases used eight methods. Shared checks ran once. A manual step remained NOT RUN. A failing additional method stopped full discovery from reporting success. The attachment preserved owner files. |
+
+An independent agent used only the packaged skill and a disposable lending
+example. A refusal returned the expected text while reducing stock. The
+case caught the loss. The corrected loan passed both cases and a missing
+fixture blocked one. Two further probes exposed focused execution errors.
+A module skip produced a traceback and a missing method suppressed the
+unaffected result. Focused and full runs now use the same discovery rules.
+Replaying the trial produced two blocked cases for the skipped module and
+one pass with one blocked case for the missing method.
+
+The replay also exposed stale bytecode after a same-size edit in one second.
+TC-TF-06 reproduced the opposite risk by caching the good version first.
+The uncorrected runner reported two passes on broken code. With the isolated
+cache it reported two failures and then two passes after repair. The
+project cache remained intact.
+
+The iteration checkpoint found that copying the scripts directory would
+ship a launcher without the model. The [installer](../../scripts/install.py)
+now excludes it. The [installation checks](../../tests/test_installation.py)
+verify the exclusion. Kept the project launcher separate from the reusable
+command so the project selects its interpreter. Kept the additional tests
+until their distinct obligations can be reviewed.
+
+The shared blueprint is an input to all 24 earlier project pins. Only the
+UP pin also changes its scenario guidance. The new testing pin, entry
+point and manager have separate changes. The 26 skill definitions passed
+format validation. A consumer owner still needs to assess adoption in a
+real project. This iteration supplies no release checkpoint or live
+deployment evidence.

@@ -5,6 +5,8 @@ import json
 from pathlib import Path, PurePosixPath
 import re
 
+from deployment_tools import atomic_output
+
 
 class DependencyGenerator:
     def __init__(self, root: Path, rules_file: str) -> None:
@@ -168,8 +170,6 @@ class DependencyGenerator:
         path = self.root / self.rules['output']
         matches = path.exists() and path.read_text() == rendered
         if not check and not matches:
-            path.parent.mkdir(parents=True, exist_ok=True)
-            temporary = path.with_suffix('.tmp')
-            temporary.write_text(rendered)
-            temporary.replace(path)
+            with atomic_output(path) as temporary:
+                temporary.write_text(rendered)
         return matches if check else True

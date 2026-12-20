@@ -1,6 +1,5 @@
 """Test lifecycle operations in isolated source and installation directories."""
 
-import importlib.util
 import json
 import os
 from pathlib import Path
@@ -13,18 +12,8 @@ import unittest
 from types import SimpleNamespace
 from unittest.mock import Mock, patch
 
+from browser_installation import ROOT, copy_checkout, installer, load
 
-ROOT = Path(__file__).resolve().parents[1]
-
-
-def load(name, path):
-    spec = importlib.util.spec_from_file_location(name, path)
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
-
-
-installer = load('bmforge_installation', ROOT / 'scripts/install.py')
 starter = load('starter_installation', ROOT / 'templates/project/scripts/install.py')
 
 
@@ -43,13 +32,7 @@ class InstallationTests(unittest.TestCase):
         self.addCleanup(command_directory.stop)
         self.checkout = self.root / 'checkout'
         self.destination = self.root / 'installed'
-        self.checkout.mkdir()
-        for name in installer.COPY_TREES:
-            shutil.copytree(ROOT / name, self.checkout / name,
-                            ignore=shutil.ignore_patterns('__pycache__', '*.pyc'))
-        for name in (*installer.COPY_FILES, 'requirements.txt'):
-            (self.checkout / name).parent.mkdir(parents=True, exist_ok=True)
-            shutil.copy2(ROOT / name, self.checkout / name)
+        copy_checkout(self.checkout)
         self.constants = self.checkout / 'bmforge/constants/DBMForge.py'
         self.version = self.operation().metadata['VERSION']
 
@@ -134,6 +117,10 @@ class InstallationTests(unittest.TestCase):
         self.assertTrue(os.access(self.destination / 'scripts/install.sh', os.X_OK))
         self.assertFalse((self.destination / '.git').exists())
         self.assertFalse((self.destination / 'tests').exists())
+        self.assertTrue((self.checkout / 'scripts/test').is_file())
+        self.assertEqual({file.name for file in (self.destination / 'scripts').iterdir()},
+                         {'bmforge', 'check-cmdb.py', 'install.py', 'install.sh',
+                          'upgrade.sh', 'uninstall.sh', 'new-release.sh'})
 
     def test_upgrade_removes_obsolete_managed_files_and_preserves_data(self):
         old = self.checkout / 'pages/obsolete.md'
@@ -522,23 +509,26 @@ class InstallationTests(unittest.TestCase):
                 self.assertFalse(self.destination.exists())
 
     def test_real_venv_runs_with_source_checkout_unavailable(self):
-        """Create a local dummy wheel; never contact a package index or production host."""
-        requirements = self.checkout / 'requirements.txt'
+        """Import application constants and a pinned dependency on install and upgrade."""
         wheels = self.root / 'wheels'
         wheels.mkdir()
-        version = '1.0.0'
-        dist = f'forge_smoke-{version}.dist-info'
-        contents = {
-            'forge_smoke/__init__.py': 'VERSION = "1.0.0"\n',
-            f'{dist}/METADATA': f'Metadata-Version: 2.1\nName: forge-smoke\nVersion: {version}\n',
-            f'{dist}/WHEEL': 'Wheel-Version: 1.0\nGenerator: bmforge-tests\nRoot-Is-Purelib: true\nTag: py3-none-any\n',
-        }
-        with zipfile.ZipFile(wheels / f'forge_smoke-{version}-py3-none-any.whl', 'w') as archive:
-            for name, content in contents.items():
-                archive.writestr(name, content)
-            archive.writestr(f'{dist}/RECORD',
-                             ''.join(f'{name},,\n' for name in (*contents, f'{dist}/RECORD')))
-        requirements.write_text('forge-smoke==1.0.0\n')
+
+        def pin_dependency(version):
+            dist = f'forge_smoke-{version}.dist-info'
+            contents = {
+                'forge_smoke/__init__.py': f'VERSION = "{version}"\n',
+                f'{dist}/METADATA': f'Metadata-Version: 2.1\nName: forge-smoke\nVersion: {version}\n',
+                f'{dist}/WHEEL': 'Wheel-Version: 1.0\nGenerator: bmforge-tests\nRoot-Is-Purelib: true\nTag: py3-none-any\n',
+            }
+            with zipfile.ZipFile(wheels / f'forge_smoke-{version}-py3-none-any.whl', 'w') as archive:
+                for name, content in contents.items():
+                    archive.writestr(name, content)
+                archive.writestr(f'{dist}/RECORD',
+                                 ''.join(f'{name},,\n' for name in (*contents, f'{dist}/RECORD')))
+            (self.checkout / 'requirements.txt').write_text(f'forge-smoke=={version}\n')
+
+        (self.checkout / 'bmforge/__init__.py').write_text('from .constants.DBMForge import DBMForge\n')
+        pin_dependency('1.0.0')
         with patch.dict(os.environ, {'PIP_FIND_LINKS': str(wheels), 'PIP_NO_INDEX': '1',
                                      'PYTHONPATH': str(self.checkout)}), \
              patch.object(starter, 'PROJECT_NAME', 'BMForge'), \
@@ -552,19 +542,7 @@ class InstallationTests(unittest.TestCase):
             operation.apply('install', check=True)
             operation.apply('install')
             # A pinned dependency upgrade must update the production environment.
-            version = '2.0.0'
-            dist = f'forge_smoke-{version}.dist-info'
-            upgrade_contents = {
-                'forge_smoke/__init__.py': 'VERSION = "2.0.0"\n',
-                f'{dist}/METADATA': f'Metadata-Version: 2.1\nName: forge-smoke\nVersion: {version}\n',
-                f'{dist}/WHEEL': 'Wheel-Version: 1.0\nGenerator: bmforge-tests\nRoot-Is-Purelib: true\nTag: py3-none-any\n',
-            }
-            with zipfile.ZipFile(wheels / f'forge_smoke-{version}-py3-none-any.whl', 'w') as archive:
-                for name, content in upgrade_contents.items():
-                    archive.writestr(name, content)
-                archive.writestr(f'{dist}/RECORD',
-                                 ''.join(f'{name},,\n' for name in (*upgrade_contents, f'{dist}/RECORD')))
-            requirements.write_text('forge-smoke==2.0.0\n')
+            pin_dependency('2.0.0')
             operation.apply('upgrade')
             self.checkout.rename(self.root / 'checkout-gone')
             environment = starter.Installation.python_environment()
