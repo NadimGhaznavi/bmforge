@@ -135,17 +135,18 @@ unrelated executable or broken link, read-only preflight, upgrades, and command
 removal. The offline lifecycle test invokes `bmforge` through PATH with the
 source checkout unavailable and with spaces in installation and command paths.
 
-Run the browser tests with the following command.
+Preview the [test cases]({{ site.baseurl }}{% link pages/component-testing.md %})
+with `scripts/test --use-case UC-001 --list`. Run them by omitting
+`--list`. The selection check uses different values for every field.
+The database check requires the specific permission error and compares
+the complete model before and after the attempted update. The offline
+lifecycle check also compares the original and final model snapshots.
 
-```sh
-.venv/bin/python -B -m unittest discover -s tests -p 'test_browser*.py'
-```
-
-Set `BMFORGE_TEST_CONFIG` to a dedicated test database configuration to enable
-the database checks. In a desktop session, also set `BMFORGE_GUI_TEST=1` and
-run `test_browser_gui.py`. For `test_browser_lifecycle.py`, additionally set
-`BMFORGE_TEST_WHEELS` to an offline wheel directory containing the exact pinned
-requirements. Tests never provision or modify a production database.
+Set `BMFORGE_TEST_CONFIG` to a dedicated test database configuration and
+provide the configured password variable. Set `BMFORGE_GUI_TEST=1` for Qt
+and point `BMFORGE_TEST_WHEELS` at the offline runtime wheels. Missing
+prerequisites leave the corresponding cases blocked. The tests never
+provision or modify a production database.
 
 ---
 

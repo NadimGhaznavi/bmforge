@@ -29,6 +29,9 @@ Start with the activity that answers the question.
 
 ## Keep the project model useful
 
+- When the project selects `bmforge-testing`, use its cases, procedures
+  and evaluation directly. Link them from acceptance. Avoid copying
+  expectations or run results into a second record.
 - Discuss proposals read-only until authorized. Documentation permission
   covers documentation alone. Leave implementation, publication and
   deployment under the project's own authorization rules.

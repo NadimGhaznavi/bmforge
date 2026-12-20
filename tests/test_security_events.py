@@ -6,13 +6,12 @@ import importlib.util
 from io import StringIO
 import json
 import logging
-from pathlib import Path
 import re
 from threading import Barrier
 import unittest
 
+from skill_source import ROOT, manager
 
-ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "components/templates/security-events/interface/SecurityEvents.py"
 SPEC = importlib.util.spec_from_file_location("bmforge_security_events_test", SOURCE)
 module = importlib.util.module_from_spec(SPEC)
@@ -132,10 +131,6 @@ class SecurityEventTests(unittest.TestCase):
             self.events.emit("abuse")
 
     def test_manager_and_consumer_contract_keep_producer_independent(self):
-        manager_path = ROOT / "skills/bmforge/scripts/manage.py"
-        spec = importlib.util.spec_from_file_location("bmforge_manager_security_test", manager_path)
-        manager = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(manager)
         self.assertEqual(manager.SKILLS["bmforge-security-events"],
                          ("pages/component-security-events.md", ()))
         self.assertNotIn("bmforge-security-events", manager.REQUIRES)

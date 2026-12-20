@@ -15,8 +15,13 @@ BMFORGE_COMPONENT = {"id": "bmforge.installation", "spec_version": "0.2.0"}
 
 PROJECT_NAME = "BMForge"
 DEPLOYMENT_READY = True
-COPY_TREES = ("bmforge", "scripts", "templates", "pages", "model")
-COPY_FILES = ("index.md", "README.md", "CHANGELOG.md", "LICENSE", "_config.yml", "CNAME", "conf/bmforge.example.json")
+COPY_TREES = ("bmforge", "templates", "pages", "model")
+COPY_FILES = (
+    "index.md", "README.md", "CHANGELOG.md", "LICENSE", "_config.yml", "CNAME",
+    "conf/bmforge.example.json", "scripts/bmforge", "scripts/check-cmdb.py",
+    "scripts/install.py", "scripts/install.sh", "scripts/upgrade.sh",
+    "scripts/uninstall.sh", "scripts/new-release.sh",
+)
 REQUIREMENTS_FILE = "requirements.txt"
 VENV_DIR = ".venv"
 # Use the host interpreter, never an activated development checkout venv.

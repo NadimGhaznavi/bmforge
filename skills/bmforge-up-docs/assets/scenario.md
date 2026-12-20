@@ -49,6 +49,9 @@ source. Link version evidence separately. Mark missing or planned work.
 
 ## Acceptance
 
+If the project maintains a test model, link its case IDs and evaluation
+here in place of repeating their contents.
+
 | Scenario | Initial state and input | Expected outcome and invariant | Procedure or test | Result, revision and environment |
 | --- | --- | --- | --- | --- |
 | Main | Define the trigger | Define the outcome | Identify a check | Not run |

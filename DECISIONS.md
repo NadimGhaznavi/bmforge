@@ -9,6 +9,45 @@ permalink: /decisions/
 
 # BMForge decision record
 
+## 2026-12-20 — Apply one standard to the release candidate
+
+The architect asked for a clean reference project and delegated this
+iteration to Codex. Apply the same test design to the library, skills,
+desktop and release tooling. In BMForge, account for every discovered
+method. Retain full discovery so an unexpected method remains visible.
+A complete inventory still leaves the designer responsible for comparing
+assertions with the actor's need. Capture missing USDP capabilities as
+proposals in the project review before introducing tooling.
+
+Follow [release setup]({{ site.baseurl }}{% link pages/release-setup.md %})
+for the metadata checker. A missing declaration cannot distinguish an
+empty inventory from forgotten data. Require explicit `CMDB_COMPONENTS`,
+`CMDB_DATABASES` and `CMDB_NETWORK` in both BMForge and the template.
+Use `()` where there are none. Retire the exception for existing projects.
+This concerns local verification on adoption. CMDB scanning, installed
+pins and application data remain under their respective owners' control.
+
+## 2026-12-20 — Test from a project-owned model
+
+The architect delegated the testing iteration, including its design
+decisions, to Codex. Start with [Testing from use cases]({{ site.baseurl }}{% link pages/component-testing.md %})
+0.1.0. In the desktop selection test, a stale postcondition survived a
+successful run. The two records shared the value and the check never
+inspected it. Reviewing the actor's expected observations exposed the gap.
+
+Keep cases independent of the procedures and executable methods that
+exercise them. Select required cases before running a build. Leave skipped,
+missing and manual evidence visible. Keep full discovery during adoption
+so a new model cannot silently drop an existing regression. The test
+designer still has to challenge the assertions.
+
+Use the same process for the test command and the skill. BMForge consumes
+the standalone unittest template directly. Projects can keep other tools.
+Make `bmforge-testing` selectable independently while testing adoption.
+Keep the seven core pins and the existing checkpoint policy. Revisit
+baseline selection after evidence from a consuming application. No
+application imports, browser changes or release permissions follow.
+
 ## 2026-12-20 — Require a checkpoint for the reviewed release commit
 
 The architect requested a complete cleanup and verification pass before

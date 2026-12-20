@@ -39,6 +39,9 @@ review evidence belongs in the checkout, never in a distributed starter.
 2. **Design the test.** State an observable success, a refusal or failure,
    and what must remain untouched. Use the project scenario as the source
    of the expectation. Reuse the smallest applicable test procedure.
+   Use `skills/bmforge-testing/SKILL.md` and the project's test model to
+   plan and evaluate affected cases. Include the full discovery run when
+   changing shared inputs.
 3. **Implement within authorization.** Keep selection guidance in the
    catalogue, installation rules in the manager, and component behaviour
    in its contract. Update the affected starter, assets and tests together.

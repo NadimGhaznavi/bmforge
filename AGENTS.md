@@ -289,6 +289,19 @@ exact names and prerequisites. Select only what the scenario requires.
 
 ## Finish the iteration
 
+Use [BMForge Testing](skills/bmforge-testing/SKILL.md) and its
+[source contract](pages/component-testing.md) for case design and evaluation.
+Start at [the test model and iteration guide](docs/up/testing.md).
+`scripts/test --list` shows expectations without importing tests.
+Run `scripts/test --plan framework` for the testing tool or select an affected
+goal. Run `scripts/test` to reconcile the model with full discovery. Every
+BMForge method should trace to a case. Investigate extra, missing and
+blocked checks and report manual observations separately. Flag gaps in our
+USDP practice as [next-step proposals](docs/up/next-steps.md) with the
+observed example and a verifiable outcome. Keep project-specific
+cases in [tests/model.toml](tests/model.toml) and the reusable command
+in [the template](components/templates/testing/test.py).
+
 Use `bmforge-checkpoint` for a lightweight cleanup pass when requested
 after an iteration. **Before every release**, complete the full checkpoint
 from the previous release or initial approved scope. Apply authorized

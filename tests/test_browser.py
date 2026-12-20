@@ -123,8 +123,12 @@ class BrowserDatabaseTests(unittest.TestCase):
 
     def test_browser_account_cannot_update_model(self):
         import pymysql
-        with self.assertRaises(pymysql.MySQLError):
+        from pymysql.constants import ER
+        before = UseCaseDb(self.database).load('bmforge')
+        with self.assertRaises(pymysql.MySQLError) as refusal:
             self.database.execute("UPDATE project SET title = title WHERE id = %s", ('bmforge',))
+        self.assertEqual(refusal.exception.args[0], ER.TABLEACCESS_DENIED_ERROR)
+        self.assertEqual(UseCaseDb(self.database).load('bmforge'), before)
 
     def test_missing_project_and_sql_like_ids_are_not_disguised(self):
         with self.assertRaises(LookupError):

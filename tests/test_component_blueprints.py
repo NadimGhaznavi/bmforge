@@ -1,10 +1,10 @@
 """Check the contract, navigation and local component reference inventory."""
-from pathlib import Path
 import ast
 import re
 import unittest
 
-ROOT = Path(__file__).resolve().parents[1]
+from skill_source import ROOT, manager
+
 COMPONENTS = {
     "http": "bmforge.http-server",
     "zmq-contract": "bmforge.zmq-server",
@@ -17,16 +17,26 @@ class ComponentBlueprintTests(unittest.TestCase):
     def test_specs_have_unique_versioned_identities(self):
         home = (ROOT / "pages/technical-reference.md").read_text()
         guide = (ROOT / "pages/component-blueprints.md").read_text()
+        owners = {}
+        for skill, (source, _) in manager.SKILLS.items():
+            if source is None:
+                continue
+            with self.subTest(skill=skill):
+                body = (ROOT / source).read_text()
+                self.assertIn(source, home)
+                self.assertIn(source, guide)
+                identities = re.findall(r'(?m)^component_id: "(bmforge[.][a-z0-9-]+)"$', body)
+                self.assertEqual(len(identities), 1)
+                identity = identities[0]
+                self.assertNotIn(identity, owners, owners.get(identity))
+                owners[identity] = source
+                self.assertRegex(manager.spec_version(ROOT, skill), r"^\d+\.\d+\.\d+$")
+                self.assertRegex(body, r'(?m)^spec_status: "(draft|published)"$')
+                self.assertIn("## Approved runtime modules", body)
+                self.assertIn("## Acceptance checks", body)
         for name, component_id in COMPONENTS.items():
-            path = ROOT / f"pages/component-{name}.md"
-            self.assertTrue(path.is_file(), path)
-            body = path.read_text()
-            self.assertIn(f"pages/component-{name}.md", home)
-            self.assertIn(f"pages/component-{name}.md", guide)
-            self.assertIn(f'component_id: "{component_id}"', body)
-            self.assertRegex(body, r'(?m)^spec_version: "\d+\.\d+\.\d+"$')
-            self.assertRegex(body, r'(?m)^spec_status: "(draft|published)"$')
-            self.assertIn("## Acceptance checks", body)
+            self.assertEqual(owners[component_id], f"pages/component-{name}.md")
+            body = (ROOT / owners[component_id]).read_text()
             self.assertIn("components/reference/bmgeoip/", body)
             self.assertIn(f'spec_version: "{VERSIONS[name]}"', body)
             self.assertIn("pages/health-checks.md", body)
@@ -139,7 +149,7 @@ class ComponentBlueprintTests(unittest.TestCase):
                      "mycount/entity/Visit.py"):
             self.assertTrue((ROOT / "components/reference/mycount" / path).is_file(), path)
 
-    def test_zmq_rejects_bad_unicode_without_worker_failure(self):
+    def test_zmq_contract_requires_recovery_after_invalid_unicode(self):
         spec = (ROOT / "pages/component-zmq-contract.md").read_text()
         self.assertIn("lone UTF-16 surrogates", spec)
         self.assertIn("same server", spec)

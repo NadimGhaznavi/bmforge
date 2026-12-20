@@ -16,6 +16,7 @@ for implementation. BMForge has no place in the application's runtime.
 | Start a new repository, attach to an existing one, add a component or create scenarios | [Project setup](references/setup.md) |
 | Verify a project's files or check for updates | [Project checks](references/setup.md#project-checks) |
 | Inspect the global installation or review a change to BMForge skills | [Skill maintenance](references/maintenance.md) |
+| Plan or evaluate tests | Use the project's `bmforge-testing` skill where selected. Link the observations to the affected goals. |
 | Check completed work or prepare a release | Use `bmforge-checkpoint` for optional iteration cleanup and the mandatory release checkpoint. Follow the project's release review and approval rules. |
 | Change application behaviour | Follow project instructions and the relevant local skills. If present, use `bmforge-up-docs` to trace the scenario in both directions. |
 
@@ -54,6 +55,7 @@ Never select everything by default or add an implicit prerequisite.
 
 | Skill | Responsibility | Requires |
 | --- | --- | --- |
+| `bmforge-testing` | USDP test cases, procedures, execution and evaluation | |
 | `bmforge-http` | HTTP API or user interface | |
 | `bmforge-timeline` | Editable vis-timeline objects | `bmforge-http` |
 | `bmforge-zmq` | ZeroMQ request and reply over TCP or local IPC | |

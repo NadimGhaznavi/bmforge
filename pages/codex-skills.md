@@ -68,6 +68,14 @@ alone, then authorize `python3 .agents/bmforge/manage.py docs --project .`
 to create missing pages from local pins. Edit the project copies, keeping
 the pinned templates intact.
 
+### Plan and evaluate tests
+
+Select [`bmforge-testing`]({{ site.baseurl }}{% link pages/component-testing.md %})
+independently. Try “Use `$bmforge-testing` to identify a defect that our
+existing checks could miss. Show me the smallest case that would catch it.”
+It includes a worked test model, an evaluation starter and an optional
+unittest command. Attaching it leaves the project's tests and tools intact.
+
 ## 5. Check the finished work
 
 After an iteration you can ask, “Use `$bmforge-checkpoint` to review this

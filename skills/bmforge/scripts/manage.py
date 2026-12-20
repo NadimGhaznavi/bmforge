@@ -47,6 +47,7 @@ SKILLS = {
     "bmforge-credentials": ("pages/component-credentials.md", ()),
     "bmforge-up-docs": ("pages/component-up-docs.md", ()),
     "bmforge-checkpoint": ("pages/component-checkpoint.md", ()),
+    "bmforge-testing": ("pages/component-testing.md", ()),
     "bmforge-http": ("pages/component-http.md", (
         "components/reference/bmgeoip/bmgeoip/server/BMGeoIPServer.py",
         "components/reference/bmgeoip/bmgeoip/server/BMGeoIPHandler.py",
@@ -191,6 +192,12 @@ SKILL_FILES = {
     "bmforge-credentials": CREDENTIAL_FILES,
     "bmforge-up-docs": UP_FILES,
     "bmforge-checkpoint": {"agents/openai.yaml": "skills/bmforge-checkpoint/agents/openai.yaml"},
+    "bmforge-testing": {
+        "agents/openai.yaml": "skills/bmforge-testing/agents/openai.yaml",
+        "assets/test": "components/templates/testing/test.py",
+        "assets/model.toml": "skills/bmforge-testing/assets/model.toml",
+        "assets/review.md": "skills/bmforge-testing/assets/review.md",
+    },
     "bmforge-db-server": {"assets/DbMgr.py": DB_TEMPLATE},
     "bmforge-git": {"assets/Git.py": GIT_TEMPLATE},
     "bmforge-gif-animation": {"assets/GIFAnimation.py": GIF_TEMPLATE},

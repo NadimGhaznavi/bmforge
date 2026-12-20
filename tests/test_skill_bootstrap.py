@@ -1,6 +1,5 @@
 """Bootstrap tests use only local Git repositories, never remote GitHub or an app."""
 
-import importlib.util
 import json
 import os
 from pathlib import Path
@@ -12,11 +11,7 @@ from types import SimpleNamespace
 import unittest
 from unittest import mock
 
-ROOT = Path(__file__).resolve().parents[1]
-MANAGER = ROOT / "skills/bmforge/scripts/manage.py"
-SPEC = importlib.util.spec_from_file_location("bmforge_skill_manager", MANAGER)
-module = importlib.util.module_from_spec(SPEC)
-SPEC.loader.exec_module(module)
+from skill_source import MANAGER, ROOT, copy_skill_source, manager as module
 
 
 def command(*args, cwd=None, env=None):
@@ -152,35 +147,7 @@ class SkillBootstrapTests(unittest.TestCase):
         git(self.source, "config", "user.name", "BMForge Test")
         git(self.source, "config", "user.email", "test@example.invalid")
         git(self.project, "init", "-q")
-        for name in module.SKILLS:
-            folder = self.source / "skills" / name
-            folder.mkdir(parents=True)
-            original = ROOT / "skills" / name / "SKILL.md"
-            (folder / "SKILL.md").write_bytes(original.read_bytes())
-            (folder / "assets").mkdir()
-            shutil.copyfile(original.parent / "assets/up.md", folder / "assets/up.md")
-        self.entry = self.source / "skills/bmforge"
-        shutil.copytree(ROOT / "skills/bmforge", self.entry,
-                        ignore=shutil.ignore_patterns("__pycache__"))
-        for common in (*module.COMMON, module.HEALTH, *module.RELEASE_GUIDES,
-                       *module.INSTALLATION_GUIDES, *module.GITHUB_PAGES_GUIDES):
-            path = self.source / common
-            path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_text(f"# {path.name}\n")
-        assets = {source for files in module.SKILL_FILES.values() for source in files.values()}
-        for original in assets:
-            path = self.source / original
-            path.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(ROOT / original, path)
-        for name, (spec, references) in module.SKILLS.items():
-            if spec:
-                path = self.source / spec
-                path.parent.mkdir(parents=True, exist_ok=True)
-                path.write_text(f'---\nspec_version: "0.1.0"\n---\n# {name}\n')
-            for original in references:
-                path = self.source / original
-                path.parent.mkdir(parents=True, exist_ok=True)
-                path.write_text(f"# Frozen reference: {original}\n")
+        self.entry = copy_skill_source(self.source)
         self.commit_source()
 
     def commit_source(self):
@@ -228,7 +195,8 @@ class SkillBootstrapTests(unittest.TestCase):
         (self.entry / "SKILL.md").write_text("Work in progress")
         result = self.check_entry(installed, target)
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual(json.loads(result.stdout)["commit"], target)
+        self.assertEqual(json.loads(result.stdout), {
+            "commit": target, "installed": str(installed), "missing": [], "changed": [], "extra": []})
         self.assertEqual(json.loads(self.check_entry(installed).stdout)["changed"], ["SKILL.md"])
 
         (installed / "binary data").write_bytes(b"\xff\x00")
@@ -246,17 +214,23 @@ class SkillBootstrapTests(unittest.TestCase):
 
     def test_entry_comparison_distinguishes_unavailable_evidence_from_differences(self):
         installed = self.source.parent / "absent"
-        self.assertEqual(self.check_entry(installed).returncode, 2)
+
+        def unavailable(reason, revision="HEAD"):
+            result = self.check_entry(installed, revision)
+            self.assertEqual(result.returncode, 2)
+            self.assertIn(reason, result.stderr)
+            self.assertEqual(result.stdout, "")
+
+        unavailable("Missing or invalid installed skill")
         self.assertFalse(installed.exists())
         shutil.copytree(self.entry, installed)
-        self.assertEqual(self.check_entry(installed, "unknown-tag").returncode, 2)
+        unavailable("Git rev-parse failed", "unknown-tag")
         (installed / "link").symlink_to(self.entry)
-        result = self.check_entry(installed)
-        self.assertEqual(result.returncode, 2)
-        self.assertIn("Symlinks", result.stderr)
+        unavailable("Symlinks")
+        (installed / "link").unlink()
         (self.entry / "scripts/manage.py").unlink()
         self.commit_source()
-        self.assertIn("Incomplete BMForge entry point", self.check_entry(installed).stderr)
+        unavailable("Incomplete BMForge entry point")
 
     def test_implementation_gate_is_in_entry_point_and_bootstrapped_guidance(self):
         self.bootstrap("")
@@ -335,6 +309,39 @@ class SkillBootstrapTests(unittest.TestCase):
         self.assertEqual(self.run_manager("docs").returncode, 0)
         self.assertEqual(page.read_text(), "Local review evidence")
         self.assertEqual(release.read_text(), "owner release process\n")
+
+    def test_testing_attaches_independently_and_runs_offline(self):
+        for path in ("AGENTS.md", "scripts/new-release.sh", "scripts/test", "tests/test_existing.py"):
+            file = self.project / path
+            file.parent.mkdir(exist_ok=True)
+            file.write_text("# Owner policy\n")
+        self.initial_commit()
+        before = git(self.project, "show-ref")
+        result = self.run_manager("attach", "--components", "bmforge-testing")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        pins = json.loads((self.project / module.LOCK).read_text())["skills"]
+        self.assertEqual(set(pins), {"bmforge-testing"})
+        self.assertEqual(git(self.project, "diff", "HEAD"), "")
+        self.assertEqual(git(self.project, "show-ref"), before)
+        self.assertFalse((self.project / "docs").exists())
+        self.assertFalse((self.project / "tests/model.toml").exists())
+        self.source.rename(self.source.with_name("offline"))
+        assets = self.project / ".agents/skills/bmforge-testing/assets"
+        runner = shutil.copyfile(assets / "test", self.project / "scripts/evaluate")
+        shutil.copyfile(assets / "model.toml", self.project / "tests/model.toml")
+        result = command("python3", "-B", runner, "--list", cwd=self.project)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("TC-07-02", result.stdout)
+        (self.project / "tests/test_schedule.py").write_text(
+            "import unittest\nclass ScheduleTests(unittest.TestCase):\n"
+            "    def test_departure_before_save(self): self.skipTest('No schedule')\n")
+        result = command("python3", "-B", runner, "--regression", cwd=self.project)
+        self.assertEqual(result.returncode, 2, result.stderr)
+        self.assertIn("BLOCKED  TC-07-02", result.stdout)
+        self.assertIn("No schedule", result.stdout)
+        self.assertEqual(self.run_manager("verify").returncode, 0)
+        (assets / "test").write_text("modified pin")
+        self.assertEqual(self.run_manager("verify").returncode, 1)
 
     def test_changelog_policy_is_in_generated_guidance_and_pinned_reference(self):
         self.bootstrap("")
@@ -578,11 +585,11 @@ class SkillBootstrapTests(unittest.TestCase):
         self.bootstrap()
         local = self.project / ".agents/skills/bmforge-db-server/references/specification.md"
         first = local.read_bytes()
-        (self.source / "pages/component-db-server.md").write_text('---\nspec_version: "0.2.0"\n---\nChanged!\n')
+        (self.source / "pages/component-db-server.md").write_text('---\nspec_version: "0.7.0"\n---\nChanged!\n')
         self.commit_source()
         result = self.run_manager("check")
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertIn("UPDATE AVAILABLE bmforge-db-server: installed 0.1.0, available 0.2.0", result.stdout)
+        self.assertIn("UPDATE AVAILABLE bmforge-db-server: installed 0.6.0, available 0.7.0", result.stdout)
         self.assertIn("No updates were applied", result.stdout)
         self.assertEqual(local.read_bytes(), first)
 
@@ -758,14 +765,14 @@ class SkillBootstrapTests(unittest.TestCase):
         installed = self.project / ".agents/skills/bmforge-nftables"
         self.assertEqual((installed / "references/specification.md").read_bytes(),
                          (self.source / "pages/component-nftables.md").read_bytes())
-        self.assertEqual(lock["skills"]["bmforge-nftables"]["spec_version"], "0.1.0")
+        self.assertEqual(lock["skills"]["bmforge-nftables"]["spec_version"], "0.2.0")
         self.assertEqual(self.run_manager("check").returncode, 0)
 
     def test_security_event_producer_bootstraps_without_enforcement_skills(self):
         self.bootstrap("bmforge-security-events")
         lock = json.loads((self.project / module.LOCK).read_text())
         self.assertEqual(set(lock["skills"]), {*module.BASE_SKILLS, "bmforge-security-events"})
-        self.assertEqual(lock["skills"]["bmforge-security-events"]["spec_version"], "0.1.0")
+        self.assertEqual(lock["skills"]["bmforge-security-events"]["spec_version"], "0.1.1")
         installed = self.project / ".agents/skills/bmforge-security-events"
         self.assertEqual((installed / "assets/SecurityEvents.py").read_bytes(),
                          (self.source / module.SECURITY_EVENTS_TEMPLATE).read_bytes())
@@ -891,17 +898,28 @@ class SkillBootstrapTests(unittest.TestCase):
         self.assertEqual(self.run_manager("check").returncode, 0)
 
     def test_attach_preserves_established_project_and_supports_add_check(self):
-        (self.project / "AGENTS.md").write_text("R3el's own coding guidance\n")
-        (self.project / "CHANGELOG.md").write_text("Established application history\n")
-        (self.project / "scripts").mkdir()
-        (self.project / "scripts/release.sh").write_text("original release\n")
-        other_skill = self.project / ".agents/skills/other-agent"
-        other_skill.mkdir(parents=True)
-        (other_skill / "SKILL.md").write_text("Third-party skill\n")
-        git(self.project, "add", ".")
-        git(self.project, "-c", "user.name=BMForge Test", "-c", "user.email=test@example.invalid",
-            "commit", "-qm", "Existing project")
-        old_head = git(self.project, "rev-parse", "HEAD")
+        owner_files = {
+            "app.py": "print('existing application')\n",
+            "AGENTS.md": "Owner instructions\n",
+            "CHANGELOG.md": "Established history\n",
+            "scripts/release.sh": "original release\n",
+            ".agents/skills/other-agent/SKILL.md": "Third-party skill\n",
+        }
+        for path, content in owner_files.items():
+            target = self.project / path
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_text(content)
+        self.initial_commit()
+        refs = git(self.project, "show-ref")
+        draft = self.project / "app.py"
+        draft.write_text("print('work in progress')\n")
+        edits = git(self.project, "diff", "HEAD")
+
+        def assert_owner_work_intact():
+            self.assertEqual(git(self.project, "diff", "HEAD"), edits)
+            self.assertEqual(git(self.project, "show-ref"), refs)
+            self.assertFalse((self.project / "scripts/new-release.sh").exists())
+            self.assertFalse((self.project / ".agents/skills/bmforge-project").exists())
 
         result = self.run_manager("attach", "--components", "bmforge-rca")
         self.assertEqual(result.returncode, 0, result.stderr)
@@ -912,13 +930,7 @@ class SkillBootstrapTests(unittest.TestCase):
         self.assertEqual(len(lock["source_commit"]), 40)
         self.assertTrue((self.project / module.MANAGER).is_file())
         self.assertTrue((self.project / ".agents/skills/bmforge-rca/SKILL.md").is_file())
-        self.assertEqual((self.project / "AGENTS.md").read_text(), "R3el's own coding guidance\n")
-        self.assertEqual((self.project / "CHANGELOG.md").read_text(), "Established application history\n")
-        self.assertEqual((self.project / "scripts/release.sh").read_text(), "original release\n")
-        self.assertEqual((other_skill / "SKILL.md").read_text(), "Third-party skill\n")
-        self.assertFalse((self.project / "scripts/new-release.sh").exists())
-        self.assertFalse((self.project / ".agents/skills/bmforge-project").exists())
-        self.assertEqual(git(self.project, "rev-parse", "HEAD"), old_head)
+        assert_owner_work_intact()
         self.assertEqual(self.run_manager("check").returncode, 0)
 
         added = self.run_manager("add", "--components", "bmforge-zmq")
@@ -926,6 +938,7 @@ class SkillBootstrapTests(unittest.TestCase):
         self.assertEqual(set(json.loads((self.project / module.LOCK).read_text())["skills"]),
                          {"bmforge-rca", "bmforge-zmq"})
         self.assertEqual(self.run_manager("check").returncode, 0)
+        assert_owner_work_intact()
         branches = self.run_manager("setup-branches", "--dry-run")
         self.assertEqual(branches.returncode, 2)
         self.assertIn("not attached repositories", branches.stderr)
@@ -1295,7 +1308,7 @@ class SkillBootstrapTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         lock = json.loads((self.project / module.LOCK).read_text())
         self.assertEqual(set(lock["skills"]), {"bmforge-containerization"})
-        self.assertEqual(lock["skills"]["bmforge-containerization"]["spec_version"], "0.1.0")
+        self.assertEqual(lock["skills"]["bmforge-containerization"]["spec_version"], "0.3.0")
         self.assertEqual(agents.read_text(), "Keep my workspace rules")
         self.assertFalse((self.project / "scripts").exists())
         folder = self.project / ".agents/skills/bmforge-containerization"

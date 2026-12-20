@@ -69,10 +69,17 @@ class MetadataTests(unittest.TestCase):
                 values = checker.validate(source, 'AcmeApp', CONSTANTS)
                 self.assertEqual(values['CMDB_TYPE'], classification)
 
-    def test_network_literals_and_legacy_omission(self):
+    def test_inventory_requires_explicit_declarations(self):
+        checker.validate(self.source, 'AcmeApp', CONSTANTS)
+        for field in ('CMDB_COMPONENTS', 'CMDB_DATABASES', 'CMDB_NETWORK'):
+            with self.subTest(missing=field):
+                source = '\n'.join(line for line in self.source.splitlines()
+                                   if not line.strip().startswith(field))
+                with self.assertRaisesRegex(ValueError, field):
+                    checker.validate(source, 'AcmeApp', CONSTANTS)
+
+    def test_network_literals(self):
         declaration = 'CMDB_NETWORK: Final[tuple[tuple[str, str, int], ...]] = ()'
-        source = self.source.replace(declaration, '')
-        checker.validate(source, 'AcmeApp', CONSTANTS)
         source = self.source.replace(declaration, 'CMDB_NETWORK = (("http", "0.0.0.0", 18080), ("backend", "127.0.0.1", 18081))')
         checker.validate('raise RuntimeError("never run")\n' + source, 'AcmeApp', CONSTANTS)
         # Confirm both the release template and installed project's checker agree.

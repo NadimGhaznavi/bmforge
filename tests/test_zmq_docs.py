@@ -1,19 +1,19 @@
 """Smoke checks for the ZeroMQ documentation/skill contract split."""
 
-from pathlib import Path
 import unittest
 from xml.etree import ElementTree
 
-ROOT = Path(__file__).resolve().parents[1]
+from skill_source import ROOT, manager
+
 
 
 class ZeroMQDocumentationTest(unittest.TestCase):
     def test_machine_contract_is_still_authoritative(self):
-        manager = (ROOT / "skills/bmforge/scripts/manage.py").read_text()
         contract = (ROOT / "pages/component-zmq-contract.md").read_text()
         overview = (ROOT / "pages/component-zmq.md").read_text()
 
-        self.assertIn('"bmforge-zmq": ("pages/component-zmq-contract.md"', manager)
+        bundle = manager.bundle(ROOT, "bmforge-zmq")
+        self.assertEqual(bundle["references/specification.md"].decode(), contract)
         for required in ('component_id: "bmforge.zmq-server"',
                          'spec_version: "0.4.0"',
                          "## Approved runtime modules",

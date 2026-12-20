@@ -1,0 +1,1392 @@
+# Decision sources and environment: docs/up/testing.md.
+# Run scripts/test without a selector for the whole project.
+[plans]
+iteration = [
+  "TC-UC-001-02", "TC-UC-001-03", "TC-UC-001-05", "TC-DB-03",
+  "TC-SK-01-01", "TC-SK-02-01", "TC-SK-02-02", "TC-SK-03-04",
+  "TC-INS-06", "TC-META-02", "TC-SK-04-02", "TC-SK-04-03",
+  "TC-TF-02", "TC-TF-03", "TC-TF-04", "TC-TF-05", "TC-TF-06", "TC-TF-07", "TC-TF-08",
+]
+regression = [
+  "TC-UC-001-02", "TC-UC-001-03", "TC-SK-02-01", "TC-SK-02-02",
+  "TC-TF-04", "TC-TF-05", "TC-DB-03", "TC-SK-03-04", "TC-INS-06", "TC-SK-04-02",
+]
+framework = ["TC-TF-02", "TC-TF-03", "TC-TF-04", "TC-TF-05", "TC-TF-06", "TC-TF-07", "TC-TF-08"]
+
+# Desktop draft, model/bmforge.sql. The application model remains human-owned.
+[cases.TC-UC-001-01]
+goal = "UC-001"
+level = "unit"
+given = "Load three cases with ordered steps for the first and last only."
+expect = "Steps stay in order and belong to their own case. The middle flow stays empty."
+via = ["group-steps"]
+
+[cases.TC-UC-001-02]
+goal = "UC-001"
+level = "system"
+given = "Select a second case by keyboard. Every detail differs and the goal includes markup."
+expect = "The selection, title, actor, goal, precondition, ordered flow and postcondition match the second case. Markup stays inert."
+via = ["navigate"]
+
+[cases.TC-UC-001-03]
+goal = "UC-001"
+level = "integration"
+given = "Read the disposable project with its browser login, attempt an update, then reload."
+expect = "MariaDB denies table access for the update. The same model remains readable and unchanged."
+via = ["load", "refuse-write"]
+
+[cases.TC-UC-001-04]
+goal = "UC-001"
+level = "integration"
+given = "Look up an absent project with SQL-like text, then request the real project."
+expect = "Lookup fails visibly. No substitute data is shown and the real project is still available."
+via = ["load", "missing-project"]
+
+[cases.TC-UC-001-05]
+goal = "UC-001"
+level = "acceptance"
+given = "Install offline, repeat, upgrade with a bad database then a valid one, run without the checkout and uninstall twice."
+expect = "A failed upgrade preserves the previous marker. The installed command reads the model. Removal preserves the external project and settings."
+via = ["lifecycle"]
+
+[procedures.group-steps]
+steps = "Supply controlled query rows and inspect each resulting flow."
+checks = ["test_browser.BrowserBoundaryTests.test_flow_steps_stay_ordered_and_belong_to_their_use_case"]
+
+[procedures.navigate]
+steps = "Enable BMFORGE_GUI_TEST=1 in Qt. Add an in-memory record, press Space, inspect rendered fields, verify narrow layout and close the window."
+checks = ["test_browser_gui.BrowserGuiTests.test_local_diagram_and_read_only_use_case_navigation"]
+
+[procedures.load]
+steps = "Use BMFORGE_TEST_CONFIG for a disposable model. Inspect the snapshot, connection and collation. Close the connection."
+checks = ["test_browser.BrowserDatabaseTests.test_real_model_load_and_database_charset"]
+
+[procedures.refuse-write]
+steps = "On the isolated account compare reads around a no-op UPDATE and inspect the server error code."
+checks = ["test_browser.BrowserDatabaseTests.test_browser_account_cannot_update_model"]
+
+[procedures.missing-project]
+steps = "Use the same isolated model to request two project IDs through the domain interface."
+checks = ["test_browser.BrowserDatabaseTests.test_missing_project_and_sql_like_ids_are_not_disguised"]
+
+[procedures.lifecycle]
+steps = "Provide BMFORGE_TEST_CONFIG and BMFORGE_TEST_WHEELS. Rehearse the installed command and inspect ownership in temporary directories."
+checks = ["test_browser_lifecycle.BrowserLifecycleTests.test_real_install_upgrade_failure_and_uninstall_preserve_model"]
+
+# Skills project, docs/up/SK-02.md.
+[cases.TC-SK-02-01]
+goal = "SK-02"
+level = "system"
+given = "Compare a matching entry point and then a modified installation with the same older commit."
+expect = "Exit 0 with empty differences then 1 with exact missing, changed and extra paths. Neither copy is repaired or executed."
+via = ["compare-entry"]
+
+[cases.TC-SK-02-02]
+goal = "SK-02"
+level = "system"
+given = "Select an absent installation, unknown tag, symlink or incomplete target."
+expect = "Exit 2 explains unavailable evidence. No comparison is invented and no installation is created."
+via = ["unavailable-entry"]
+
+[procedures.compare-entry]
+steps = "Use a disposable Git history and execution sentinel. Call check-entry and compare the report and both trees."
+checks = ["test_skill_bootstrap.SkillBootstrapTests.test_entry_comparison_reads_the_named_commit_and_never_runs_or_repairs_files"]
+
+[procedures.unavailable-entry]
+steps = "Break each input in an isolated project and observe check-entry diagnostics and preserved state."
+checks = ["test_skill_bootstrap.SkillBootstrapTests.test_entry_comparison_distinguishes_unavailable_evidence_from_differences"]
+
+# Testing framework, docs/up/testing.md. TF-01 is evaluated by design review.
+[cases.TC-TF-02]
+goal = "TF-02"
+level = "system"
+given = "Preview a named plan and request malformed or unknown selections."
+expect = "Listing identifies the cases and procedures. Bad input stops before importing any test."
+via = ["preview"]
+
+[cases.TC-TF-03]
+goal = "TF-03"
+level = "integration"
+given = "Two cases share a procedure and one has an additional check."
+expect = "All required methods run once and every result reaches the right case."
+via = ["reuse"]
+
+[cases.TC-TF-04]
+goal = "TF-04"
+level = "system"
+given = "Select a case, use case, level or regression plan with unrelated tests present."
+expect = "Only selected checks run. The working tree and environment are identified."
+via = ["select"]
+
+[cases.TC-TF-05]
+goal = "TF-05"
+level = "system"
+given = "Skip or lose a required check, mark an expected failure or leave a manual step open."
+expect = "The command returns 2 and preserves independent results. No incomplete case passes."
+via = ["gaps"]
+
+[cases.TC-TF-06]
+goal = "TF-06"
+level = "system"
+given = "Break a shared check, then repair the fixture and rerun the same plan."
+expect = "Both affected cases identify the failed method and return 1. The same expectations pass after repair."
+via = ["trace"]
+
+[cases.TC-TF-07]
+goal = "TF-07"
+level = "system"
+given = "An existing failing method has no case in the current plan."
+expect = "Full discovery includes the additional method and fails. The report distinguishes it from modeled cases."
+via = ["discover"]
+
+[cases.TC-TF-08]
+goal = "TF-08"
+level = "acceptance"
+given = "Attach testing alone, then exercise an edited project copy offline."
+expect = "Owner files and release tooling survive. The copy runs independently and pin drift is detected."
+via = ["attach"]
+
+[procedures.preview]
+steps = "List and reject selections in a disposable project with an import sentinel."
+checks = ["test_testing.TestCommandTests.test_preview_and_invalid_requests_do_not_import_tests"]
+
+[procedures.reuse]
+steps = "Inspect an independent execution log in the disposable project."
+checks = ["test_testing.TestCommandTests.test_shared_methods_run_once"]
+
+[procedures.select]
+steps = "Compare each selected run with a predetermined set of check IDs."
+checks = ["test_testing.TestCommandTests.test_selection_is_explicit_and_reports_revision"]
+
+[procedures.gaps]
+steps = "Remove or skip a method and withhold manual evidence in independent projects."
+checks = ["test_testing.TestCommandTests.test_missing_and_skipped_evidence",
+          "test_testing.TestCommandTests.test_manual_work_cannot_pass"]
+
+[procedures.trace]
+steps = "Prime the old bytecode, inject an equal-size fault at the same timestamp and compare the failure and repaired run against an unchanged model."
+checks = ["test_testing.TestCommandTests.test_failure_and_repair"]
+
+[procedures.discover]
+steps = "Compare a focused plan and full discovery against identical files."
+checks = ["test_testing.TestCommandTests.test_full_discovery_keeps_unmapped_tests"]
+
+[procedures.attach]
+steps = "Install from a temporary Git history. Check the delivered command and verify the local pin offline."
+checks = ["test_skill_bootstrap.SkillBootstrapTests.test_testing_attaches_independently_and_runs_offline"]
+
+# Browser startup and presentation
+
+[cases.TC-UC-001-06]
+goal = "UC-001"
+level = "unit"
+given = "Render Unicode and markup with a complete bundle, then remove the renderer."
+expect = "The page preserves the exact data as inert text and supplies every English message. Missing assets prevent display."
+via = ["render-text"]
+
+[procedures.render-text]
+steps = "Decode the embedded model, compare message keys and request a missing script."
+checks = [
+  "test_browser.BrowserBoundaryTests.test_application_data_is_inert_and_unicode_round_trips",
+  "test_browser.BrowserBoundaryTests.test_english_catalogue_matches_message_keys",
+  "test_browser.BrowserBoundaryTests.test_missing_required_renderer_fails_visibly",
+]
+
+[cases.TC-UC-001-07]
+goal = "UC-001"
+level = "integration"
+given = "Open a project with missing credentials or inconsistent connection settings."
+expect = "The browser rejects invalid settings and accepts an explicit configuration with the canonical database and localization interfaces."
+via = ["configure-browser"]
+
+[procedures.configure-browser]
+steps = "Vary a temporary configuration and environment. Compare the browser modules with their templates."
+checks = [
+  "test_browser.BrowserBoundaryTests.test_required_template_copies_are_unchanged",
+  "test_browser.BrowserBoundaryTests.test_configuration_requires_explicit_secrets_and_valid_external_values",
+]
+
+
+# Maintaining the catalogue and its packaged contracts
+
+[cases.TC-SK-01-01]
+goal = "SK-01"
+level = "integration"
+given = "A maintainer offers the catalogue through a single entry point."
+expect = "Every selectable skill has the advertised prerequisites and starter. Every packaged contract has a unique identity, version, module policy and acceptance checks."
+via = ["catalogue"]
+
+[procedures.catalogue]
+steps = "Compare the selection tables with the manager, read the actual bundles and initialize a project with all options."
+checks = [
+  "test_component_blueprints.ComponentBlueprintTests.test_specs_have_unique_versioned_identities",
+  "test_skill_bootstrap.SkillCatalogueTests.test_selection_guide_and_packaged_skills_agree",
+  "test_skill_bootstrap.SkillBootstrapTests.test_single_user_entry_point_is_bmforge",
+  "test_skill_bootstrap.SkillBootstrapTests.test_full_catalog_installable",
+]
+
+[cases.TC-SK-01-02]
+goal = "SK-01"
+level = "unit"
+given = "A contributor follows the project overview to the contract and frozen examples."
+expect = "The navigation resolves locally and the guidance identifies the governing rules and available snapshots."
+via = ["reference-links"]
+
+[procedures.reference-links]
+steps = "Resolve site links and inspect the local reference files and agent instructions."
+checks = [
+  "test_component_blueprints.ComponentBlueprintTests.test_homepage_jekyll_links_resolve_locally",
+  "test_component_blueprints.ComponentBlueprintTests.test_contract_docs_and_agent_instructions_exist",
+  "test_component_blueprints.ComponentBlueprintTests.test_reference_snapshots_are_local",
+]
+
+[cases.TC-SK-01-03]
+goal = "SK-01"
+level = "unit"
+given = "A service developer needs to place a database health check."
+expect = "Contracts specify approved imports and separate generic database access from domain SQL. Health goes through the application."
+via = ["service-boundaries"]
+
+[procedures.service-boundaries]
+steps = "Inspect the HTTP, ZeroMQ and database module lists, role examples and health contract."
+checks = [
+  "test_component_blueprints.ComponentBlueprintTests.test_approved_module_inventory_is_explicit",
+  "test_component_blueprints.ComponentBlueprintTests.test_health_contract_is_app_mediated",
+  "test_component_blueprints.ComponentBlueprintTests.test_canonical_db_manager_and_classifications",
+]
+
+[cases.TC-SK-01-04]
+goal = "SK-01"
+level = "integration"
+given = "An owner inspects database and gateway packages offline before adoption."
+expect = "The contracts, markers and examples reach the intended pins. The public route example is inactive."
+via = ["package-sources"]
+
+[procedures.package-sources]
+steps = "Read packaged versions, parse the handoff and compare resources with repository inputs."
+checks = [
+  "test_skill_bootstrap.DatabaseBundleTests.test_current_database_specs_and_packaged_implementations_agree",
+  "test_skill_bootstrap.GatewayBundleTests.test_bmcyber_registration_matches_the_inactive_v1_contract",
+  "test_skill_bootstrap.GatewayBundleTests.test_real_gateway_contracts_are_packaged_and_discoverable",
+]
+
+[cases.TC-SK-01-05]
+goal = "SK-01"
+level = "integration"
+given = "An owner starts a project with the baseline installation skill."
+expect = "The baseline supplies a versioned installer with approved imports, role and runtime checks and unchanged reference material."
+via = ["installer-standard"]
+
+[procedures.installer-standard]
+steps = "Compare the manager bundle, installer, contract and frozen examples."
+checks = [
+  "test_installation_contract.InstallationContractTests.test_installation_is_baseline_and_component_is_versioned",
+  "test_installation_contract.InstallationContractTests.test_canonical_install_helper_keeps_approved_imports_and_marker",
+  "test_installation_contract.InstallationContractTests.test_devlog_examples_are_frozen_unchanged",
+  "test_installation_contract.InstallationContractTests.test_role_specific_command_preflight_is_required",
+  "test_installation_contract.InstallationContractTests.test_python_runtime_isolation_is_an_installation_standard",
+  "test_installation_contract.InstallationContractTests.test_baseline_skill_bundles_spec_and_reference",
+]
+
+[cases.TC-HTTP-01]
+goal = "bmforge.http-server"
+level = "unit"
+given = "A designer chooses the HTML guidance for a human-facing service."
+expect = "The guidance identifies the dark theme, contrast, keyboard and mobile requirements and their pinned example."
+via = ["presentation-contract"]
+
+[procedures.presentation-contract]
+steps = "Compare the specification and skill with local HTML and stylesheet features."
+checks = [
+  "test_component_blueprints.ComponentBlueprintTests.test_http_gui_dark_style_contract_and_bmdynip_references",
+]
+
+[cases.TC-ZMQ-01]
+goal = "bmforge.zmq-server"
+level = "unit"
+given = "An implementer follows the architecture diagrams to the message contract."
+expect = "The normative contract covers malformed Unicode and continued service. The architecture view links each layer to source and the diagrams include accessible titles and descriptions."
+via = ["message-contract"]
+
+[procedures.message-contract]
+steps = "Read the contract and skill, follow source links and parse the SVGs."
+checks = [
+  "test_component_blueprints.ComponentBlueprintTests.test_zmq_contract_requires_recovery_after_invalid_unicode",
+  "test_zmq_docs.ZeroMQDocumentationTest.test_machine_contract_is_still_authoritative",
+  "test_zmq_docs.ZeroMQDocumentationTest.test_architecture_view_has_each_layer_and_source_links",
+  "test_zmq_docs.ZeroMQDocumentationTest.test_diagrams_are_valid_accessible_svg",
+]
+
+[cases.TC-VIS-01]
+goal = "bmforge.visualization"
+level = "unit"
+given = "A project selects a pinned display library."
+expect = "The guidance names the approved versions and resolves to the corresponding frozen examples."
+via = ["visual-libraries"]
+
+[procedures.visual-libraries]
+steps = "Inspect declared versions, source imports, vendored content and navigation."
+checks = [
+  "test_visualization_contract.VisualizationContractTests.test_approved_libraries_and_exact_versions",
+  "test_visualization_contract.VisualizationContractTests.test_reference_snapshots_are_exactly_pinned",
+  "test_visualization_contract.VisualizationContractTests.test_current_sources_match_library_choices",
+  "test_visualization_contract.VisualizationContractTests.test_codex_navigation_and_jekyll_links",
+]
+
+[cases.TC-CONST-01]
+goal = "bmforge.constants"
+level = "unit"
+given = "A developer adds a localized message to the template."
+expect = "English messages and stable text keys agree and the constants use only approved modules."
+via = ["message-keys"]
+
+[procedures.message-keys]
+steps = "Compare template keys with the catalogue and inspect the syntax tree."
+checks = [
+  "test_constants.ConstantsTests.test_dtext_keys_match_english_catalogue",
+  "test_constants.ConstantsTests.test_module_import_allowlist",
+]
+
+[cases.TC-LOC-01]
+goal = "bmforge.localization"
+level = "unit"
+given = "Requests specify different preferences, regional variants and explicit choices."
+expect = "An explicit choice takes priority. Ranked language and parent matching stay local to each request and leave catalogues intact."
+via = ["choose-locale"]
+
+[procedures.choose-locale]
+steps = "Reuse one localizer across requests with conflicting preferences and inspect results and source data."
+checks = [
+  "test_localization.LocalizerTests.test_catalogues_load_and_do_not_mutate",
+  "test_localization.LocalizerTests.test_explicit_choice_overrides_browser",
+  "test_localization.LocalizerTests.test_browser_language_quality_and_order",
+  "test_localization.LocalizerTests.test_parents_not_sibling_locales",
+  "test_localization.LocalizerTests.test_exact_no_cross_request_locale_state",
+]
+
+[cases.TC-LOC-02]
+goal = "bmforge.localization"
+level = "unit"
+given = "A catalogue or message contains an invalid locale, key or substitution."
+expect = "A missing default, extra keys, missing values, unsafe expressions and mismatched placeholders are rejected."
+via = ["reject-catalogue"]
+
+[procedures.reject-catalogue]
+steps = "Load malformed temporary catalogues and request unknown keys or incomplete substitutions."
+checks = [
+  "test_localization.LocalizerTests.test_missing_default_fails",
+  "test_localization.LocalizerTests.test_unknown_english_key_is_error",
+  "test_localization.LocalizerTests.test_missing_placeholder_values_are_errors",
+  "test_localization.LocalizerTests.test_translated_placeholder_mismatch_is_rejected",
+  "test_localization.LocalizerTests.test_unsafe_placeholder_expressions_rejected",
+  "test_localization.LocalizerTests.test_unexpected_translation_keys_are_rejected",
+  "test_localization.LocalizerTests.test_invalid_locale_catalogue_is_rejected",
+]
+
+
+# Database mechanics, separate from the browser's live MariaDB observations
+
+[cases.TC-DB-01]
+goal = "bmforge.db-server"
+level = "unit"
+given = "Select a Unix socket or a verified TCP connection, then supply inconsistent transport or an unsupported driver."
+expect = "The driver receives the specified session defaults and TCP verification policy. Invalid combinations fail before connecting."
+via = ["connect"]
+
+[procedures.connect]
+steps = "Capture PyMySQL arguments and TLS context properties using a fake driver."
+checks = [
+  "test_db_mgr.DbMgrTests.test_connection_uses_declared_session_defaults",
+  "test_db_mgr.DbMgrTests.test_verified_tcp_and_explicit_local_socket",
+  "test_db_mgr.DbMgrTests.test_invalid_transport_or_driver_fails_before_connect",
+]
+
+[cases.TC-DB-02]
+goal = "bmforge.db-server"
+level = "unit"
+given = "Use the same database session for statements, a health probe and cleanup."
+expect = "The caller receives counts, generated IDs, rows and probe results. Cursor and connection contexts close their resources."
+via = ["query"]
+
+[procedures.query]
+steps = "Inspect cursor calls, inject both health results and exit the connection context."
+checks = [
+  "test_db_mgr.DbMgrTests.test_sql_methods_have_bounded_cursors",
+  "test_db_mgr.DbMgrTests.test_health_uses_the_same_connection",
+  "test_db_mgr.DbMgrTests.test_connection_closes_with_context",
+]
+
+[cases.TC-DB-03]
+goal = "bmforge.db-server"
+level = "unit"
+given = "Complete normal and read-only work, then interrupt a write with and without a second error during rollback."
+expect = "Success commits. Failed work rolls back once without committing. The original exception reaches the caller even if rollback fails."
+via = ["transaction"]
+
+[procedures.transaction]
+steps = "Drive the context manager with a fake connection, inject rollback failure and compare call counts and exception identity."
+checks = [
+  "test_db_mgr.DbMgrTests.test_transaction_commits",
+  "test_db_mgr.DbMgrTests.test_transaction_rolls_back_and_propagates",
+  "test_db_mgr.DbMgrTests.test_read_only_transaction",
+]
+
+
+# Publication and resource ownership with substitute infrastructure
+
+[cases.TC-CON-01]
+goal = "bmforge.containerization"
+level = "integration"
+given = "Publish a tagged image, interrupt recording, or fail provenance or smoke checks."
+expect = "A receipt supports resumption. Invalid inputs or failed smoke checks prevent publication."
+via = ["publish-image"]
+
+[procedures.publish-image]
+steps = "Use isolated command substitutes and inspect the receipt, calls and destination."
+checks = [
+  "test_containerization.ContainerizationTests.test_publish_resumes_recording_from_receipt",
+  "test_containerization.ContainerizationTests.test_refuses_unverified_tag_or_registry",
+  "test_containerization.ContainerizationTests.test_failed_smoke_never_pushes",
+]
+
+[cases.TC-CON-02]
+goal = "bmforge.containerization"
+level = "integration"
+given = "Provision files and a database for several accounts with matching or conflicting declarations."
+expect = "Matching resources round trip. Invalid sources, ownership, TLS or account drift prevent unsafe grants or changes."
+via = ["provision"]
+
+[procedures.provision]
+steps = "Compare simulated grants, schema state and files before and after provisioning and teardown."
+checks = [
+  "test_containerization.ContainerizationTests.test_database_and_files_round_trip",
+  "test_containerization.ContainerizationTests.test_source_validation_and_manifest_agreement_before_changes",
+  "test_containerization.ContainerizationTests.test_missing_ca_and_insecure_second_account_stop_grants",
+  "test_containerization.ContainerizationTests.test_rejects_second_account_drift_before_mutation",
+  "test_containerization.ContainerizationTests.test_refuses_unknown_login_or_database_owner",
+]
+
+[cases.TC-CON-03]
+goal = "bmforge.containerization"
+level = "integration"
+given = "A resource tree, login or credential location is unowned or redirected."
+expect = "The operation refuses ambiguous ownership before losing data or exposing credentials in the managed tree."
+via = ["isolate-resources"]
+
+[procedures.isolate-resources]
+steps = "Substitute foreign files and account metadata and inspect retained state."
+checks = [
+  "test_containerization.ContainerizationTests.test_refuses_unowned_tree_or_redirected_files",
+  "test_containerization.ContainerizationTests.test_rejects_unsafe_database_and_in_tree_credentials",
+  "test_containerization.ContainerizationTests.test_refuses_unowned_or_mismatched_credentials_before_data_loss",
+]
+
+[cases.TC-CON-04]
+goal = "bmforge.containerization"
+level = "integration"
+given = "The owner requests decommission after removal or encounters a schema cleanup failure."
+expect = "Credential removal requires confirmation and matching ownership. Failed cleanup preserves the credentials."
+via = ["retire-resources"]
+
+[procedures.retire-resources]
+steps = "Inspect provider calls around repeated removal, confirmation and injected database failure."
+checks = [
+  "test_containerization.ContainerizationTests.test_decommission_after_uninstall_checks_both_owners_and_confirmation",
+  "test_containerization.ContainerizationTests.test_failed_schema_cleanup_never_revokes_credentials",
+]
+
+[cases.TC-CRED-01]
+goal = "bmforge.credentials"
+level = "integration"
+given = "Rotate a credential across accounts, interrupt the operation and later revoke one key."
+expect = "The application retains a recoverable login and revocation is limited to the selected key or account."
+via = ["rotate"]
+
+[procedures.rotate]
+steps = "Inject partial provider and database operations and check remaining credentials and access."
+checks = [
+  "test_containerization.ContainerizationTests.test_split_rotation_recovery_and_partial_revocation",
+  "test_containerization.ContainerizationTests.test_interrupted_rotation_keeps_a_recoverable_login",
+  "test_containerization.ContainerizationTests.test_explicit_rotation_and_single_key_revocation",
+]
+
+[cases.TC-CRED-02]
+goal = "bmforge.credentials"
+level = "integration"
+given = "Deliver from an external provider with a foreign destination or malformed declarations."
+expect = "The provider retains ownership. Foreign secrets, embedded values and duplicate keys are rejected."
+via = ["deliver-secret"]
+
+[procedures.deliver-secret]
+steps = "Compare provider and cluster substitutes before and after delivery attempts."
+checks = [
+  "test_containerization.ContainerizationTests.test_external_vault_k3s_delivery_keeps_provider_and_rejects_foreign_secret",
+  "test_containerization.ContainerizationTests.test_rejects_literal_values_and_duplicate_keys",
+]
+
+[cases.TC-EVENT-01]
+goal = "bmforge.security-events"
+level = "integration"
+given = "Emit an approved event with a trusted source, then use an absent or untrusted source or an unapproved name."
+expect = "Only fixed events reach the journal in the prescribed form. No arbitrary ban target or acknowledgement is produced."
+via = ["journal"]
+
+[procedures.journal]
+steps = "Capture producer output for valid registration events, invalid addresses and free text."
+checks = [
+  "test_security_events.SecurityEventTests.test_bmcyber_registration_events_work_with_the_standalone_producer",
+  "test_security_events.SecurityEventTests.test_events_are_single_canonical_journal_messages_with_no_ack",
+  "test_security_events.SecurityEventTests.test_invalid_and_free_text_source_never_emits_a_ban_target",
+  "test_security_events.SecurityEventTests.test_only_fixed_preapproved_event_names_can_be_emitted",
+  "test_security_events.SecurityEventTests.test_missing_context_does_not_assume_proxy_or_localhost",
+]
+
+[cases.TC-EVENT-02]
+goal = "bmforge.security-events"
+level = "unit"
+given = "Nested, failing and concurrent requests report different sources."
+expect = "Normalized addresses follow the active request. Exiting or raising restores the previous context without leaking addresses."
+via = ["request-context"]
+
+[procedures.request-context]
+steps = "Interleave contexts and compare the recorded source before, during and after each request."
+checks = [
+  "test_security_events.SecurityEventTests.test_ipv6_is_normalized_and_source_restored_after_nested_request",
+  "test_security_events.SecurityEventTests.test_exception_restores_request_context",
+  "test_security_events.SecurityEventTests.test_parallel_request_contexts_do_not_leak_sources",
+]
+
+[cases.TC-EVENT-03]
+goal = "bmforge.security-events"
+level = "unit"
+given = "A developer selects only the event producer."
+expect = "The module uses approved standard imports and delegates timestamps, policy and enforcement to their owners."
+via = ["producer-contract"]
+
+[procedures.producer-contract]
+steps = "Inspect imports, selection rules and the producer and consumer contracts."
+checks = [
+  "test_fail2ban_journal.Fail2banJournalContractTests.test_producer_does_not_embed_timestamp_or_own_security_policy",
+  "test_security_events.SecurityEventTests.test_approved_runtime_imports_are_exactly_stdlib",
+  "test_security_events.SecurityEventTests.test_manager_and_consumer_contract_keep_producer_independent",
+  "test_security_events.SecurityEventTests.test_spec_and_producer_only_own_fire_and_forget_publication",
+]
+
+[cases.TC-F2B-01]
+goal = "bmforge.fail2ban"
+level = "integration"
+given = "Two journal event types share an application source."
+expect = "The filters recognize their own native journal lines. The example assigns counting to separate jails."
+via = ["journal-filter"]
+
+[procedures.journal-filter]
+steps = "Format realistic metadata, match the example filters and inspect the native acceptance procedure."
+checks = [
+  "test_fail2ban_journal.Fail2banJournalContractTests.test_example_uses_native_journal_prefix_instead_of_bare_message",
+  "test_fail2ban_journal.Fail2banJournalContractTests.test_realistic_metadata_formats_to_distinct_strict_event_matches",
+  "test_fail2ban_journal.Fail2banJournalContractTests.test_native_acceptance_covers_two_jails_without_app_counters",
+]
+
+
+# Files, media and Git publication
+
+[cases.TC-GIF-01]
+goal = "bmforge.gif-animation"
+level = "unit"
+given = "Encode an animation with a loop, fractional frame intervals and a final pause."
+expect = "Decoded frames preserve duration, total timing, loop and full image content without cumulative rounding error."
+via = ["frame-timing"]
+
+[procedures.frame-timing]
+steps = "Decode the output bytes and compare individual and aggregate durations."
+checks = [
+  "test_gif_animation.GifAnimationTests.test_bytes_loop_timing_and_full_frames",
+  "test_gif_animation.GifAnimationTests.test_many_75ms_frames_do_not_accumulate_rounding_drift",
+  "test_gif_animation.GifAnimationTests.test_explicit_durations_with_final_pause",
+]
+
+[cases.TC-GIF-02]
+goal = "bmforge.gif-animation"
+level = "unit"
+given = "Supply mutable indexed and transparent frames, a single frame and invalid inputs."
+expect = "Frames retain their original pixels and palette. Transparency uses the selected background and invalid frames or settings are refused."
+via = ["frame-content"]
+
+[procedures.frame-content]
+steps = "Edit source pixels after submission, reopen the file and compare the output with expected colours."
+checks = [
+  "test_gif_animation.GifAnimationTests.test_add_frame_copies_source_and_preserves_indexed_palette",
+  "test_gif_animation.GifAnimationTests.test_alpha_composited_onto_explicit_background",
+  "test_gif_animation.GifAnimationTests.test_single_frame_and_filesystem_output",
+  "test_gif_animation.GifAnimationTests.test_reject_invalid_configuration_and_frames",
+]
+
+[cases.TC-GIF-03]
+goal = "bmforge.gif-animation"
+level = "unit"
+given = "A maintainer packages the encoder offline."
+expect = "The marker, dependency choices and local example agree with the specification."
+via = ["gif-provenance"]
+
+[procedures.gif-provenance]
+steps = "Inspect imports, provenance and reference links."
+checks = [
+  "test_gif_animation.GifAnimationTests.test_frozen_reference_and_documentation_links",
+  "test_gif_animation.GifAnimationTests.test_template_dependencies_and_provenance",
+]
+
+[cases.TC-ART-01]
+goal = "bmforge.graphics"
+level = "integration"
+given = "A project renders each published graphic from its editable source."
+expect = "Templates reproduce the examples using only their declared inputs and visual identity."
+via = ["reproduce-art"]
+
+[procedures.reproduce-art]
+steps = "Compose each template in isolation and compare output with the published artwork."
+checks = [
+  "test_graphics.GraphicsTest.test_graphics_contract_and_identity",
+  "test_graphics.GraphicsTest.test_all_templates_are_portable_and_reproduce_published_examples",
+]
+
+[cases.TC-ART-02]
+goal = "bmforge.graphics"
+level = "integration"
+given = "A translator edits text, targets an existing output or supplies invalid artwork."
+expect = "The illustration survives translation and rejected edits preserve existing files."
+via = ["edit-art"]
+
+[procedures.edit-art]
+steps = "Compare composed SVGs and inspect output paths after invalid submissions."
+checks = [
+  "test_graphics.GraphicsTest.test_localized_edit_keeps_artwork_and_protects_existing_output",
+  "test_graphics.GraphicsTest.test_rejects_bad_foreground_or_logo_before_writing",
+]
+
+[cases.TC-GIT-01]
+goal = "bmforge.git"
+level = "integration"
+given = "Submit a changed project, an empty change and a rejected push."
+expect = "A successful commit includes all changes. Empty commits and failed publication are visible to the caller."
+via = ["commit"]
+
+[procedures.commit]
+steps = "Check template imports and exercise a disposable checkout and local remote."
+checks = [
+  "test_component_blueprints.ComponentBlueprintTests.test_git_template_has_only_approved_imports",
+  "test_git_component.GitComponentTests.test_commit_stages_everything_and_pushes",
+  "test_git_component.GitComponentTests.test_commit_without_changes_fails_visibly",
+  "test_git_component.GitComponentTests.test_commit_push_failure_is_not_reported_as_success",
+]
+
+[cases.TC-GIT-02]
+goal = "bmforge.git"
+level = "integration"
+given = "Publish managed files twice, retry a failed push or encounter conflicting work."
+expect = "Unchanged and retried content creates no duplicate commit. Foreign paths, a dirty tree, wrong branch or competing publisher block publication."
+via = ["publish-files"]
+
+[procedures.publish-files]
+steps = "Compare local history, remote refs and paths through repeats and conflicting calls."
+checks = [
+  "test_git_component.GitComponentTests.test_publish_managed_files_and_skip_unchanged",
+  "test_git_component.GitComponentTests.test_publish_refuses_dirty_checkout_and_other_paths",
+  "test_git_component.GitComponentTests.test_publish_retries_failed_push_without_new_commit",
+  "test_git_component.GitComponentTests.test_publish_refuses_wrong_branch",
+  "test_git_component.GitComponentTests.test_publish_refuses_concurrent_worker",
+]
+
+
+# Optional deployment tools, pages/deployment-impact-tracking.md
+
+[cases.TC-MAP-01]
+goal = "deployment-impact"
+level = "integration"
+given = "An owner maps a project with package imports, templates, shell snippets and binary resources."
+expect = "Generation is repeatable offline, accounts for declared resources and avoids executing project code. Check mode preserves the map."
+via = ["generate-map"]
+
+[procedures.generate-map]
+steps = "Generate and check dependencies in isolated directories, including a second project with its own rules."
+checks = [
+  "test_dependency_generator.DependencyGeneratorTests.test_relative_imports_initializers_and_template_loader_root",
+  "test_dependency_generator.DependencyGeneratorTests.test_deterministic_generation_and_nonmutating_check",
+  "test_dependency_generator.DependencyGeneratorTests.test_python_heredocs_are_scanned_without_execution",
+  "test_dependency_generator.DependencyGeneratorTests.test_copied_tool_runs_in_another_project_with_only_its_rules",
+  "test_dependency_generator.DependencyGeneratorTests.test_binary_assets_can_be_declared_without_text_decoding",
+]
+
+[cases.TC-MAP-02]
+goal = "deployment-impact"
+level = "unit"
+given = "An input is ambiguous, dynamic, cyclic, unreachable or outside the project."
+expect = "The generator rejects incomplete or unsafe mappings and requires explicit rules for unresolved dependencies."
+via = ["map-errors"]
+
+[procedures.map-errors]
+steps = "Vary rules, import graphs and template expressions and inspect diagnostic failures."
+checks = [
+  "test_dependency_generator.DependencyGeneratorTests.test_unreachable_module_requires_explicit_ownership",
+  "test_dependency_generator.DependencyGeneratorTests.test_missing_import_and_cycle_fail",
+  "test_dependency_generator.DependencyGeneratorTests.test_dynamic_templates_require_rules",
+  "test_dependency_generator.DependencyGeneratorTests.test_conditional_literal_is_not_mistaken_for_complete_dependency",
+  "test_dependency_generator.DependencyGeneratorTests.test_dynamic_import_requires_declared_dependencies",
+  "test_dependency_generator.DependencyGeneratorTests.test_rules_reject_invalid_structure_and_paths",
+]
+
+[cases.TC-DEP-01]
+goal = "deployment-impact"
+level = "integration"
+given = "Install only one target in the presence of other services and unowned files."
+expect = "Only selected owned files may be replaced or retired. Absent history grants no deletion rights and parent paths are invalid."
+via = ["selected-files"]
+
+[procedures.selected-files]
+steps = "Apply manifests with different ownership and prior state and compare files and version markers."
+checks = [
+  "test_deployment_files.DeploymentFilesTests.test_selected_copy_preserves_other_services_data_and_success_marker",
+  "test_deployment_files.DeploymentFilesTests.test_removed_files_are_limited_to_selected_target",
+  "test_deployment_files.DeploymentFilesTests.test_first_setup_has_no_authority_to_delete_unlisted_files",
+  "test_deployment_files.DeploymentFilesTests.test_missing_success_marker_cannot_use_partially_copied_constants",
+  "test_deployment_files.DeploymentFilesTests.test_copy_leaves_unowned_temporary_names_alone",
+  "test_deployment_files.DeploymentFilesTests.test_manifest_cannot_name_parent_paths",
+]
+
+[cases.TC-DEP-02]
+goal = "deployment-impact"
+level = "integration"
+given = "Copy a complete release, then retry with missing sources or a history mismatch."
+expect = "Completion records success only when files, constants and release history agree."
+via = ["finish-deployment"]
+
+[procedures.finish-deployment]
+steps = "Inspect the marker and metadata after copy and completion with each fixture."
+checks = [
+  "test_deployment_files.DeploymentFilesTests.test_full_setup_and_completion",
+  "test_deployment_files.DeploymentFilesTests.test_completion_requires_matching_history_and_constants",
+  "test_deployment_files.DeploymentFilesTests.test_missing_source_cannot_advance_success_marker",
+]
+
+
+# Installation, ownership and removal
+
+[cases.TC-INS-01]
+goal = "bmforge.installation"
+level = "integration"
+given = "Check prerequisites from a different directory or try an unconfigured target, foreign directory or invalid interpreter."
+expect = "Help and checks require no installation. Invalid targets and missing host prerequisites stop before changes."
+via = ["preflight"]
+
+[procedures.preflight]
+steps = "Run the entry points and vary the target, host executables and interpreter in isolated directories."
+checks = [
+  "test_installation.InstallationTests.test_checks_do_not_create_installation",
+  "test_installation.InstallationTests.test_missing_readlink_is_a_read_only_preflight_failure",
+  "test_installation.InstallationTests.test_upgrade_without_install_and_foreign_directory_are_rejected",
+  "test_installation.InstallationTests.test_starter_stops_before_modifying_the_host",
+  "test_installation.InstallationTests.test_missing_venv_support_fails_check_before_changes",
+  "test_installation.InstallationTests.test_host_interpreter_cannot_be_a_development_environment",
+  "test_installation.InstallationTests.test_entry_point_help_works_from_another_directory",
+]
+
+[cases.TC-INS-02]
+goal = "bmforge.installation"
+level = "integration"
+given = "Manage a command through reinstall and removal, then encounter a broken link or a replacement."
+expect = "The owned command is reused and removed. Existing or replaced commands survive and a conflict blocks destructive work."
+via = ["command-owner"]
+
+[procedures.command-owner]
+steps = "Compare targets and payloads for owned links, unowned entries and replacements."
+checks = [
+  "test_installation.InstallationTests.test_command_is_owned_reused_and_removed_during_lifecycle",
+  "test_installation.InstallationTests.test_unowned_commands_and_broken_links_are_preserved",
+  "test_installation.InstallationTests.test_replaced_owned_command_stops_uninstall_before_deleting_payload",
+]
+
+[cases.TC-INS-03]
+goal = "bmforge.installation"
+level = "integration"
+given = "Install and upgrade a browser or minimal library with retained data."
+expect = "The owner can read the current identity and version. Obsolete owned files disappear, data survives and development tools stay out of the payload."
+via = ["install-payload"]
+
+[procedures.install-payload]
+steps = "Read installed metadata, manifest, launcher and files after first setup, reinstall and upgrade."
+checks = [
+  "test_installation.InstallationTests.test_install_and_reinstall_publish_readable_cmdb_metadata",
+  "test_installation.InstallationTests.test_upgrade_removes_obsolete_managed_files_and_preserves_data",
+  "test_installation.InstallationTests.test_minimal_library_install_always_records_version_and_identity",
+  "test_installation.InstallationTests.test_source_virtual_environment_is_excluded_from_deployed_files",
+  "test_installation.InstallationTests.test_starter_declares_installation_component_marker",
+]
+
+[cases.TC-INS-04]
+goal = "bmforge.installation"
+level = "integration"
+given = "An installation path redirects to another tree or conflicts with unrecorded content."
+expect = "Preflight rejects symlinks, traversal, self deployment and unowned files or environments before replacement or removal."
+via = ["refuse-conflicts"]
+
+[procedures.refuse-conflicts]
+steps = "Prepare conflicting source, destination, command and manifest paths and check retained content."
+checks = [
+  "test_installation.InstallationTests.test_uninstall_rejects_redirected_or_unrecorded_state_before_cleanup",
+  "test_installation.InstallationTests.test_new_managed_file_cannot_overwrite_unowned_content",
+  "test_installation.InstallationTests.test_source_and_destination_symlinks_are_rejected",
+  "test_installation.InstallationTests.test_self_deployment_and_forged_parent_paths_are_rejected",
+  "test_installation.InstallationTests.test_unowned_venv_cannot_be_adopted_or_removed",
+]
+
+[cases.TC-INS-05]
+goal = "bmforge.installation"
+level = "integration"
+given = "The owner previews and repeats uninstall with local settings, data and external resources."
+expect = "Destructive steps follow preflight and confirmation. Owned content is removed while foreign files and external resources survive."
+via = ["remove"]
+
+[procedures.remove]
+steps = "Rehearse native cleanup in a temporary tree and compare state across a second invocation."
+checks = [
+  "test_installation.InstallationTests.test_uninstall_preserves_unowned_files_and_allows_repeat",
+  "test_installation.InstallationTests.test_browser_removes_only_owned_connection_settings",
+  "test_installation.InstallationTests.test_native_preflight_and_confirmation_precede_data_and_credential_removal",
+  "test_installation.InstallationTests.test_complete_removal_is_repeatable",
+]
+
+[cases.TC-INS-06]
+goal = "bmforge.installation"
+level = "integration"
+given = "Interrupt a payload copy during upgrade and repeat the operation."
+expect = "The failure leaves the last successful marker and constants intact. A successful retry publishes the new version."
+via = ["copy-interruption"]
+
+[procedures.copy-interruption]
+steps = "Inject a write failure and read the installed marker and constants before retrying."
+checks = [
+  "test_installation.InstallationTests.test_copy_failure_preserves_success_marker_and_can_be_retried",
+]
+
+[cases.TC-INS-07]
+goal = "bmforge.installation"
+level = "integration"
+given = "Install a project with optional dependencies and run it with the checkout unavailable."
+expect = "The installed environment is managed and self-contained. Development-only dependency paths are refused."
+via = ["isolated-runtime"]
+
+[procedures.isolated-runtime]
+steps = "Vary requirements, install a local fixture and take the source tree offline."
+checks = [
+  "test_installation.InstallationTests.test_starter_production_venv_is_optional_and_managed",
+  "test_installation.InstallationTests.test_editable_or_checkout_requirements_are_rejected",
+  "test_installation.InstallationTests.test_real_venv_runs_with_source_checkout_unavailable",
+]
+
+[cases.TC-INS-08]
+goal = "bmforge.installation"
+level = "integration"
+given = "Dependency preparation or a required runtime import fails on install or upgrade."
+expect = "The failed version is never advertised. The environment remains attributable for recovery."
+via = ["runtime-interruption"]
+
+[procedures.runtime-interruption]
+steps = "Inject dependency and import failures and inspect ownership and the last verified version."
+checks = [
+  "test_installation.InstallationTests.test_failed_dependency_install_keeps_marker_and_owned_environment",
+  "test_installation.InstallationTests.test_upgrade_dependency_failure_preserves_last_successful_version",
+  "test_installation.InstallationTests.test_failed_runtime_import_keeps_success_marker_unpublished",
+]
+
+
+# Metadata and release, pages/release-setup.md and pages/creating-a-release.md
+
+[cases.TC-META-01]
+goal = "cmdb-compliance"
+level = "unit"
+given = "Read constants containing release data, different classifications or invalid literal assignments."
+expect = "The checker reads identity and valid declarations without executing code. It rejects invalid paths, placeholder values and malformed release text."
+via = ["read-metadata"]
+
+[procedures.read-metadata]
+steps = "Feed the canonical constants and controlled edits to the checker with an execution sentinel."
+checks = [
+  "test_release_templates.MetadataTests.test_literals_are_read_without_executing_project_code",
+  "test_release_templates.MetadataTests.test_type_name_path_and_metadata_contract",
+  "test_release_templates.MetadataTests.test_declared_data_and_release_text",
+  "test_release_templates.MetadataTests.test_classification_vocabulary_is_not_restricted",
+]
+
+[cases.TC-META-02]
+goal = "cmdb-compliance"
+level = "unit"
+given = "Declare empty inventories or real listeners, then omit a declaration or supply invalid bindings."
+expect = "Empty and populated declarations pass. Missing inventories, duplicate roles, invalid IPv4 addresses and invalid ports fail."
+via = ["require-inventories"]
+
+[procedures.require-inventories]
+steps = "Remove each inventory independently, vary listener literals and compare both checker copies."
+checks = [
+  "test_release_templates.MetadataTests.test_inventory_requires_explicit_declarations",
+  "test_release_templates.MetadataTests.test_network_literals",
+  "test_release_templates.MetadataTests.test_invalid_network_declarations_are_rejected",
+]
+
+[cases.TC-SK-04-01]
+goal = "SK-04"
+level = "system"
+given = "A maintainer records a review or tries to publish with missing, partial or stale evidence."
+expect = "Only a clean feature commit with its full ID and evidence qualifies. Invalid records stop publication before fetch."
+via = ["record-review"]
+
+[procedures.record-review]
+steps = "Vary the local record and candidate in disposable Git repositories and inspect failures, refs and fetch state."
+checks = [
+  "test_release_templates.ReleaseTests.test_checkpoint_is_local_and_bound_to_the_reviewed_commit_before_fetch",
+  "test_release_templates.ReleaseTests.test_record_requires_clean_feature_full_id_and_evidence",
+  "test_release_templates.ReleaseTests.test_iteration_failed_and_incomplete_records_cannot_release",
+]
+
+[cases.TC-SK-04-02]
+goal = "SK-04"
+level = "system"
+given = "A reviewer changes the candidate, withdraws a pass or advances a merge target during confirmation."
+expect = "Publication stops before merging unreviewed work, even after a positive answer."
+via = ["confirm-review"]
+
+[procedures.confirm-review]
+steps = "Pause the local rehearsal at its prompt, change one prerequisite, confirm and compare refs."
+checks = [
+  "test_release_templates.ReleaseTests.test_candidate_is_rechecked_after_confirmation",
+  "test_release_templates.ReleaseTests.test_checkpoint_removed_during_confirmation_blocks_the_merge",
+  "test_release_templates.ReleaseTests.test_dev_cannot_introduce_unreviewed_work_during_confirmation",
+  "test_release_templates.ReleaseTests.test_main_cannot_introduce_unreviewed_work_during_confirmation",
+]
+
+[cases.TC-SK-04-03]
+goal = "SK-04"
+level = "acceptance"
+given = "A maintainer reviews a BMForge build and exercises the released entry point in new and established projects."
+expect = "The script matches its template. Release history survives, refs agree, delivered pins match the tag and review evidence stays local."
+via = ["rehearse-bmforge"]
+
+[procedures.rehearse-bmforge]
+steps = "Publish only to a temporary bare repository, install from its clone and check pin integrity, owner edits and updates."
+checks = [
+  "test_bmforge_release.BMForgeReleaseTests.test_release_script_matches_configured_project_template",
+  "test_bmforge_release.BMForgeReleaseTests.test_project_release_preserves_changelog_and_publishes_consistent_metadata",
+  "test_bmforge_release.BMForgeReleaseTests.test_release_installs_a_verifiable_entry_point_and_project_skill",
+]
+
+[cases.TC-REL-01]
+goal = "release"
+level = "system"
+given = "Publish a reviewed release or prerelease and repeat with the remote rejecting the transaction."
+expect = "Success advances consistent metadata, branches and tag. A rejected atomic push leaves remote refs intact."
+via = ["publish"]
+
+[procedures.publish]
+steps = "Run the interactive script against fixture remotes and inspect local and remote refs and metadata."
+checks = [
+  "test_release_templates.ReleaseTests.test_release_publishes_metadata_and_matching_refs",
+  "test_release_templates.ReleaseTests.test_prerelease_and_explicit_next_branch",
+  "test_release_templates.ReleaseTests.test_rejected_atomic_push_preserves_remote_refs",
+]
+
+[cases.TC-REL-02]
+goal = "release"
+level = "system"
+given = "The project declares a static, conflicting or dynamic package version, or just tool settings."
+expect = "Matching static package metadata advances with the application. Drift and dynamic versions stop before merge. Tool-only configuration stays intact."
+via = ["package-version"]
+
+[procedures.package-version]
+steps = "Vary pyproject.toml and compare resulting files and branch tips."
+checks = [
+  "test_release_templates.ReleaseTests.test_optional_pyproject_version_advances_with_application_version",
+  "test_release_templates.ReleaseTests.test_pyproject_version_drift_blocks_release_before_merges",
+  "test_release_templates.ReleaseTests.test_dynamic_pyproject_version_is_not_silently_ignored",
+  "test_release_templates.ReleaseTests.test_tool_only_pyproject_does_not_add_package_metadata",
+]
+
+[cases.TC-REL-03]
+goal = "release"
+level = "system"
+given = "A release request has invalid arguments, unsafe history, missing prerequisites or no confirmation."
+expect = "No release is produced. The refusal identifies the invalid input or absence of approval."
+via = ["reject-release"]
+
+[procedures.reject-release]
+steps = "Exercise invalid input, cancellation, missing executables and conflicting Git state in temporary repositories."
+checks = [
+  "test_release_templates.ReleaseTests.test_invalid_versions_messages_and_next_branch_are_rejected",
+  "test_release_templates.ReleaseTests.test_dirty_tree_main_and_invalid_cmdb_type_are_rejected",
+  "test_release_templates.ReleaseTests.test_cancellation_and_noninteractive_invocation_do_not_release",
+  "test_release_templates.ReleaseTests.test_tag_collision_and_branch_ancestry_are_rejected",
+  "test_release_templates.ReleaseTests.test_missing_or_nonexecutable_lifecycle_script_is_rejected",
+]
+
+[cases.TC-REL-04]
+goal = "release"
+level = "system"
+given = "A release uses optional deployment tracking with prior history or an existing installation marker."
+expect = "History follows checkout constants and accounts for skipped releases. Stale maps or duplicate history prevent publication."
+via = ["deployment-history"]
+
+[procedures.deployment-history]
+steps = "Inspect release plans and history after valid and conflicting inputs."
+checks = [
+  "test_release_templates.ReleaseTests.test_release_with_optional_deployment_and_skipped_release_planning",
+  "test_release_templates.ReleaseTests.test_stale_map_and_existing_history_are_rejected",
+  "test_release_templates.ReleaseTests.test_deployment_history_uses_checkout_constants_even_with_a_local_marker",
+]
+
+
+# Project adoption and preservation, docs/up/SK-03.md
+
+[cases.TC-SK-03-01]
+goal = "SK-03"
+level = "system"
+given = "Initialize an empty project with or without selected services."
+expect = "The seven baseline pins, workspace guidance and required files arrive without applications or secrets. Optional services appear only by selection."
+via = ["initialize"]
+
+[procedures.initialize]
+steps = "Inspect generated instructions, files, baseline resources and lock entries in temporary projects."
+checks = [
+  "test_skill_bootstrap.SkillBootstrapTests.test_implementation_gate_is_in_entry_point_and_bootstrapped_guidance",
+  "test_skill_bootstrap.SkillBootstrapTests.test_default_workspace_guidance_reaches_new_projects",
+  "test_skill_bootstrap.SkillBootstrapTests.test_creates_pinned_local_skills_and_no_application",
+  "test_skill_bootstrap.SkillBootstrapTests.test_changelog_policy_is_in_generated_guidance_and_pinned_reference",
+  "test_skill_bootstrap.SkillBootstrapTests.test_empty_component_selection_installs_all_baseline_skills",
+  "test_skill_bootstrap.SkillBootstrapTests.test_credential_baseline_scaffolds_no_secrets_and_tracks_drift",
+  "test_skill_bootstrap.SkillBootstrapTests.test_baseline_constants_and_localization_are_pinned",
+]
+
+[cases.TC-SK-03-02]
+goal = "SK-03"
+level = "system"
+given = "Prepare a named release scaffold where a destination may already exist or redirect writes."
+expect = "Valid names produce working project-specific scripts with canonical logic. Invalid inputs and collisions leave owner files intact."
+via = ["scaffold"]
+
+[procedures.scaffold]
+steps = "Compare generated scripts with configured sources and repeat with bad metadata and occupied paths."
+checks = [
+  "test_skill_bootstrap.SkillBootstrapTests.test_bootstrap_installs_configured_release_tooling",
+  "test_skill_bootstrap.SkillBootstrapTests.test_release_scripts_preserve_upstream_logic",
+  "test_skill_bootstrap.SkillBootstrapTests.test_refuses_existing_release_file_without_writing_skills",
+  "test_skill_bootstrap.SkillBootstrapTests.test_refuses_symlinked_release_script_parent",
+  "test_skill_bootstrap.SkillBootstrapTests.test_invalid_project_name_and_placeholder_subtype",
+]
+
+[cases.TC-SK-03-03]
+goal = "SK-03"
+level = "system"
+given = "Select duplicate or incomplete skills, point to a changed source or encounter pre-existing instructions or redirected paths."
+expect = "Setup refuses an invalid source, selection or destination before creating a partial installation."
+via = ["protect-inputs"]
+
+[procedures.protect-inputs]
+steps = "Vary selections and repository state across init, attach and add. Inspect directories and lock after refusal."
+checks = [
+  "test_skill_bootstrap.SkillBootstrapTests.test_init_refuses_existing_agent_instructions_without_changes",
+  "test_skill_bootstrap.SkillBootstrapTests.test_init_preserves_dangling_agent_instructions",
+  "test_skill_bootstrap.SkillBootstrapTests.test_changed_source_cannot_be_pinned_as_its_last_commit",
+  "test_skill_bootstrap.SkillBootstrapTests.test_add_refuses_redirected_skills_directory_before_writing",
+  "test_skill_bootstrap.SkillBootstrapTests.test_required_components_are_checked_before_init_or_attach_writes",
+  "test_skill_bootstrap.SkillBootstrapTests.test_add_missing_prerequisite_preserves_existing_project",
+  "test_skill_bootstrap.SkillBootstrapTests.test_invalid_component_and_missing_remote_fail_without_mutation",
+  "test_skill_bootstrap.SkillBootstrapTests.test_default_skills_are_not_selectable_twice",
+]
+
+[cases.TC-SK-03-04]
+goal = "SK-03"
+level = "acceptance"
+given = "Attach a selected skill to an established repository with work in progress, then add another pin."
+expect = "Only requested pins and management files arrive. Source edits, policy, release scripts, third-party skills, existing pins and Git refs survive."
+via = ["preserve-project"]
+
+[procedures.preserve-project]
+steps = "Compare the owner diff, refs, lock and installed files across attach, add and check. Reject implicit selection."
+checks = [
+  "test_skill_bootstrap.SkillBootstrapTests.test_attach_preserves_established_project_and_supports_add_check",
+  "test_skill_bootstrap.SkillBootstrapTests.test_attach_requires_explicit_optional_skills",
+  "test_skill_bootstrap.SkillBootstrapTests.test_add_selective_skill_does_not_replace_older_skill",
+]
+
+[cases.TC-SK-03-05]
+goal = "SK-03"
+level = "integration"
+given = "Attach across a collision, symlink or interrupted copy."
+expect = "No managed or foreign content is overwritten and a partial new package is removed."
+via = ["attach-errors"]
+
+[procedures.attach-errors]
+steps = "Construct unsafe targets and inject a copy error, then inspect retained state."
+checks = [
+  "test_skill_bootstrap.SkillBootstrapTests.test_attach_refuses_existing_managed_or_colliding_paths",
+  "test_skill_bootstrap.SkillBootstrapTests.test_attach_refuses_symlinked_skill_directory",
+  "test_skill_bootstrap.SkillBootstrapTests.test_attach_rolls_back_partial_copy_without_touching_existing_files",
+]
+
+[cases.TC-SK-03-06]
+goal = "SK-03"
+level = "system"
+given = "An owner selects checkpoint or lifecycle guidance in an existing application."
+expect = "Existing release tools and project instructions remain intact. Attaching checkpoint creates no release pass."
+via = ["independent-lifecycle"]
+
+[procedures.independent-lifecycle]
+steps = "Compare scripts and project state before and after attachment and explicit documentation adoption."
+checks = [
+  "test_skill_bootstrap.SkillBootstrapTests.test_checkpoint_attach_is_independent_and_preserves_existing_release_tooling",
+  "test_skill_bootstrap.SkillBootstrapTests.test_explicit_lifecycle_attachment_does_not_rewrite_existing_scripts",
+]
+
+[cases.TC-SK-03-07]
+goal = "SK-03"
+level = "system"
+given = "Verify an offline project, then change the installed manager or a pin."
+expect = "Local integrity needs no Git or upstream connection. Alterations are visible and never repaired implicitly."
+via = ["verify-pins"]
+
+[procedures.verify-pins]
+steps = "Withhold external tools, change installed bytes and compare verify and refusal results."
+checks = [
+  "test_skill_bootstrap.SkillBootstrapTests.test_verify_uses_no_git_upstream_or_network_and_checks_installed_pins",
+  "test_skill_bootstrap.SkillBootstrapTests.test_verify_reports_modified_pins_and_manager_without_git",
+  "test_skill_bootstrap.SkillBootstrapTests.test_dirty_installed_copy_reports_and_refuses_implicit_replacement",
+]
+
+[cases.TC-SK-03-08]
+goal = "SK-03"
+level = "system"
+given = "Compare pins via an explicit or cached checkout or an unavailable, dirty or non-main source."
+expect = "Repeated checks are read-only and offline. Unavailable currency remains distinct from local edits."
+via = ["locate-source"]
+
+[procedures.locate-source]
+steps = "Vary source selection, environment, cache and branches and inspect reports and preserved files."
+checks = [
+  "test_skill_bootstrap.SkillBootstrapTests.test_read_only_check_is_idempotent",
+  "test_skill_bootstrap.SkillBootstrapTests.test_check_uses_shared_cache_without_remote_access",
+  "test_skill_bootstrap.SkillBootstrapTests.test_check_with_remote_lock_and_no_cache_is_unavailable_offline",
+  "test_skill_bootstrap.SkillBootstrapTests.test_check_can_use_explicit_local_source_environment",
+  "test_skill_bootstrap.SkillBootstrapTests.test_unavailable_upstream_does_not_hide_local_modifications",
+  "test_skill_bootstrap.SkillBootstrapTests.test_check_rejects_dirty_or_non_main_source",
+]
+
+[cases.TC-SK-03-09]
+goal = "SK-03"
+level = "system"
+given = "Change a contract, shared guide, instruction, manager or unrelated file with a mix of intact and edited pins."
+expect = "Only affected packages are reported. Local edits are distinguished from changes attributable to an upstream file. Nothing is installed."
+via = ["update-scope"]
+
+[procedures.update-scope]
+steps = "Commit one change at a time in a local source fixture. Compare update notices with the installed tree."
+checks = [
+  "test_skill_bootstrap.SkillBootstrapTests.test_implementation_gate_contract_updates_only_notify",
+  "test_skill_bootstrap.SkillBootstrapTests.test_check_explains_shared_inputs_without_attributing_local_edits_to_upstream",
+  "test_skill_bootstrap.SkillBootstrapTests.test_changed_upstream_is_reported_never_applied",
+  "test_skill_bootstrap.SkillBootstrapTests.test_changed_skill_without_spec_version_bump_is_reported",
+  "test_skill_bootstrap.SkillBootstrapTests.test_unrelated_upstream_commit_does_not_issue_skill_update",
+  "test_skill_bootstrap.SkillBootstrapTests.test_bootstrap_manager_update_is_reported_not_applied",
+]
+
+[cases.TC-SK-03-10]
+goal = "SK-03"
+level = "system"
+given = "A new revision changes a baseline asset, release template, changelog or installation guide."
+expect = "The owner can see the affected pins while keeping the selected files and release process."
+via = ["baseline-updates"]
+
+[procedures.baseline-updates]
+steps = "Compare the project before and after checking the changed local source."
+checks = [
+  "test_skill_bootstrap.SkillBootstrapTests.test_changelog_guidance_update_is_reported_without_overwriting_pin",
+  "test_skill_bootstrap.SkillBootstrapTests.test_new_baseline_skill_changes_only_notify",
+  "test_skill_bootstrap.SkillBootstrapTests.test_new_release_template_update_is_notice_only",
+  "test_skill_bootstrap.SkillBootstrapTests.test_installation_policy_updates_are_notice_only",
+]
+
+[cases.TC-SK-03-11]
+goal = "SK-03"
+level = "system"
+given = "Request branch setup before or after a reviewed initial commit, with competing refs or invalid names."
+expect = "A dry run preserves refs. Only a valid clean scaffold can create local branches. No commit or push is made."
+via = ["branch-setup"]
+
+[procedures.branch-setup]
+steps = "Compare local and remote refs and worktree status before and after each request."
+checks = [
+  "test_skill_bootstrap.SkillBootstrapTests.test_branch_setup_requires_a_committed_scaffold",
+  "test_skill_bootstrap.SkillBootstrapTests.test_branch_setup_dry_run_and_creation_do_not_commit_or_push",
+  "test_skill_bootstrap.SkillBootstrapTests.test_branch_setup_refuses_dirty_tree_and_existing_branches",
+  "test_skill_bootstrap.SkillBootstrapTests.test_branch_setup_refuses_existing_remote_refs_and_wrong_branch",
+  "test_skill_bootstrap.SkillBootstrapTests.test_branch_setup_validates_feature_name_before_creating_refs",
+]
+
+[cases.TC-SK-03-12]
+goal = "SK-03"
+level = "system"
+given = "A project selects gateway, registration or address-set guidance independently and later adds another skill."
+expect = "Only selected resources arrive. Registration stays inactive and existing packages and scenarios survive."
+via = ["gateway-pins"]
+
+[procedures.gateway-pins]
+steps = "Inspect pinned examples and contracts, verify offline and compare the first pin and edited scenario after add."
+checks = [
+  "test_skill_bootstrap.SkillBootstrapTests.test_gateway_components_attach_independently",
+  "test_skill_bootstrap.SkillBootstrapTests.test_bmcyber_add_pins_example_without_registering_or_installing_infrastructure",
+  "test_skill_bootstrap.SkillBootstrapTests.test_gateway_add_preserves_first_pin_and_project_scenario",
+  "test_skill_bootstrap.SkillBootstrapTests.test_nftables_can_attach_independently_with_an_offline_contract",
+]
+
+[cases.TC-SK-03-13]
+goal = "SK-03"
+level = "system"
+given = "Adopt event publication alone in a new or existing project and then revise the upstream template."
+expect = "The producer can stand alone without host enforcement. Updates leave the existing template and project intact."
+via = ["event-pins"]
+
+[procedures.event-pins]
+steps = "Inspect the pin set, owner files and template before and after checking a revision."
+checks = [
+  "test_skill_bootstrap.SkillBootstrapTests.test_security_event_producer_bootstraps_without_enforcement_skills",
+  "test_skill_bootstrap.SkillBootstrapTests.test_security_event_producer_attaches_alone_and_preserves_existing_project",
+  "test_skill_bootstrap.SkillBootstrapTests.test_security_event_template_changes_only_notify_existing_pins",
+]
+
+[cases.TC-SK-03-14]
+goal = "SK-03"
+level = "system"
+given = "A project requests host blocking with its explicitly selected prerequisites."
+expect = "Setup respects component boundaries and retains the selected ZeroMQ revision when adding Fail2ban."
+via = ["enforcement-pins"]
+
+[procedures.enforcement-pins]
+steps = "Compare locks and copied assets across independent setup, bootstrap and add."
+checks = [
+  "test_skill_bootstrap.SkillBootstrapTests.test_host_ban_skills_attach_only_explicit_components",
+  "test_skill_bootstrap.SkillBootstrapTests.test_fail2ban_bootstrap_does_not_implicitly_select_enforcement",
+  "test_skill_bootstrap.SkillBootstrapTests.test_add_fail2ban_preserves_the_pinned_zmq_dependency",
+]
+
+[cases.TC-SK-03-15]
+goal = "SK-03"
+level = "system"
+given = "A team adopts timeline with HTTP, either together or in succession."
+expect = "The pins include the required pair without extra infrastructure. A previously installed HTTP snapshot remains unchanged."
+via = ["timeline-pins"]
+
+[procedures.timeline-pins]
+steps = "Exercise init, attach and both add paths and compare pinned bytes with the source revisions."
+checks = [
+  "test_skill_bootstrap.SkillBootstrapTests.test_timeline_pair_can_bootstrap_or_attach_without_implicit_skills",
+  "test_skill_bootstrap.SkillBootstrapTests.test_add_timeline_preserves_pinned_http_when_upstream_changes",
+  "test_skill_bootstrap.SkillBootstrapTests.test_add_timeline_and_http_together",
+]
+
+[cases.TC-SK-03-16]
+goal = "SK-03"
+level = "system"
+given = "An owner selects HTTP and a frozen design reference later changes."
+expect = "The chosen design resources remain readable offline. The newer example is reported without replacing them."
+via = ["http-pins"]
+
+[procedures.http-pins]
+steps = "Compare installed HTML and CSS before and after changing a reference in the local source."
+checks = [
+  "test_skill_bootstrap.SkillBootstrapTests.test_http_design_references_are_pinned_with_selected_skill",
+  "test_skill_bootstrap.SkillBootstrapTests.test_http_design_reference_updates_only_notify",
+]
+
+[cases.TC-SK-03-17]
+goal = "SK-03"
+level = "system"
+given = "A project pins the GIF encoder or analysis guidance before a later source edit."
+expect = "The selected resource is available and a new revision produces a notice without altering it."
+via = ["optional-pins"]
+
+[procedures.optional-pins]
+steps = "Compare installed assets and reports across the two local revisions."
+checks = [
+  "test_skill_bootstrap.SkillBootstrapTests.test_optional_gif_skill_is_pinned_and_template_updates_only_notify",
+  "test_skill_bootstrap.SkillBootstrapTests.test_optional_rca_skill_is_pinned_and_update_is_notification_only",
+]
+
+[cases.TC-SK-03-18]
+goal = "SK-03"
+level = "system"
+given = "An owner with an existing site selects publishing guidance, including an incomplete bundle."
+expect = "The site survives. Missing resources prevent attachment and upstream changes only notify the owner."
+via = ["site-pins"]
+
+[procedures.site-pins]
+steps = "Compare site files, templates, translations and lock state across valid and incomplete packages."
+checks = [
+  "test_skill_bootstrap.SkillBootstrapTests.test_github_pages_attaches_independently_without_replacing_the_site",
+  "test_skill_bootstrap.SkillBootstrapTests.test_github_pages_resources_notify_without_changing_pins",
+  "test_skill_bootstrap.SkillBootstrapTests.test_github_pages_missing_asset_fails_before_attachment",
+]
+
+[cases.TC-SK-03-19]
+goal = "SK-03"
+level = "system"
+given = "An owner attaches container guidance or adds it beside an existing recipe."
+expect = "The complete tooling is pinned without replacing the recipe or installing infrastructure."
+via = ["container-pins"]
+
+[procedures.container-pins]
+steps = "Inspect each script and existing files through attachment, addition and checking."
+checks = [
+  "test_skill_bootstrap.SkillBootstrapTests.test_containerization_attaches_alone_with_every_script_pinned",
+  "test_skill_bootstrap.SkillBootstrapTests.test_containerization_add_and_check_leave_recipe_unchanged",
+]
+
+[cases.TC-SK-03-20]
+goal = "SK-03"
+level = "system"
+given = "Select graphics for offline composition, then change or omit upstream artwork."
+expect = "A complete pin works without its source. Drift is reported and incomplete bundles cannot be installed."
+via = ["graphics-pins"]
+
+[procedures.graphics-pins]
+steps = "Compose from the delivered assets offline and inspect integrity, update and failed attachment results."
+checks = [
+  "test_skill_bootstrap.SkillBootstrapTests.test_graphics_attaches_alone_and_composes_offline",
+  "test_skill_bootstrap.SkillBootstrapTests.test_graphics_artwork_is_pinned_and_checked",
+  "test_skill_bootstrap.SkillBootstrapTests.test_graphics_requires_complete_bundle_before_writing",
+]
+
+[cases.TC-SK-03-21]
+goal = "SK-03"
+level = "system"
+given = "A new or existing project needs editable scenarios and later revises a local decision."
+expect = "New projects receive scenarios. Attached projects create them only on request. Neither repeat generation nor an update overwrites owner edits."
+via = ["adopt-up"]
+
+[procedures.adopt-up]
+steps = "Compare selected starters, revision data, pins and edited pages across offline adoption and an upstream change."
+checks = [
+  "test_skill_bootstrap.SkillBootstrapTests.test_up_core_scaffolds_editable_project_traces_and_preserves_pins",
+  "test_skill_bootstrap.SkillBootstrapTests.test_up_attach_requires_explicit_offline_adoption_and_preserves_edits",
+  "test_skill_bootstrap.SkillBootstrapTests.test_up_templates_notify_without_rewriting_local_decisions",
+]
+
+[cases.TC-SK-03-22]
+goal = "SK-03"
+level = "integration"
+given = "A project requests scenarios with missing or changed templates, a conflicting destination or failed lock write."
+expect = "The manager refuses invalid input and cleans up its partial writes without damaging existing decisions."
+via = ["protect-up"]
+
+[procedures.protect-up]
+steps = "Alter pinned assets, introduce a collision or symlink and inject a lock failure. Inspect the project and pins."
+checks = [
+  "test_skill_bootstrap.SkillBootstrapTests.test_up_docs_require_selection_and_intact_templates",
+  "test_skill_bootstrap.SkillBootstrapTests.test_up_missing_template_or_collision_prevents_partial_setup",
+  "test_skill_bootstrap.SkillBootstrapTests.test_up_add_collision_and_failed_lock_write_preserve_project",
+  "test_skill_bootstrap.SkillBootstrapTests.test_up_docs_refuse_symlinked_parent",
+]

@@ -1,13 +1,11 @@
 """Verify the installation component contract and frozen DevLog role references."""
 
 import ast
-import importlib.util
 from hashlib import sha1
-from pathlib import Path
 import unittest
 
+from skill_source import ROOT, manager
 
-ROOT = Path(__file__).resolve().parents[1]
 SPEC = ROOT / "pages/component-installation.md"
 INSTALL = ROOT / "templates/project/scripts/install.py"
 REF = ROOT / "components/reference/devlog"
@@ -30,7 +28,7 @@ class InstallationContractTests(unittest.TestCase):
         spec = SPEC.read_text()
         self.assertIn('component_id: "bmforge.installation"', spec)
         self.assertIn('spec_version: "0.2.0"', spec)
-        self.assertIn("## Approved implementation technology", spec)
+        self.assertIn("## Approved runtime modules", spec)
         self.assertIn("install-server.sh", spec)
         self.assertIn(".deployment-version", spec)
         self.assertIn(".installation-manifest.json", spec)
@@ -108,19 +106,19 @@ class InstallationContractTests(unittest.TestCase):
         self.assertIn("DEPLOYMENT_READY = False", program)
 
     def test_baseline_skill_bundles_spec_and_reference(self):
-        manager = (ROOT / "skills/bmforge/scripts/manage.py").read_text()
-        self.assertIn('"bmforge-installation": ("pages/component-installation.md"', manager)
-        spec = importlib.util.spec_from_file_location("manager", ROOT / "skills/bmforge/scripts/manage.py")
-        module = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(module)
-        self.assertEqual(module.BASE_SKILLS, ("bmforge-project", "bmforge-constants",
+        self.assertEqual(manager.BASE_SKILLS, ("bmforge-project", "bmforge-constants",
                                             "bmforge-localization", "bmforge-installation",
                                             "bmforge-credentials", "bmforge-up-docs",
                                             "bmforge-checkpoint"))
-        self.assertIn("INSTALLATION_GUIDES", manager)
-        self.assertIn("def start_check(args):", manager)
-        self.assertNotIn("def start_upgrade(", manager)
-        skill = (ROOT / "skills/bmforge-installation/SKILL.md").read_text()
+        bundle = manager.bundle(ROOT, "bmforge-installation")
+        self.assertEqual(bundle["references/specification.md"], SPEC.read_bytes())
+        for page in ("cmdb-compliance.md", "installation-scripts.md"):
+            self.assertEqual(bundle["references/" + page], (ROOT / "pages" / page).read_bytes())
+        for path in ORIGINALS:
+            self.assertEqual(bundle["references/source/devlog/" + path], (REF / path).read_bytes())
+        self.assertTrue(callable(manager.start_check))
+        self.assertFalse(hasattr(manager, "start_upgrade"))
+        skill = bundle["SKILL.md"].decode()
         self.assertTrue(skill.startswith("---\nname: bmforge-installation\ndescription:"))
         self.assertIn("references/specification.md", skill)
         self.assertIn("uninstall", skill)
