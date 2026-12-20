@@ -9,6 +9,8 @@ permalink: /CHANGELOG/
 
 ## [Unreleased]
 
+## [0.31.0] - 2026-12-20 @ 16:48
+
 ### Summary
 
 BMForge now traces its tests to use cases and engineering rules. A project
