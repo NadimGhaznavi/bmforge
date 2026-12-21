@@ -48,6 +48,7 @@ SKILLS = {
     "bmforge-up-docs": ("pages/component-up-docs.md", ()),
     "bmforge-checkpoint": ("pages/component-checkpoint.md", ()),
     "bmforge-testing": ("pages/component-testing.md", ()),
+    "bmforge-dl": ("pages/component-dl.md", ()),
     "bmforge-http": ("pages/component-http.md", (
         "components/reference/bmgeoip/bmgeoip/server/BMGeoIPServer.py",
         "components/reference/bmgeoip/bmgeoip/server/BMGeoIPHandler.py",
@@ -117,6 +118,7 @@ LOCALIZER_TEMPLATE = "components/templates/localization/interface/Localizer.py"
 TEXT_TEMPLATE = "components/templates/constants/DText.py"
 EN_CATALOG = "components/templates/localization/locales/en.json"
 RELEASE_TEMPLATES = {
+    "requirements.txt": "templates/project/requirements.txt",
     "scripts/new-release.sh": "templates/project/scripts/new-release.sh",
     "scripts/check-cmdb.py": "templates/project/scripts/check-cmdb.py",
     "scripts/install.py": "templates/project/scripts/install.py",
@@ -186,13 +188,14 @@ SKILL_FILES = {
     },
     "bmforge-installation": {
         "assets/" + dest: RELEASE_TEMPLATES[dest] for dest in (
-            "scripts/install.py", "scripts/install.sh", "scripts/upgrade.sh",
+            "requirements.txt", "scripts/install.py", "scripts/install.sh", "scripts/upgrade.sh",
             "scripts/uninstall.sh", "scripts/check-cmdb.py",
         )
     },
     "bmforge-credentials": CREDENTIAL_FILES,
     "bmforge-up-docs": UP_FILES,
     "bmforge-checkpoint": {"agents/openai.yaml": "skills/bmforge-checkpoint/agents/openai.yaml"},
+    "bmforge-dl": {"agents/openai.yaml": "skills/bmforge-dl/agents/openai.yaml"},
     "bmforge-testing": {
         "agents/openai.yaml": "skills/bmforge-testing/agents/openai.yaml",
         "assets/test": "components/templates/testing/test.py",
@@ -418,6 +421,8 @@ Start with `docs/up/README.md` and the affected scenario. Use
 `.agents/skills/bmforge-up-docs/SKILL.md` for each authorized iteration.
 For a workflow or term, open [USDP for agents](.agents/skills/bmforge-up-docs/references/usdp.md).
 Every selected skill carries the guide locally. Use the copy in the relevant pin.
+Keep the PyPI package BMUml in this application's `requirements.txt`.
+Use its packaged assets for UML in the application environment.
 Use `.agents/skills/bmforge-checkpoint/SKILL.md` optionally after an
 iteration and before every release. The full release checkpoint is mandatory.
 Record a pass only for the exact clean commit reviewed. An iteration cannot
@@ -456,6 +461,11 @@ Once authorized, complete that scope, its tests and its changelog without
 asking about every file. Pause for unapproved dependencies, architecture
 or material scope expansion. Permission to implement does not authorize
 commits, pushes, releases or deployments.
+
+If this project pins `bmforge-dl`, follow `.agents/skills/bmforge-dl/SKILL.md`
+automatically. In that case run `dl start` when authorized work begins or
+resumes, before editing, and use DevLog for approved commits, merges and
+releases.
 
 For EVERY completed logical change, including small code, tests, documentation,
 configuration and maintenance work, update `CHANGELOG.md` under the single
@@ -643,6 +653,7 @@ def start_init(args):
     for name in names:
         print(f"  {name} ({lock['skills'][name]['spec_version']})")
     print(f"Prepared project files for {args.name}, including scripts/new-release.sh and docs/up/README.md")
+    print("Install BMUml from PyPI in your application environment with: python -m pip install -r requirements.txt")
     print("Release tooling is not executed; review and commit the scaffold on local main.")
     print("After explicit approval, create local dev/feature branches with:")
     print("  python3 .agents/bmforge/manage.py setup-branches --project . --dry-run")
@@ -707,6 +718,7 @@ def start_attach(args):
     for name in names:
         print(f"  {name} ({lock['skills'][name]['spec_version']})")
     print("Existing AGENTS.md, application files, release tooling and Git branches were not changed.")
+    print("Include bmuml==1.2.0 from PyPI in the application's dependencies with the owner's approval.")
     print("Check pinned skills with: python3 .agents/bmforge/manage.py check --project .")
     print("Add further skills with: python3 .agents/bmforge/manage.py add --project . --components NAME")
 

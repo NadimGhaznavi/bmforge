@@ -22,6 +22,9 @@ Use the project lifecycle scripts and installation manifest. Preserve credential
 
 In a disposable installation, verify the recorded version, force an upgrade failure and verify the previous record. Check removal and credential retention separately.
 
+For a Python application, verify the deployed interpreter imports the
+project's pinned BMUml package when the development checkout is unavailable.
+
 **Evidence** — Not run. Link tests and record the revision and observed results.
 
 ## Artifacts

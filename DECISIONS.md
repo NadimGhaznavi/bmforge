@@ -9,6 +9,46 @@ permalink: /decisions/
 
 # BMForge decision record
 
+## 2026-12-20 — Let the agent manage DevLog in selected projects
+
+The architect wants to request work without managing the timer or
+remembering wrappers. Make [`bmforge-dl`](pages/component-dl.md) an
+independent optional skill. The agent issues `dl start` when authorized
+work begins. DevLog owns task selection and resumption. The agent uses
+`dl commit`, `dl merge` and `dl publish` for the approved operations.
+Keep project release scripts and the application's Git component intact.
+
+The owner still controls publication. A DevLog commit stages all changes
+and pushes, so a local-only commit request cannot authorize that command.
+A merge stays local. Publishing records release tags without completing a
+task. Preserve those effects and report partial results without repeating
+the operation.
+
+## 2026-12-20 — Use BMUml for BMForge diagrams
+
+The architect chose BMUml for the desktop and the editable diagrams in
+guides and skill templates. This supersedes the renderer choice in the
+November desktop decision. BMForge owns the project records, their mapping
+to diagram elements and the selected case. BMUml owns notation, layout,
+interaction and rendering defects. Reproduce library defects at its public
+API and send them to the BMUml project for repair. Keep one renderer.
+
+The architect chose the PyPI package for BMForge and application onboarding
+so each client can install the renderer with its other dependencies. This
+supersedes the separate host installation. The [desktop](pages/bmforge-browser.md)
+uses the public asset paths. The SQL model and read-only UC-001 scope stay intact.
+
+[Installation 0.3.0](pages/component-installation.md) starts Python apps
+with `bmuml==1.2.0` in [requirements.txt](templates/project/requirements.txt)
+and checks the deployed import. [Attachment](docs/up/SK-03.md) reports the
+pin for an owner-approved change and preserves existing dependency files.
+The seven baseline skills stay the same. Applications never import BMForge.
+
+[UP documentation 0.6.0](pages/component-up-docs.md) supplies editable
+JSON alongside prose. The package implements the [requested sequence
+fragments](https://github.com/NadimGhaznavi/bmuml/issues/1). The skill
+carries no renderer. A reader can follow a scenario offline from one pin.
+
 ## 2026-12-20 — Make USDP guidance available within every project skill
 
 The architect wants an agent to use the same process vocabulary across
@@ -243,11 +283,9 @@ future skill-file generation will consume the same model in a separately
 authorized increment.
 
 Use PySide6 Qt WebEngine to host HTML/CSS/JavaScript, retaining the existing
-dark web design language. Start with locally bundled Mermaid 12.3.0 for
-diagrams, including activity views when introduced. Evaluate a different
-activity renderer only against a concrete limitation. Keep model semantics
-independent of rendering syntax. This application-specific choice does not
-replace the stock browser-visualization contract for consuming applications.
+dark web design language. Keep model semantics independent of rendering
+syntax. The December BMUml decision supersedes the initial renderer choice.
+The stock visualization contract for consuming applications is unchanged.
 
 ## 2026-11-01: clean current security journal contract, without migration machinery
 

@@ -111,24 +111,45 @@ the decision takes effect and what a caller can know if a reply is lost.
 Here the schedule interface must decide eligibility and save together.
 Checking once when the form opens leaves a window for departure.
 
-```mermaid
-sequenceDiagram
-    actor Dispatcher
-    participant Editor
-    participant Schedule
-    actor Driver
-    Dispatcher->>Editor: Open collection
-    Editor->>Schedule: Read collection
-    Schedule-->>Editor: 09:00, route open
-    Driver->>Schedule: Record departure
-    Schedule-->>Driver: Departure confirmed
-    Dispatcher->>Editor: Save 10:00
-    Editor->>Schedule: Request change to 10:00
-    Schedule-->>Editor: Refused, route started, still 09:00
-    Editor-->>Dispatcher: Explain refusal and show 09:00
-    Driver->>Schedule: Reload collection
-    Schedule-->>Driver: 09:00
+The driver leaves between the initial read and the save. The schedule
+refuses the edit and both readers still see 09:00. Expand the example
+for its editable BMUml JSON. The same events are described here so a
+reader can follow the decision offline without a diagram viewer.
+
+Python applications include `bmuml==1.2.0` from PyPI. Load the packaged
+`bmuml.STYLESHEET` and each path in `bmuml.SCRIPTS` in order. Pass the
+JSON object to `bmuml.render(host, view)` in a visible, empty element.
+
+<details>
+<summary>Departure while the editor is open · BMUml sequence</summary>
+
+```json bmuml
+{
+  "type": "sequence",
+  "title": "Departure while the editor is open",
+  "lifelines": [
+    {"id": "dispatcher", "name": "Dispatcher"},
+    {"id": "editor", "name": "Editor"},
+    {"id": "schedule", "name": "Schedule"},
+    {"id": "driver", "name": "Driver"}
+  ],
+  "messages": [
+    {"id": "m1", "from": "dispatcher", "to": "editor", "label": "Open collection"},
+    {"id": "m2", "from": "editor", "to": "schedule", "label": "Read collection"},
+    {"id": "m3", "from": "schedule", "to": "editor", "label": "09:00, route open", "kind": "reply"},
+    {"id": "m4", "from": "driver", "to": "schedule", "label": "Record departure"},
+    {"id": "m5", "from": "schedule", "to": "driver", "label": "Departure confirmed", "kind": "reply"},
+    {"id": "m6", "from": "dispatcher", "to": "editor", "label": "Save 10:00"},
+    {"id": "m7", "from": "editor", "to": "schedule", "label": "Request 10:00"},
+    {"id": "m8", "from": "schedule", "to": "editor", "label": "Route started, retain 09:00", "kind": "reply"},
+    {"id": "m9", "from": "editor", "to": "dispatcher", "label": "Explain refusal and show 09:00", "kind": "reply"},
+    {"id": "m10", "from": "driver", "to": "schedule", "label": "Reload collection"},
+    {"id": "m11", "from": "schedule", "to": "driver", "label": "09:00", "kind": "reply"}
+  ]
+}
 ```
+
+</details>
 
 ### Implementation
 
@@ -281,16 +302,48 @@ The ability to recover why something exists and how to check it. Starting
 at a changed operation, find its callers and the decision each relies on.
 Then follow the decision forward to the cases that could expose a mistake.
 
-```mermaid
-flowchart LR
-    D[Decision D-04] --> S[Departure before save]
-    S --> W[Conditional write]
-    S --> T[Refusal case]
-    W --> B[Build under test]
-    B --> O[Observed time]
-    T --> O
-    O -->|Compare with the rule| D
+For D-04, follow the late edit to the conditional write and the build
+that contains it. Independently derive the refusal case from the rule.
+Run that case on the identified build and compare both readers’ times
+with the agreed 09:00.
+
+<details>
+<summary>Check the observed time against D-04 · BMUml activity</summary>
+
+```json bmuml
+{
+  "type": "activity",
+  "title": "Check the observed time against D-04",
+  "nodes": [
+    {"id": "start", "type": "initial"},
+    {"id": "decision", "type": "action", "name": "Read decision D-04"},
+    {"id": "scenario", "type": "action", "name": "Trace departure before save"},
+    {"id": "split", "type": "fork"},
+    {"id": "write", "type": "action", "name": "Locate the conditional write"},
+    {"id": "build", "type": "action", "name": "Identify the build"},
+    {"id": "test", "type": "action", "name": "Derive the refusal case"},
+    {"id": "combine", "type": "join"},
+    {"id": "observe", "type": "action", "name": "Read both times after refusal"},
+    {"id": "compare", "type": "action", "name": "Compare with D-04"},
+    {"id": "end", "type": "final"}
+  ],
+  "flows": [
+    {"id": "f1", "source": "start", "target": "decision"},
+    {"id": "f2", "source": "decision", "target": "scenario"},
+    {"id": "f3", "source": "scenario", "target": "split"},
+    {"id": "f4", "source": "split", "target": "write"},
+    {"id": "f5", "source": "write", "target": "build"},
+    {"id": "f6", "source": "build", "target": "combine"},
+    {"id": "f7", "source": "split", "target": "test"},
+    {"id": "f8", "source": "test", "target": "combine"},
+    {"id": "f9", "source": "combine", "target": "observe"},
+    {"id": "f10", "source": "observe", "target": "compare"},
+    {"id": "f11", "source": "compare", "target": "end"}
+  ]
+}
 ```
+
+</details>
 
 #### Test case
 

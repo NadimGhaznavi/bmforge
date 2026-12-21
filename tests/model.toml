@@ -2,10 +2,11 @@
 # Run scripts/test without a selector for the whole project.
 [plans]
 iteration = [
-  "TC-SK-05-01", "TC-SK-05-02", "TC-SK-03-21", "TC-SK-03-22",
+  "TC-DL-01", "TC-DL-02",
+  "TC-SK-05-01", "TC-SK-05-02", "TC-SK-05-03", "TC-SK-03-21", "TC-SK-03-22",
   "TC-UP-01-01", "TC-UP-01-02", "TC-UP-01-03", "TC-UC-001-08",
   "TC-DB-04", "TC-DB-05", "TC-DB-06", "TC-ZMQ-01",
-  "TC-UC-001-02", "TC-UC-001-03", "TC-UC-001-05", "TC-DB-03",
+  "TC-UC-001-02", "TC-UC-001-03", "TC-UC-001-05", "TC-UC-001-06", "TC-UC-001-09", "TC-DB-03",
   "TC-SK-01-01", "TC-SK-02-01", "TC-SK-02-02", "TC-SK-03-04",
   "TC-INS-06", "TC-META-02", "TC-SK-04-02", "TC-SK-04-03",
   "TC-TF-02", "TC-TF-03", "TC-TF-04", "TC-TF-05", "TC-TF-06", "TC-TF-07", "TC-TF-08",
@@ -27,8 +28,8 @@ via = ["group-steps"]
 [cases.TC-UC-001-02]
 goal = "UC-001"
 level = "system"
-given = "Select a second case by keyboard. Every detail differs and the goal includes markup."
-expect = "The selection, title, actor, goal, precondition, ordered flow and postcondition match the second case. Markup stays inert."
+given = "Select a second case by keyboard in the sidebar, then the first in BMUml. Two cases share an actor and one actor ID matches a case ID."
+expect = "The overview shows one occurrence per actor and the correct associations. Selection, title, actor, goal, precondition, ordered flow and postcondition follow the case. Markup stays inert."
 via = ["navigate"]
 
 [cases.TC-UC-001-03]
@@ -48,8 +49,8 @@ via = ["load", "missing-project"]
 [cases.TC-UC-001-05]
 goal = "UC-001"
 level = "acceptance"
-given = "Install offline, repeat, upgrade with a bad database then a valid one, run without the checkout and uninstall twice."
-expect = "A failed upgrade preserves the previous marker. The installed command reads the model. Removal preserves the external project and settings."
+given = "Install the pinned wheels offline twice with old managed assets. Upgrade with a bad database then a valid one, run without the checkout and uninstall twice."
+expect = "The installed interpreter finds BMUml and all its assets inside its own venv. A failed upgrade keeps the marker. Success removes retired files. Uninstall preserves the external project and settings."
 via = ["lifecycle"]
 
 [procedures.group-steps]
@@ -57,7 +58,7 @@ steps = "Supply controlled query rows and inspect each resulting flow."
 checks = ["test_browser.BrowserBoundaryTests.test_flow_steps_stay_ordered_and_belong_to_their_use_case"]
 
 [procedures.navigate]
-steps = "Enable BMFORGE_GUI_TEST=1 in Qt. Add an in-memory record, press Space, inspect rendered fields, verify narrow layout and close the window."
+steps = "Enable BMFORGE_GUI_TEST=1 in Qt. Inspect the real diagram. Add two in-memory cases, press Space in the sidebar, inspect fields, resize, select with Left and Enter in the diagram and clear with Escape."
 checks = ["test_browser_gui.BrowserGuiTests.test_local_diagram_and_read_only_use_case_navigation"]
 
 [procedures.load]
@@ -228,16 +229,16 @@ checks = ["test_testing.TestCommandTests.test_observations_need_actual_results"]
 [cases.TC-UC-001-06]
 goal = "UC-001"
 level = "unit"
-given = "Render Unicode and markup with a complete bundle, then remove the renderer."
-expect = "The page preserves the exact data as inert text and supplies every English message. Missing assets prevent display."
+given = "Render Unicode and markup. Read the application dependency pin and the package’s asset paths."
+expect = "The page preserves inert data, supplies every English message and uses the pinned stylesheet and scripts in package order before the app script."
 via = ["render-text"]
 
 [procedures.render-text]
-steps = "Decode the embedded model, compare message keys and request a missing script."
+steps = "Decode the embedded model, compare message keys and inspect file URLs against the PyPI package API."
 checks = [
   "test_browser.BrowserBoundaryTests.test_application_data_is_inert_and_unicode_round_trips",
   "test_browser.BrowserBoundaryTests.test_english_catalogue_matches_message_keys",
-  "test_browser.BrowserBoundaryTests.test_missing_required_renderer_fails_visibly",
+  "test_browser.BrowserBoundaryTests.test_page_uses_packaged_bmuml_assets_in_order",
 ]
 
 [cases.TC-UC-001-07]
@@ -267,6 +268,17 @@ obligations = ["DB-COMMIT"]
 steps = "Compare the session commit counter before and after UseCaseDb.load and query the transaction state."
 checks = ["test_browser.BrowserDatabaseTests.test_snapshot_completes_one_transaction"]
 
+[cases.TC-UC-001-09]
+goal = "UC-001"
+level = "system"
+given = "Open an empty snapshot, then a case with an unnamed actor."
+expect = "The empty snapshot shows the empty state. The renderer identifies the unnamed actor in the visible error and log, with no substitute diagram."
+via = ["diagram-errors"]
+
+[procedures.diagram-errors]
+steps = "Use Qt WebEngine with BMFORGE_GUI_TEST=1. Inspect the alert, diagnostic log and diagram state."
+checks = ["test_browser_gui.BrowserGuiTests.test_empty_model_and_renderer_error_are_distinct"]
+
 # Maintaining the catalogue and its packaged contracts
 
 [cases.TC-SK-05-01]
@@ -295,6 +307,17 @@ obligations = ["USDP-LOCAL"]
 steps = "Disconnect the source after attachment. Inspect the selected skill and compare verification before and after editing the disposable pin."
 checks = ["test_skill_bootstrap.SkillBootstrapTests.test_usdp_works_with_one_optional_pin_offline"]
 
+[cases.TC-SK-05-03]
+goal = "SK-05"
+level = "integration"
+given = "Read the shared guide, worked example and scenario starter from the UP package, then the project scenarios."
+expect = "Each diagram has its accessible title. Keyboard selection follows message order and announces the correct guards for alternatives and loops."
+via = ["render-guides"]
+
+[procedures.render-guides]
+steps = "Enable BMFORGE_GUI_TEST=1. Parse the marked JSON examples, render them in Qt WebEngine and compare titles. Select each item in a combined sequence with Enter and ArrowDown."
+checks = ["test_browser_gui.BrowserGuiTests.test_bmuml_documentation_diagrams_render_offline"]
+
 [cases.TC-SK-01-01]
 goal = "SK-01"
 level = "integration"
@@ -310,6 +333,28 @@ checks = [
   "test_skill_bootstrap.SkillBootstrapTests.test_single_user_entry_point_is_bmforge",
   "test_skill_bootstrap.SkillBootstrapTests.test_full_catalog_installable",
 ]
+
+[cases.TC-DL-01]
+goal = "bmforge.dl"
+level = "integration"
+given = "An established project with its own instructions and release script selects DevLog alone."
+expect = "The pin supplies the start, commit, merge and release commands. Setup and checks leave DevLog, tracked files, refs and documentation untouched."
+via = ["attach-dl"]
+
+[procedures.attach-dl]
+steps = "Put a recording dl on PATH. Attach, verify and check locally. Inspect the command mapping, compare refs and files and check the invocation log."
+checks = ["test_skill_bootstrap.SkillBootstrapTests.test_dl_attaches_alone_without_starting_a_task_or_changing_project_files"]
+
+[cases.TC-DL-02]
+goal = "bmforge.dl"
+level = "integration"
+given = "A new project starts with the seven core pins and adds DevLog later."
+expect = "The existing instructions route opted-in work to the new pin. The editable scenario appears and existing pins, instructions and release tooling stay unchanged."
+via = ["add-dl"]
+
+[procedures.add-dl]
+steps = "Inspect the baseline, use the installed manager to add the skill and compare the lock, instructions, release script and scenario before verifying."
+checks = ["test_skill_bootstrap.SkillBootstrapTests.test_dl_add_activates_existing_instructions_without_replacing_the_release_script"]
 
 [cases.TC-SK-01-02]
 goal = "SK-01"
@@ -1197,7 +1242,7 @@ checks = [
 goal = "SK-03"
 level = "system"
 given = "Prepare a named release scaffold where a destination may already exist or redirect writes."
-expect = "Valid names produce working project-specific scripts with canonical logic. Invalid inputs and collisions leave owner files intact."
+expect = "Valid names produce the application BMUml pin and configured scripts with deployment disabled. Invalid inputs and collisions leave owner files intact."
 via = ["scaffold"]
 
 [procedures.scaffold]
@@ -1234,7 +1279,7 @@ checks = [
 goal = "SK-03"
 level = "acceptance"
 given = "Attach a selected skill to an established repository with work in progress, then add another pin."
-expect = "Only requested pins and management files arrive. Source edits, policy, release scripts, third-party skills, existing pins and Git refs survive."
+expect = "Only requested pins and management files arrive. Report the PyPI dependency and preserve requirements, source edits, policy, release scripts, third-party skills, existing pins and Git refs."
 via = ["preserve-project"]
 
 [procedures.preserve-project]

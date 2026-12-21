@@ -3,6 +3,7 @@
 from dataclasses import replace
 import json
 import os
+import re
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
@@ -61,10 +62,16 @@ class BrowserBoundaryTests(unittest.TestCase):
             self.assertEqual((ROOT / 'bmforge/interface' / name).read_bytes(),
                              (ROOT / 'components/templates' / source / 'interface' / name).read_bytes())
 
-    def test_missing_required_renderer_fails_visibly(self):
-        with patch.object(DDesktop, 'REQUIRED_ASSETS', ('missing-renderer.js',)):
-            with self.assertRaises(FileNotFoundError):
-                UseCasePage(Localizer(DDesktop.LOCALES_DIR), 'en').render(sample_view())
+    def test_page_uses_packaged_bmuml_assets_in_order(self):
+        import bmuml
+
+        self.assertIn('bmuml==' + bmuml.__version__, (ROOT / 'requirements.txt').read_text().splitlines())
+        page = UseCasePage(Localizer(DDesktop.LOCALES_DIR), 'en')
+        html = page.render(sample_view())
+        self.assertIn(f'href="{bmuml.STYLESHEET.as_uri()}"', html)
+        self.assertEqual(re.findall(r'<script src="([^"]+)"', html),
+                         [*(path.as_uri() for path in bmuml.SCRIPTS), 'app.js'])
+        self.assertNotIn('/opt/prod/bmuml', html)
 
     def test_configuration_requires_explicit_secrets_and_valid_external_values(self):
         with TemporaryDirectory() as directory:

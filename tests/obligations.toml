@@ -87,7 +87,7 @@ expect = "Identify each missing observation independently of passing checks, inc
 requires = ["command", "pin"]
 
 [obligations.USDP-LOCAL]
-source = "bmforge.up-docs 0.4.0 · pages/component-up-docs.md#usdp-for-agents"
+source = "bmforge.up-docs 0.6.0 · pages/component-up-docs.md#usdp-for-agents"
 scenarios = ["SK-01", "SK-03", "SK-05"]
 expect = "An agent can follow its skill to USDP guidance offline, without another skill, a site or the original books."
 requires = ["guide", "single-skill"]

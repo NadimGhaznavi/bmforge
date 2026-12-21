@@ -52,6 +52,7 @@ Only the verified candidate commit can receive a release pass.
 ## Blueprints
 
 - [Testing from use cases]({{ site.baseurl }}{% link pages/component-testing.md %}) (optional development skill)
+- [DevLog task tracking, commits, merges and releases]({{ site.baseurl }}{% link pages/component-dl.md %}) (optional development skill)
 - Unified Process documentation (`bmforge-up-docs`, specification source `pages/component-up-docs.md`). Use **USDP for agents** in the selected skill's `references/usdp.md` offline.
 - [Project GitHub Pages: shared theme, required logo and site scaffold]({{ site.baseurl }}{% link pages/jekyll-setup.md %})
 - [HTTP Display Server]({{ site.baseurl }}{% link pages/component-http.md %})

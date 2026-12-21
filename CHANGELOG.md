@@ -9,6 +9,33 @@ permalink: /CHANGELOG/
 
 ## [Unreleased]
 
+### Summary
+
+BMForge and new Python applications now get BMUml from PyPI. The desktop
+and editable guides use the same package for offline diagrams. Projects
+can also opt in to have Codex manage DevLog tracking.
+
+### Added
+
+- Added the optional `bmforge-dl` skill. Codex starts tracking when work
+  begins and uses DevLog for authorized commits, merges and releases.
+  Documented recovery after partial failures and added checks for independent
+  installation and preservation of existing release tooling.
+
+### Changed
+
+- Pinned `bmuml==1.2.0` in BMForge and the application scaffold. Installation
+  0.3.0 verifies the deployed import. Setup checks cover file collisions
+  and the adoption notice for existing projects, which retain their files.
+- Updated Unified Process documentation to 0.6.0. The guides and templates
+  use editable BMUml JSON with guarded replies and loops. Qt tests cover
+  diagram rendering, keyboard order and selection in the read-only browser.
+
+### Removed
+
+- Retired the bundled Mermaid renderer and its license. The offline upgrade
+  test checks removal of the old files and loads BMUml from the app's venv.
+
 ## [0.32.0] - 2026-12-20 @ 17:32
 
 ### Summary

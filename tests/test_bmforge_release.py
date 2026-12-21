@@ -86,6 +86,8 @@ class BMForgeReleaseTests(unittest.TestCase):
                         '--project', fresh, '--name', 'Fresh')
         checkpoint = fresh / '.agents/skills/bmforge-checkpoint'
         pins = json.loads((fresh / manager.LOCK).read_text())['skills']
+        self.assertEqual((fresh / 'requirements.txt').read_text(), 'bmuml==1.2.0\n')
+        self.assertEqual(pins['bmforge-installation']['spec_version'], '0.3.0')
         self.assertEqual(pins['bmforge-checkpoint']['source_commit'], tip)
         self.assertEqual(pins['bmforge-checkpoint']['spec_version'], '0.1.0')
         self.assertEqual((checkpoint / 'references/specification.md').read_bytes(),
@@ -111,7 +113,7 @@ class BMForgeReleaseTests(unittest.TestCase):
         self.assertFalse((project / 'scripts/test').exists())
         pin = lock['skills']['bmforge-up-docs']
         self.assertEqual(pin['source_commit'], tip)
-        self.assertEqual(pin['spec_version'], '0.4.0')
+        self.assertEqual(pin['spec_version'], '0.6.0')
         for name in lock['skills']:
             self.assertEqual((project / '.agents/skills' / name / 'references/usdp.md').read_bytes(),
                              (ROOT / 'skills/bmforge/references/usdp.md').read_bytes())

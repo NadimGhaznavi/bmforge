@@ -27,7 +27,7 @@ class InstallationContractTests(unittest.TestCase):
     def test_installation_is_baseline_and_component_is_versioned(self):
         spec = SPEC.read_text()
         self.assertIn('component_id: "bmforge.installation"', spec)
-        self.assertIn('spec_version: "0.2.0"', spec)
+        self.assertIn('spec_version: "0.3.0"', spec)
         self.assertIn("## Approved runtime modules", spec)
         self.assertIn("install-server.sh", spec)
         self.assertIn(".deployment-version", spec)
@@ -54,7 +54,7 @@ class InstallationContractTests(unittest.TestCase):
                          {"argparse", "importlib.util", "json", "os", "pathlib",
                           "shutil", "subprocess", "tempfile"})
         self.assertIn(
-            'BMFORGE_COMPONENT = {"id": "bmforge.installation", "spec_version": "0.2.0"}',
+            'BMFORGE_COMPONENT = {"id": "bmforge.installation", "spec_version": "0.3.0"}',
             program)
         self.assertIn("DEPLOYMENT_READY = False", program)
         self.assertIn('VERSION_MARKER = ".deployment-version"', program)
@@ -102,7 +102,10 @@ class InstallationContractTests(unittest.TestCase):
         self.assertIn("self.preflight_python(action)", program)
         self.assertIn("self.prepare_python()", program)
         self.assertIn("'venv_owned'", program)
-        self.assertIn("REQUIREMENTS_FILE = None", program)
+        self.assertIn('REQUIREMENTS_FILE = "requirements.txt"', program)
+        self.assertIn('RUNTIME_IMPORTS = ("__PROJECT_SLUG__", "bmuml")', program)
+        self.assertEqual(manager.bundle(ROOT, "bmforge-installation")["assets/requirements.txt"],
+                         b"bmuml==1.2.0\n")
         self.assertIn("DEPLOYMENT_READY = False", program)
 
     def test_baseline_skill_bundles_spec_and_reference(self):

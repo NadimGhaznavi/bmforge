@@ -48,6 +48,12 @@ For a local source, `init`, `attach` and `add` refuse uncommitted changes
 to the files they pin. The lock identifies the source commit for those
 files. Unrelated edits can stay in the checkout.
 
+`init` writes `bmuml==1.2.0` to the application's `requirements.txt`.
+It leaves deployment disabled and runs no package installer. Check the
+generated `scripts/install.py` uses that file and imports `bmuml` in the
+deployed environment. For authorized environment setup, use Python 3.10+
+and `python -m pip install -r requirements.txt` in the application's venv.
+
 Verify the lock, local manager, pinned bundles, `AGENTS.md`, release scaffold,
 credential declaration and editable `docs/up/` scenarios. Report the source
 revision. This prepares files only. Leave releases and deployments alone.
@@ -68,6 +74,11 @@ the release script. Adoption of that change needs separate project approval.
 ```sh
 python3 ~/.agents/skills/bmforge/scripts/manage.py attach --project . --components bmforge-rca
 ```
+
+Include the PyPI package `bmuml==1.2.0` in the onboarding plan. Check the
+application's own dependency file, lock and installer. Report any missing
+or different pin and obtain approval to reconcile it and verify the deployed
+import as a separate application change. Leave those files intact on attach.
 
 Apply the same source rules as for a new project. Verify that only the
 selected bundles, `.agents/bmforge/manage.py` and `.agents/bmforge/lock.json`

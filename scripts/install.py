@@ -11,7 +11,7 @@ import subprocess
 import tempfile
 
 
-BMFORGE_COMPONENT = {"id": "bmforge.installation", "spec_version": "0.2.0"}
+BMFORGE_COMPONENT = {"id": "bmforge.installation", "spec_version": "0.3.0"}
 
 PROJECT_NAME = "BMForge"
 DEPLOYMENT_READY = True
@@ -26,7 +26,7 @@ REQUIREMENTS_FILE = "requirements.txt"
 VENV_DIR = ".venv"
 # Use the host interpreter, never an activated development checkout venv.
 SYSTEM_PYTHON = "/usr/bin/python3"
-RUNTIME_IMPORTS = ("bmforge.__main__", "bmforge.interface.BrowserWindow")
+RUNTIME_IMPORTS = ("bmuml", "bmforge.__main__", "bmforge.interface.BrowserWindow")
 MANIFEST = ".installation-manifest.json"
 VERSION_MARKER = ".deployment-version"
 COMMAND_DIR = Path('/usr/local/bin')

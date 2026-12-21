@@ -172,7 +172,7 @@ class InstallationTests(unittest.TestCase):
 
     def test_uninstall_rejects_redirected_or_unrecorded_state_before_cleanup(self):
         with patch.multiple(starter, PROJECT_NAME="BMForge", DEPLOYMENT_READY=True,
-                            COPY_TREES=(), COPY_FILES=("bmforge/constants/DBMForge.py",)):
+                            REQUIREMENTS_FILE=None, COPY_TREES=(), COPY_FILES=("bmforge/constants/DBMForge.py",)):
             operation = starter.Installation(self.checkout, destination=self.destination)
             operation.apply("install")
             state = self.destination / "data"
@@ -197,7 +197,7 @@ class InstallationTests(unittest.TestCase):
         revoke = credentials.prepare.return_value[0]
         args = SimpleNamespace(action="uninstall", decommission=True, check=True, dba_file=None)
         with patch.multiple(starter, PROJECT_NAME="BMForge", DEPLOYMENT_READY=True,
-                            COPY_TREES=(), COPY_FILES=("bmforge/constants/DBMForge.py",)):
+                            REQUIREMENTS_FILE=None, COPY_TREES=(), COPY_FILES=("bmforge/constants/DBMForge.py",)):
             native = starter.Installation(self.checkout, destination=self.destination)
             native.apply("install")
             data = self.destination / "data"
@@ -306,6 +306,7 @@ class InstallationTests(unittest.TestCase):
         """Reuse the existing file installer for a small metadata-only footprint."""
         with patch.object(starter, 'PROJECT_NAME', 'BMForge'), \
              patch.object(starter, 'DEPLOYMENT_READY', True), \
+             patch.object(starter, 'REQUIREMENTS_FILE', None), \
              patch.object(starter, 'COPY_TREES', ()), \
              patch.object(starter, 'COPY_FILES', ('bmforge/constants/DBMForge.py',)):
             source = 'bmforge/constants/DBMForge.py'
@@ -480,6 +481,7 @@ class InstallationTests(unittest.TestCase):
         (self.checkout / 'requirements.txt').write_text('example-package==1.0\n')
         with patch.object(starter, 'PROJECT_NAME', 'BMForge'), \
              patch.object(starter, 'DEPLOYMENT_READY', True), \
+             patch.object(starter, 'REQUIREMENTS_FILE', None), \
              patch.object(starter, 'COPY_TREES', ()), \
              patch.object(starter, 'COPY_FILES', ('bmforge/constants/DBMForge.py',)):
             operation = starter.Installation(self.checkout, destination=self.destination)
@@ -577,6 +579,7 @@ class InstallationTests(unittest.TestCase):
         source.write_text('developer-only')
         with patch.object(starter, 'PROJECT_NAME', 'BMForge'), \
              patch.object(starter, 'DEPLOYMENT_READY', True), \
+             patch.object(starter, 'REQUIREMENTS_FILE', None), \
              patch.object(starter, 'COPY_TREES', ('bmforge',)), \
              patch.object(starter, 'COPY_FILES', ()):
             operation = starter.Installation(self.checkout, destination=self.destination)
@@ -612,7 +615,7 @@ class InstallationTests(unittest.TestCase):
 
     def test_starter_declares_installation_component_marker(self):
         self.assertEqual(starter.BMFORGE_COMPONENT,
-                         {"id": "bmforge.installation", "spec_version": "0.2.0"})
+                         {"id": "bmforge.installation", "spec_version": "0.3.0"})
 
     def test_entry_point_help_works_from_another_directory(self):
         for name in ['install.sh', 'upgrade.sh', 'uninstall.sh']:

@@ -19,12 +19,17 @@ The architect maintains the intent. The test designer derives expected outcomes 
 Keep a local scenario index and relative links. The project owns the editable copies.
 Use [USDP for agents](../../../.agents/skills/bmforge-up-docs/references/usdp.md)
 for the workflows and glossary. The pinned templates supply starting material.
+Describe the interaction in prose and keep the editable BMUml JSON alongside it.
 
 **Pinned references only** — [`scenario.md`](../../../.agents/skills/bmforge-up-docs/assets/scenario.md) · [`example.md`](../../../.agents/skills/bmforge-up-docs/references/example.md)
 
 ## Acceptance
 
-Follow a requirement to a check and a changed file back to the requirement. Review the effects on shared rules at release. A missing check remains visible and unverified. A successful rehearsal leaves live deployment unverified.
+Follow a requirement to a check and a changed file back to the requirement.
+Compare each diagram with the named path and its outcome. Render it with
+the application's BMUml package and check keyboard order and guards. Review the effects
+on shared rules at release. A missing check remains visible and unverified.
+A successful rehearsal leaves live deployment unverified.
 
 **Evidence** — Not run. Link tests and record the revision and observed results.
 

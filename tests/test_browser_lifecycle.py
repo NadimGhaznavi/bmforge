@@ -33,6 +33,11 @@ class BrowserLifecycleTests(unittest.TestCase):
             commands = root / 'commands with spaces'
             command = commands / 'bmforge'
             copy_checkout(checkout)
+            retired = checkout / 'bmforge/ui/vendor'
+            self.assertFalse(any(retired.glob('*')))
+            retired.mkdir(exist_ok=True)
+            for name in ('mermaid.min.js', 'mermaid-LICENSE', 'README.md'):
+                (retired / name).write_text('Obsolete managed asset')
             environment = {'PIP_NO_INDEX': '1', 'PIP_FIND_LINKS': wheels,
                            'PIP_DISABLE_PIP_VERSION_CHECK': '1'}
             with patch.dict(os.environ, environment):
@@ -46,6 +51,10 @@ class BrowserLifecycleTests(unittest.TestCase):
                 self.assertEqual(command.readlink(), destination / 'scripts/bmforge')
                 self.assertTrue(os.access(command, os.X_OK))
                 operation.apply('install')
+                installed_vendor = destination / 'bmforge/ui/vendor'
+                self.assertTrue((installed_vendor / 'mermaid.min.js').is_file())
+                for asset in retired.iterdir():
+                    asset.unlink()
                 marker = destination / installer.VERSION_MARKER
                 original_version = marker.read_text()
                 live_config = destination / 'conf/bmforge.json'
@@ -63,6 +72,9 @@ class BrowserLifecycleTests(unittest.TestCase):
                 live_config.write_bytes(original_configuration)
                 upgrade.apply('upgrade')
                 self.assertEqual(marker.read_text().strip(), '9.9.9')
+                self.assertFalse(installed_vendor.exists())
+                files = json.loads((destination / installer.MANIFEST).read_text())['files']
+                self.assertFalse(any('mermaid' in f or 'bmuml' in f for f in files))
                 self.assertEqual(live_config.read_bytes(), original_configuration)
 
                 hidden = checkout.with_name('checkout-unavailable')
@@ -74,6 +86,16 @@ class BrowserLifecycleTests(unittest.TestCase):
                     check=True, capture_output=True, text=True, cwd=root,
                     env=command_environment)
                 self.assertIn(f'loaded {len(original_model.use_cases)} use case', result.stdout)
+                # Inspect the deployed interpreter from outside both checkout and application.
+                venv = destination / '.venv'
+                probe = subprocess.run(
+                    [str(venv / 'bin/python'), '-B', '-c',
+                     'import bmuml; print(bmuml.__version__, bmuml.STYLESHEET, *bmuml.SCRIPTS, sep="\\n")'],
+                    check=True, capture_output=True, text=True, cwd=root, env=command_environment)
+                version, style, engine, library = probe.stdout.splitlines()
+                self.assertEqual(version, '1.2.0')
+                for asset in (style, engine, library):
+                    self.assertTrue(Path(asset).resolve(strict=True).is_relative_to(venv))
                 upgrade.apply('uninstall')
                 upgrade.apply('uninstall')
                 self.assertFalse((destination / '.venv').exists())

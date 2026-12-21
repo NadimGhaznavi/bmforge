@@ -40,11 +40,20 @@ Codex will explain the available skills, ask for your application name and requi
 
 The `bmforge` entry point lives in `~/.agents/skills/bmforge/`; selected component skills are copied into each project's `.agents/skills/` directory and pinned to a BMForge source revision. **No application is generated or deployed**, and updates require your approval.
 
+New Python applications get `bmuml==1.2.0` from PyPI in `requirements.txt`
+and the corresponding deployed import check. Setup writes these files
+without running pip. Install dependencies in the application's virtual
+environment with `python -m pip install -r requirements.txt`.
+
 ## 3. Add a skill to an existing project
 
 Open Codex in an established Git repository and enter `$bmforge`. Choose only the skill you need, such as `bmforge-rca` for read-only production evidence collection and local bug investigation. After you authorize the setup, Codex attaches that skill with its pinned version and local update checker.
 
 **Existing projects retain their own `AGENTS.md`, architecture, application files, branches and release tooling.** Attachment does not install the new-project baseline or create a release scaffold. More skills can be added later with approval; checking for newer skills never upgrades them automatically.
+
+Include the same BMUml package when onboarding an existing Python app.
+Attachment reports the pin and preserves the application's dependency files.
+The owner approves the application change separately.
 
 The pinned manager offers two read-only checks: `python3 .agents/bmforge/manage.py verify --project .` confirms **local hashes only, without Git or network**, while `... check --project .` also uses Git to compare against a separately refreshed local BMForge cache. Neither changes pins or application files.
 
@@ -55,6 +64,16 @@ and [checkpoints]({{ site.baseurl }}{% link pages/component-checkpoint.md %}).
 They include an empty `credentials.json` and `scripts/credentials.sh`.
 An existing project can select `bmforge-installation,bmforge-credentials`
 explicitly. Attachment leaves existing scripts and infrastructure untouched.
+
+### Let Codex manage DevLog
+
+Ask `$bmforge` to add [`bmforge-dl`]({{ site.baseurl }}{% link pages/component-dl.md %})
+to a project that uses DevLog. From then on, ask for work as usual.
+Codex runs `dl start` when work begins and uses `dl commit`, `dl merge`
+or `dl publish` when you authorize the operation. A commit stages all
+changes and pushes, so both actions need approval. A merge stays local.
+Publication runs your existing release script and leaves the timer unchanged.
+The skill needs no `bmforge-git` pin and installs no software or hooks.
 
 ## 4. Review a scenario
 
