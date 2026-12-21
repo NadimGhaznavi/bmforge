@@ -9,6 +9,8 @@ permalink: /uk/reference/
 
 Це докладна документація для розробки із Codex, інженерних контрактів і компонентів. Огляд архітектури дивіться на [головній сторінці BMForge]({{ site.baseurl }}{% link uk/index.md %}).
 
+[Повний цикл розробки]({{ '/pages/images/bmforge-sdlc.uk.svg' | relative_url }})
+
 ## Початок роботи з Codex
 
 Один раз установіть навичку **`bmforge`** у чаті Codex:
@@ -37,7 +39,8 @@ $skill-installer install https://github.com/NadimGhaznavi/bmforge/tree/main/skil
 | Завдання Codex | З чого почати |
 | --- | --- |
 | Створення застосунку | Кореневий `AGENTS.md`, [інженерний контракт]({{ site.baseurl }}{% link pages/engineering-contract.md %}), [класифікація класів]({{ site.baseurl }}{% link pages/classification.md %}), а потім вибрані [специфікації компонентів]({{ site.baseurl }}{% link pages/component-blueprints.md %}) |
-| Початок нового проєкту в Codex | [Використання BMForge з Codex]({{ site.baseurl }}{% link uk/pages/codex-skills.md %}) |
+| Перегляд варіантів використання BMForge | [Настільний переглядач]({{ site.baseurl }}{% link pages/bmforge-browser.md %}) |
+| Початок нового проєкту або додавання навичок у Codex | [Використання BMForge з Codex]({{ site.baseurl }}{% link uk/pages/codex-skills.md %}) |
 | Реалізація або вдосконалення компонента | [Специфікації компонентів]({{ site.baseurl }}{% link pages/component-blueprints.md %}) і [життєвий цикл специфікацій]({{ site.baseurl }}{% link pages/specification-lifecycle.md %}) |
 | Створення DAL або класифікація коду | [Activity / Interface / Entity]({{ site.baseurl }}{% link pages/classification.md %}) і [DB Server]({{ site.baseurl }}{% link pages/component-db-server.md %}) |
 | Централізація констант | [Стандарт констант]({{ site.baseurl }}{% link pages/component-constants.md %}) |
@@ -74,6 +77,7 @@ $skill-installer install https://github.com/NadimGhaznavi/bmforge/tree/main/skil
 | Локалізація застосунків | `bmforge.localization` | [Англійський каталог і багатомовний інтерфейс]({{ site.baseurl }}{% link pages/component-localization.md %}) |
 | Документація Unified Process | `bmforge.up-docs` | [Варіанти використання, аналіз, проєктування й перевірки]({{ site.baseurl }}{% link pages/component-up-docs.md %}) |
 | Тестування за варіантами використання | `bmforge.testing` | [План, процедури та оцінка результатів]({{ site.baseurl }}{% link pages/component-testing.md %}) |
+| Облік роботи в DevLog | `bmforge.dl` | [Початок роботи, коміти, злиття й випуски]({{ site.baseurl }}{% link pages/component-dl.md %}) |
 | Перевірка перед випуском | `bmforge.checkpoint` | [Перевірка після ітерації та обов’язкова перевірка перед випуском]({{ site.baseurl }}{% link pages/component-checkpoint.md %}) |
 | Облікові дані застосунку | `bmforge.credentials` | [Надання, перевірка, ротація та відкликання]({{ site.baseurl }}{% link pages/component-credentials.md %}) |
 | Життєвий цикл встановлення | `bmforge.installation` | [Установлення, оновлення, видалення та ролі клієнта/сервера]({{ site.baseurl }}{% link pages/component-installation.md %}) |

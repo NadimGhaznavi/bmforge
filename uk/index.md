@@ -10,26 +10,22 @@ language_name: Українська
 translation_key: bmforge-home
 ---
 
-![Логотип BMForge]({{ site.logo | relative_url }})
+**Передайте Codex інженерні стандарти проєкту.** Зберігайте закріплені версії навичок разом із кодом. Застосунок працює незалежно від BMForge.
 
-**Створюй просте. Не приховуй збоїв. Відповідай за реалізацію.**
+[Налаштувати Codex]({{ site.baseurl }}{% link uk/pages/codex-skills.md %}){: .btn .btn--inverse}
+[Каталог компонентів]({{ site.baseurl }}{% link uk/pages/technical-reference.md %}){: .btn .btn--inverse}
+[Переглядач (EN)]({{ site.baseurl }}{% link pages/bmforge-browser.md %}){: .btn .btn--inverse}
 
-BMForge перетворює інженерні рішення на **версійні специфікації, перевірені шаблони та локальні навички AI-агентів**. Codex дотримується визначеного власником життєвого циклу розробки (SDLC).
+[![Архітектор керує роботою Codex. Навички визначають правила розробки. Код і тести належать проєкту, а застосунок працює самостійно.]({{ '/pages/images/project-skills.uk.svg' | relative_url }})]({{ '/pages/images/project-skills.uk.svg' | relative_url }})
 
-## Від вимог до незалежного застосунку
+[Unified Process (EN)]({{ site.baseurl }}{% link pages/component-up-docs.md %}) · [Тестування (EN)]({{ site.baseurl }}{% link pages/component-testing.md %}) · [Інженерний контракт (EN)]({{ site.baseurl }}{% link pages/engineering-contract.md %})
 
-![Архітектура BMForge: власник керує AI-агентом, закріплені навички спрямовують розробку, а репозиторій поширює код і навички разом. Застосунок працює незалежно; досвід удосконалює специфікації.]({{ '/pages/images/bmforge-sdlc.uk.svg' | relative_url }})
+## Настільний переглядач
 
-**Поширюй знання для розробки разом із кодом.** Закріплені навички постачаються з вихідним кодом, надаючи учасникам та їхнім агентам специфікації й стандарти проєкту.
+Переглядайте варіанти використання самого BMForge у [режимі лише для читання (EN)]({{ site.baseurl }}{% link pages/bmforge-browser.md %}).
 
-## Інженерні принципи
+[![У BMForge вибрано UC-001. Діаграма показує, хто переглядає варіанти використання. Нижче наведено мету, чотири кроки й результат. Модель залишається без змін.]({{ '/pages/images/bmforge-uc-001.png' | relative_url }})]({{ '/pages/images/bmforge-uc-001.png' | relative_url }})
 
-**Один чистий стандарт, без тягаря застарілих рішень.** Мінімальна реалізація, помітні помилки та схвалення нових технологій власником. Попередні застосунки свідомо переробляють для переходу на вдосконалені стандарти.
+![Логотип BMForge]({{ site.logo | relative_url }}){: .align-right width="48"}
 
-## Документація
-
-[Початок роботи з Codex]({{ site.baseurl }}{% link uk/pages/codex-skills.md %}) · [Технічний довідник]({{ site.baseurl }}{% link uk/pages/technical-reference.md %}) · [Інженерний контракт (англійською)]({{ site.baseurl }}{% link pages/engineering-contract.md %})
-
-Кожен застосунок володіє своєю реалізацією та **працює незалежно від BMForge**.
-
-Ще один проєкт [Bear & Moose](https://osoyalce.com). · [Репозиторій BMForge](https://github.com/NadimGhaznavi/bmforge)
+[Що нового (EN)]({{ site.baseurl }}{% link CHANGELOG.md %}) · [GitHub](https://github.com/NadimGhaznavi/bmforge) · [Bear & Moose](https://osoyalce.com)

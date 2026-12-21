@@ -9,6 +9,26 @@ permalink: /CHANGELOG/
 
 ## [Unreleased]
 
+### Summary
+
+Visitors can start with Codex, browse the catalogue or see the desktop
+application from either homepage. A diagram shows how skills travel with
+the code, and a screenshot shows BMForge browsing its own use cases.
+
+### Added
+
+- Pinned DevLog and Bear & Moose graphics guidance for this repository
+  from v0.33.0. DevLog tracks authorized work. The graphics skill supplies
+  the shared artwork and composer for the editable diagrams in `diagrams/`.
+
+### Changed
+
+- Shortened the English and Ukrainian homepages, updated site metadata
+  and linked the detailed lifecycle diagrams from both technical references.
+  Added desktop navigation and documented DevLog adoption in Ukrainian.
+- Extended the existing navigation check to cover both languages and
+  their images. Kept editable foregrounds out of the published site.
+
 ## [0.33.0] - 2026-12-20 @ 20:27
 
 ### Summary

@@ -78,10 +78,18 @@ class ComponentBlueprintTests(unittest.TestCase):
         self.assertIn('aria-live="polite"', html.read_text())
 
     def test_homepage_jekyll_links_resolve_locally(self):
-        home = (ROOT / "index.md").read_text()
-        self.assertIn("pages/technical-reference.md", home)
-        for path in re.findall(r"{%\s*link\s+([^\s%]+)\s*%}", home):
-            self.assertTrue((ROOT / path).is_file(), f"broken Jekyll link: {path}")
+        for prefix, lang in (("", "en"), ("uk/", "uk")):
+            with self.subTest(lang=lang):
+                home = (ROOT / prefix / "index.md").read_text()
+                links = re.findall(r"{%\s*link\s+([^\s%]+)\s*%}", home)
+                self.assertIn(prefix + "pages/technical-reference.md", links)
+                self.assertIn(prefix + "pages/codex-skills.md", links)
+                self.assertIn("pages/bmforge-browser.md", links)
+                assets = re.findall(r"'/(pages/images/[^']+)' *\| *relative_url", home)
+                self.assertIn(f"pages/images/project-skills.{lang}.svg", assets)
+                self.assertIn("pages/images/bmforge-uc-001.png", assets)
+                for path in links + assets:
+                    self.assertTrue((ROOT / path).is_file(), f"broken Jekyll link: {path}")
 
     def test_contract_docs_and_agent_instructions_exist(self):
         home = (ROOT / "pages/technical-reference.md").read_text()
