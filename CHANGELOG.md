@@ -11,9 +11,9 @@ permalink: /CHANGELOG/
 
 ### Summary
 
-The GitHub Pages skill now gives projects the same Bear & Moose layout
-as BMForge. Each project keeps its logo, content and URLs. Owners choose
-when to upgrade the skill and apply the new theme.
+BMForge’s English and Ukrainian site and the GitHub Pages skill now
+share the Bear & Moose layout. Each project keeps its logo, content and
+URLs. Owners choose when to upgrade the skill and apply the new theme.
 
 ### Changed
 
@@ -25,15 +25,6 @@ when to upgrade the skill and apply the new theme.
 - Extended the installation checks and test model to cover the new
   scaffold alongside preservation of existing sites. Recorded the
   [Zaffre release review](https://github.com/NadimGhaznavi/bmforge/blob/v0.35.0/docs/up/candidate.md).
-
-### Summary
-
-BMForge’s English and Ukrainian documentation now uses the Bear & Moose
-theme. The homepage diagram focuses on how project skills work, with the
-logo and landscape appearing once on the page.
-
-### Changed
-
 - Selected `NadimGhaznavi/bmtheme` for the site and removed settings and
   button styles specific to the previous theme.
 - Updated the homepage renderer, both SVGs and their maintenance guide.
