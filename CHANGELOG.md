@@ -9,6 +9,8 @@ permalink: /CHANGELOG/
 
 ## [Unreleased]
 
+## [0.34.0] - 2026-12-21 @ 04:32
+
 ### Summary
 
 Visitors can start with Codex, browse the catalogue or see the desktop
