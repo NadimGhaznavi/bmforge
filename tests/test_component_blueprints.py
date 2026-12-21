@@ -2,6 +2,7 @@
 import ast
 import re
 import unittest
+import xml.etree.ElementTree as ET
 
 from skill_source import ROOT, manager
 
@@ -78,6 +79,9 @@ class ComponentBlueprintTests(unittest.TestCase):
         self.assertIn('aria-live="polite"', html.read_text())
 
     def test_homepage_jekyll_links_resolve_locally(self):
+        config = (ROOT / "_config.yml").read_text()
+        self.assertIn('remote_theme: "NadimGhaznavi/bmtheme"', config)
+        self.assertNotIn("minimal_mistakes_skin", config)
         for prefix, lang in (("", "en"), ("uk/", "uk")):
             with self.subTest(lang=lang):
                 home = (ROOT / prefix / "index.md").read_text()
@@ -86,7 +90,13 @@ class ComponentBlueprintTests(unittest.TestCase):
                 self.assertIn(prefix + "pages/codex-skills.md", links)
                 self.assertIn("pages/bmforge-browser.md", links)
                 assets = re.findall(r"'/(pages/images/[^']+)' *\| *relative_url", home)
-                self.assertIn(f"pages/images/project-skills.{lang}.svg", assets)
+                self.assertNotIn("site.logo", home)
+                diagram = f"pages/images/project-skills.{lang}.svg"
+                self.assertIn(diagram, assets)
+                drawing = ET.parse(ROOT / diagram)
+                self.assertIsNotNone(drawing.find(".//*[@id='relationships']"))
+                self.assertIsNone(drawing.find(".//*[@id='header']"))
+                self.assertIsNone(drawing.find(".//{http://www.w3.org/2000/svg}image"))
                 self.assertIn("pages/images/bmforge-uc-001.png", assets)
                 for path in links + assets:
                     self.assertTrue((ROOT / path).is_file(), f"broken Jekyll link: {path}")

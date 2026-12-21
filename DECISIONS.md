@@ -9,6 +9,29 @@ permalink: /decisions/
 
 # BMForge decision record
 
+## 2026-12-21 — Standardize new Pages sites on bmtheme
+
+The architect extended BMForge’s site choice to the
+[GitHub Pages skill](pages/jekyll-setup.md) for consistent documentation
+across projects. Contract `bmforge.github-pages` 0.2.0 replaces the theme
+and branding rules in the October 31 decision. The remote theme owns the
+masthead, landscape, language links and responsive author profile. Each
+project supplies its identity, content, URLs and MyCount identifier.
+
+A new pin delivers the scaffold. The owner decides when to upgrade and
+apply it in each project. Keep the existing publishing workflow and the
+separate runtime localization contract.
+
+## 2026-12-21 — Let bmtheme frame BMForge’s documentation
+
+The architect selected [bmtheme](https://github.com/NadimGhaznavi/bmtheme)
+for BMForge’s own site. Its single layout supplies the project identity,
+landscape, language links and author profile. Repeating the frame in the
+[homepage diagrams](diagrams/README.md) made each look like a second page.
+Keep the architecture and its labels visible without the frame. This
+decision covers the BMForge site only. The reusable Pages scaffold and
+the graphics skill retain their own contracts.
+
 ## 2026-12-20 — Let the agent manage DevLog in selected projects
 
 The architect wants to request work without managing the timer or

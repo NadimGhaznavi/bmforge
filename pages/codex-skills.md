@@ -165,7 +165,7 @@ existing artwork and site configuration unchanged.
 For a project website, select **`bmforge-github-pages`**. It pins the
 [GitHub Pages standard]({{ site.baseurl }}{% link pages/jekyll-setup.md %}),
 configuration, Markdown templates and publishing workflow. The standard uses
-the shared dark theme and requires the project's own logo. Applying the
+the shared `bmtheme` layout and requires the project's own logo. Applying the
 templates is a separate implementation step; existing site content and
 translations are preserved. This skill does not require the application HTTP
 or Git components.
