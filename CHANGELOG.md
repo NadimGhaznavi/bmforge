@@ -9,6 +9,28 @@ permalink: /CHANGELOG/
 
 ## [Unreleased]
 
+### Summary
+
+BMForge’s English and Ukrainian site and the GitHub Pages skill now
+share the Bear & Moose layout. Each project keeps its logo, content and
+URLs. Owners choose when to upgrade the skill and apply the new theme.
+
+### Changed
+
+- Updated the Pages contract to 0.2.0, the skill catalogue, setup guides
+  and scenario starter. The scaffold selects `NadimGhaznavi/bmtheme`,
+  adds a subtitle and leaves the logo and author profile to the theme.
+- Updated multilingual guidance for explicit language links and localized
+  home paths. Guide links now apply the project base path once.
+- Extended the installation checks and test model to cover the new
+  scaffold alongside preservation of existing sites. Recorded the
+  [Zaffre release review](https://github.com/NadimGhaznavi/bmforge/blob/v0.35.0/docs/up/candidate.md).
+- Selected `NadimGhaznavi/bmtheme` for the site and removed settings and
+  button styles specific to the previous theme.
+- Updated the homepage renderer, both SVGs and their maintenance guide.
+  The navigation check now verifies the theme and catches duplicate
+  branding in either language.
+
 ## [0.34.0] - 2026-12-21 @ 04:32
 
 ### Summary

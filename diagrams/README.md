@@ -13,15 +13,19 @@ BMForge v0.33.0. Keep the same relationships in both languages.
   [installation contract](../pages/component-installation.md) explain why
   the project owns what Codex builds and deploys its own application code.
 
+The site uses [bmtheme](https://github.com/NadimGhaznavi/bmtheme) for the
+logo, mountains and footer. [The homepage renderer](render.py) uses the
+pinned graphics composer, removes the duplicate header and scenery, and
+crops the view to the architecture. The dark canvas keeps the white
+arrows readable when a visitor opens the SVG directly.
+
 From the repository root, render into a fresh directory and compare before
 replacing a published image.
 
 ```sh
 preview=$(mktemp -d)
+python3 diagrams/render.py "$preview"
 for lang in en uk; do
-  python3 .agents/skills/bmforge-graphics/scripts/compose.py \
-    "diagrams/project-skills.$lang.svg" --project BMForge \
-    --logo pages/images/bmforge.png --output "$preview/project-skills.$lang.svg"
   cmp "$preview/project-skills.$lang.svg" "pages/images/project-skills.$lang.svg"
 done
 ```

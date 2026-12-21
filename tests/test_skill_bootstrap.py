@@ -1403,7 +1403,7 @@ class SkillBootstrapTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         lock = json.loads((self.project / module.LOCK).read_text())
         self.assertEqual(set(lock["skills"]), {"bmforge-github-pages"})
-        self.assertEqual(lock["skills"]["bmforge-github-pages"]["spec_version"], "0.1.0")
+        self.assertEqual(lock["skills"]["bmforge-github-pages"]["spec_version"], "0.2.0")
         installed = self.project / ".agents/skills/bmforge-github-pages"
         for asset, original in module.GITHUB_PAGES_ASSETS.items():
             self.assertEqual((installed / "assets" / asset).read_bytes(),
@@ -1419,6 +1419,27 @@ class SkillBootstrapTests(unittest.TestCase):
         self.assertFalse((self.project / ".github").exists())
         self.assertFalse((self.project / "scripts").exists())
         self.assertEqual(self.run_manager("check").returncode, 0)
+
+    def test_github_pages_pin_supplies_bmtheme_and_project_identity(self):
+        self.bootstrap("bmforge-github-pages")
+        pin = self.project / ".agents/skills/bmforge-github-pages"
+        config = (pin / "assets/_config.yml").read_text()
+        home = (pin / "assets/index.md").read_text()
+        guide = (pin / "assets/page.md").read_text()
+        self.assertIn("# BMFORGE_COMPONENT: bmforge.github-pages; spec_version: 0.2.0", config)
+        settings = {line.strip() for line in config.splitlines()}
+        for setting in ('remote_theme: "NadimGhaznavi/bmtheme"', 'layout: single',
+                        'subtitle: "__PROJECT_SUBTITLE__"', 'logo: "__PROJECT_LOGO__"',
+                        'site: "__PROJECT_SLUG__"', 'baseurl: "__SITE_BASEURL__"',
+                        'endpoint: "https://count.osoyalce.com/count"'):
+            self.assertIn(setting, settings)
+        self.assertNotRegex(config + home, r"minimal[-_]mistakes|author_profile|classes: wide|site\.logo")
+        self.assertIn("{{ '/' | relative_url }}", guide)
+        self.assertIn("bmtheme", (pin / "SKILL.md").read_text())
+        translations = (pin / "references/multilingual-documentation.md").read_text()
+        self.assertIn("author.translations", translations)
+        self.assertNotIn("mm_lang", translations)
+        self.assertFalse((self.project / "_config.yml").exists())
 
     def test_github_pages_resources_notify_without_changing_pins(self):
         self.bootstrap("")

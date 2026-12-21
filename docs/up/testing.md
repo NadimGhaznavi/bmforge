@@ -292,7 +292,7 @@ updated its description and sidebar selection. Clicking the shared actor
 retained that case. The [TC-TF-01 challenge](#initial-design-review) detected
 the stale postcondition alone in a disposable UI copy. The original passed.
 
-See the [Wisteria review](candidate.md#verification) for the package and
+See the [Wisteria review](review-0.33.0.md#verification) for the package and
 suite results. Deployment and consumer adoption require separate evidence.
 
 ### Earlier evaluations

@@ -68,7 +68,7 @@ the dependency in the adoption plan and obtain approval before editing it.
 | `bmforge-db-server` | MariaDB and application data access | |
 | `bmforge-git` | Application Git commits and managed-file publishing | |
 | `bmforge-dl` | Agent runs `dl start` and wraps commits, merges and releases through DevLog | |
-| `bmforge-github-pages` | Static documentation and shared theme | |
+| `bmforge-github-pages` | Static documentation with bmtheme | |
 | `bmforge-containerization` | Image publication and separate resource provisioning | |
 | `bmforge-bmcyber` | Inactive application registration for HTTPS routes or journal protection | |
 | `bmforge-haproxy` | Gateway TLS and routing policy | |
