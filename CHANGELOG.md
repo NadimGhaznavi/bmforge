@@ -9,6 +9,8 @@ permalink: /CHANGELOG/
 
 ## [Unreleased]
 
+## [0.33.0] - 2026-12-20 @ 20:27
+
 ### Summary
 
 BMForge and new Python applications now get BMUml from PyPI. The desktop
