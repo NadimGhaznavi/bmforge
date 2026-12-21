@@ -1495,13 +1495,14 @@ checks = [
 [cases.TC-SK-03-18]
 goal = "SK-03"
 level = "system"
-given = "An owner with an existing site selects publishing guidance, including an incomplete bundle."
-expect = "The site survives. Missing resources prevent attachment and upstream changes only notify the owner."
+given = "New and established projects select GitHub Pages. One source lacks its workflow."
+expect = "The pin supplies bmtheme, a single branded header and project-specific settings. Existing sites survive. Missing resources prevent attachment and upstream changes only notify the owner."
 via = ["site-pins"]
 
 [procedures.site-pins]
 steps = "Compare site files, templates, translations and lock state across valid and incomplete packages."
 checks = [
+  "test_skill_bootstrap.SkillBootstrapTests.test_github_pages_pin_supplies_bmtheme_and_project_identity",
   "test_skill_bootstrap.SkillBootstrapTests.test_github_pages_attaches_independently_without_replacing_the_site",
   "test_skill_bootstrap.SkillBootstrapTests.test_github_pages_resources_notify_without_changing_pins",
   "test_skill_bootstrap.SkillBootstrapTests.test_github_pages_missing_asset_fails_before_attachment",

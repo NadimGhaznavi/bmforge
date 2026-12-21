@@ -1,6 +1,6 @@
 # BMForge project guide
 
-[Wisteria review](candidate.md) · [Plum review](review-0.32.0.md) · [Test guide](testing.md) ·
+[Zaffre review](candidate.md) · [Wisteria review](review-0.33.0.md) · [Plum review](review-0.32.0.md) · [Test guide](testing.md) ·
 [Next-step proposals](next-steps.md) · [Decision record](../../DECISIONS.md)
 
 Follow a goal to the design, implementation and tests that realize it.

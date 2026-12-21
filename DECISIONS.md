@@ -9,6 +9,19 @@ permalink: /decisions/
 
 # BMForge decision record
 
+## 2026-12-21 — Standardize new Pages sites on bmtheme
+
+The architect extended BMForge’s site choice to the
+[GitHub Pages skill](pages/jekyll-setup.md) for consistent documentation
+across projects. Contract `bmforge.github-pages` 0.2.0 replaces the theme
+and branding rules in the October 31 decision. The remote theme owns the
+masthead, landscape, language links and responsive author profile. Each
+project supplies its identity, content, URLs and MyCount identifier.
+
+A new pin delivers the scaffold. The owner decides when to upgrade and
+apply it in each project. Keep the existing publishing workflow and the
+separate runtime localization contract.
+
 ## 2026-12-21 — Let bmtheme frame BMForge’s documentation
 
 The architect selected [bmtheme](https://github.com/NadimGhaznavi/bmtheme)
