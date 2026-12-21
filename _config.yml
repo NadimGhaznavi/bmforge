@@ -14,7 +14,7 @@ title: "BMForge"
 title_separator: "-"
 subtitle: "Lean, contract-driven software engineering"
 name: "BMForge"
-description: "Engineering contracts and pinned patterns for independent Codex-built applications"
+description: "Versioned engineering standards, project-local Codex skills and a read-only desktop browser for use cases"
 url: "https://bmforge.osoyalce.com" # the base hostname & protocol for your site e.g. "https://mmistakes.github.io"
 baseurl: "" # the subpath of your site, e.g. "/blog"
 repository: NadimGhaznavi/bmforge # GitHub username/repo-name e.g. "mmistakes/minimal-mistakes"
@@ -186,6 +186,7 @@ exclude:
   - tmp
   - /docs # ignore Minimal Mistakes /docs
   - /test # ignore Minimal Mistakes /test
+  - diagrams # Editable foregrounds. Only the composed images belong on Pages.
   - templates/github-pages # scaffold Markdown is source, not published pages
 keep_files:
   - .git

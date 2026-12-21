@@ -9,6 +9,8 @@ permalink: /reference/
 
 This is the detailed reference for Codex tasks, engineering contracts and component specifications. For the overall design, see the [BMForge homepage]({{ site.baseurl }}{% link index.md %}).
 
+[Full development lifecycle]({{ '/pages/images/bmforge-sdlc.en.svg' | relative_url }})
+
 ## Start with Codex
 
 Install the **`bmforge` skill** once in a Codex chat:
@@ -35,7 +37,8 @@ Read the [engineering contract]({{ site.baseurl }}{% link pages/engineering-cont
 | What Codex is doing | Authoritative starting point |
 | --- | --- |
 | Building an application | Root `AGENTS.md`, [engineering contract]({{ site.baseurl }}{% link pages/engineering-contract.md %}), [class classification]({{ site.baseurl }}{% link pages/classification.md %}), then selected [component blueprints]({{ site.baseurl }}{% link pages/component-blueprints.md %}) |
-| Starting a new project with Codex | [Use BMForge with Codex]({{ site.baseurl }}{% link pages/codex-skills.md %}) |
+| Inspecting BMForge’s own use cases | [Read-only desktop browser]({{ site.baseurl }}{% link pages/bmforge-browser.md %}) |
+| Starting a new project or adding skills with Codex | [Use BMForge with Codex]({{ site.baseurl }}{% link pages/codex-skills.md %}) |
 | Implementing or improving a component | [Component blueprints]({{ site.baseurl }}{% link pages/component-blueprints.md %}) and [specification lifecycle]({{ site.baseurl }}{% link pages/specification-lifecycle.md %}) |
 | Building the DAL or classifying application code | [Activity / Interface / Entity]({{ site.baseurl }}{% link pages/classification.md %}) and [DB Server]({{ site.baseurl }}{% link pages/component-db-server.md %}) |
 | Centralizing constants and avoiding magic strings | [Constants standard]({{ site.baseurl }}{% link pages/component-constants.md %}) |

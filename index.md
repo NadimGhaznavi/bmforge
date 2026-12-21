@@ -10,28 +10,22 @@ language_name: English
 translation_key: bmforge-home
 ---
 
-![BMForge logo]({{ site.logo | relative_url }})
+**Give Codex your project’s engineering standards.** Pin skills alongside your code. Your application runs independently of BMForge.
 
-**Build small. Fail visibly. Own the implementation.**
+[Set up Codex]({{ site.baseurl }}{% link pages/codex-skills.md %}){: .btn .btn--inverse}
+[Explore the catalogue]({{ site.baseurl }}{% link pages/technical-reference.md %}){: .btn .btn--inverse}
+[Desktop browser]({{ site.baseurl }}{% link pages/bmforge-browser.md %}){: .btn .btn--inverse}
 
-BMForge turns engineering decisions into **versioned specifications, proven patterns and project-local AI agent skills**. Codex follows the project owner's software development lifecycle (SDLC).
+[![The architect directs Codex. Pinned skills guide development. The project owns the code and tests, and the application runs independently.]({{ '/pages/images/project-skills.en.svg' | relative_url }})]({{ '/pages/images/project-skills.en.svg' | relative_url }})
 
-## From requirements to an independent application
+[Unified Process]({{ site.baseurl }}{% link pages/component-up-docs.md %}) · [Testing from use cases]({{ site.baseurl }}{% link pages/component-testing.md %}) · [Engineering contract]({{ site.baseurl }}{% link pages/engineering-contract.md %})
 
-![BMForge architecture: the owner directs an AI agent, pinned component skills guide development, and the repository ships code and skills together to contributors. Application code runs independently; field experience improves specifications.]({{ '/pages/images/bmforge-sdlc.en.svg' | relative_url }})
+## Inside the desktop browser
 
-**Ship the development knowledge with the code.** Pinned skills travel with the source, giving contributors and their agents the project's specifications and standards.
+Explore BMForge’s own use cases in a [read-only desktop view]({{ site.baseurl }}{% link pages/bmforge-browser.md %}).
 
-## The engineering philosophy
+[![UC-001 selected in BMForge. The diagram connects the Human to Browse use cases. The details show the goal, four steps and the unchanged model.]({{ '/pages/images/bmforge-uc-001.png' | relative_url }})]({{ '/pages/images/bmforge-uc-001.png' | relative_url }})
 
-**One standard, no legacy baggage.** Keep implementations lean, make failures visible and require approval for new technology choices. Refactor older applications deliberately when adopting improved standards.
+![BMForge logo]({{ site.logo | relative_url }}){: .align-right width="48"}
 
-## Explore BMForge
-
-[BMForge desktop browser: first use-case increment]({{ site.baseurl }}{% link pages/bmforge-browser.md %})
-
-[Testing from use cases]({{ site.baseurl }}{% link pages/component-testing.md %}) · [Unified Process Documentation]({{ site.baseurl }}{% link pages/component-up-docs.md %}) · [Get started with Codex]({{ site.baseurl }}{% link pages/codex-skills.md %}) · [Technical reference and component catalogue]({{ site.baseurl }}{% link pages/technical-reference.md %}) · [Engineering contract]({{ site.baseurl }}{% link pages/engineering-contract.md %})
-
-Each application owns its implementation and **runs independently of BMForge**.
-
-Another [Bear & Moose](https://osoyalce.com) project. · [Source repository](https://github.com/NadimGhaznavi/bmforge)
+[What’s new]({{ site.baseurl }}{% link CHANGELOG.md %}) · [GitHub](https://github.com/NadimGhaznavi/bmforge) · [Bear & Moose](https://osoyalce.com)
