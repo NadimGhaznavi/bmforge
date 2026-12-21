@@ -9,6 +9,8 @@ permalink: /CHANGELOG/
 
 ## [Unreleased]
 
+## [0.35.0] - 2026-12-21 @ 05:27
+
 ### Summary
 
 BMForge’s English and Ukrainian site and the GitHub Pages skill now
