@@ -5,7 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>BMForge</title>
   <link rel="stylesheet" href="style.css">
-  <script src="vendor/mermaid.min.js" defer></script>
+  <link rel="stylesheet" href="__BMUML_STYLE__">
+  __BMUML_SCRIPTS__
   <script src="app.js" defer></script>
 </head>
 <body>
@@ -28,9 +29,8 @@
       <div><h1 id="view-title"></h1><p class="muted" id="view-description"></p></div>
       <span class="badge" id="draft"></span>
     </header>
-    <section class="panel overview" aria-labelledby="overview-title">
-      <div class="panel-heading"><h2 id="overview-title"></h2></div>
-      <div id="diagram" role="img" aria-labelledby="overview-title" data-render-state="loading"></div>
+    <section class="panel overview">
+      <div id="diagram" data-render-state="loading"></div>
       <p id="diagram-error" role="alert" hidden></p>
     </section>
     <section class="panel detail" aria-labelledby="case-title" id="case-detail">

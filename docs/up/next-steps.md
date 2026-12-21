@@ -98,3 +98,17 @@ Distinguish available local guidance, an unselected capability and a
 missing required artifact. An optional reference must never trigger an
 installation or require a network lookup. Deliberately break a topic
 link and verify the review identifies the referring skill and destination.
+
+## UP-06 · Show alternatives and repetitions in a single sequence
+
+**Resolved through [BMUml #1](https://github.com/NadimGhaznavi/bmuml/issues/1).**
+The [dispatch example](../../skills/bmforge-up-docs/references/example.md)
+and starter use guarded replies. The [coverage review](UP-01.md#design)
+groups the lookup and report for each observation. [TC-SK-05-03](testing.md#bmuml-adoption)
+exercises both operators through the PyPI package.
+
+**Acceptance.** In BMUml, show the accepted and refused replies under
+separate guards in an `alt` fragment. Show the lookup and report inside
+a `loop` for each observation, leaving suite execution outside the loop.
+Verify message order and keyboard selection in both examples. Use the
+public rendering API.

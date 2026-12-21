@@ -56,6 +56,7 @@ Read the [engineering contract]({{ site.baseurl }}{% link pages/engineering-cont
 | Reviewing an iteration or tracing an existing file | [Unified Process Documentation]({{ site.baseurl }}{% link pages/component-up-docs.md %}) (`bmforge-up-docs`) |
 | Designing tests or evaluating a build | [Testing from use cases]({{ site.baseurl }}{% link pages/component-testing.md %}) (`bmforge-testing`) |
 | Cleaning up an iteration or verifying a release candidate | [Checkpoint]({{ site.baseurl }}{% link pages/component-checkpoint.md %}) (`bmforge-checkpoint`) |
+| Tracking project work automatically | [DevLog task start, commits, merges and releases]({{ site.baseurl }}{% link pages/component-dl.md %}) (`bmforge-dl`) |
 | Investigating a production defect | [RCA skill](https://github.com/NadimGhaznavi/bmforge/blob/main/skills/bmforge-rca/SKILL.md): collect evidence read-only and troubleshoot locally |
 | Provisioning application credentials | [FreeIPA Vault and delivery]({{ site.baseurl }}{% link pages/component-credentials.md %}) (`bmforge-credentials`) |
 | Installing, upgrading or uninstalling | [Installation Lifecycle contract]({{ site.baseurl }}{% link pages/component-installation.md %}), [installation scripts]({{ site.baseurl }}{% link pages/installation-scripts.md %}) and [deployment impact]({{ site.baseurl }}{% link pages/deployment-impact-tracking.md %}) |
@@ -79,6 +80,7 @@ Each contract specifies behaviour, a **fixed approved runtime-module inventory**
 | Security-journal detection | `bmforge.fail2ban` | [Fail2ban journal filter and local ZMQ action (requires ZMQ)]({{ site.baseurl }}{% link pages/component-fail2ban.md %}) |
 | DB Server | `bmforge.db-server` | [Canonical DbMgr and DAL layering]({{ site.baseurl }}{% link pages/component-db-server.md %}) |
 | Git | `bmforge.git` | [Publish and Commit]({{ site.baseurl }}{% link pages/component-git.md %}) |
+| DevLog | `bmforge.dl` | [Track project work]({{ site.baseurl }}{% link pages/component-dl.md %}) |
 | Display visualizations | `bmforge.visualization` | [Plotly.js, Leaflet, Cytoscape.js]({{ site.baseurl }}{% link pages/component-visualization.md %}) |
 | Timeline editing | `bmforge.timeline` | [vis-timeline (requires HTTP)]({{ site.baseurl }}{% link pages/component-timeline.md %}) |
 | Containerization | `bmforge.containerization` | [Release publication and resource provisioning]({{ site.baseurl }}{% link pages/component-containerization.md %}) |

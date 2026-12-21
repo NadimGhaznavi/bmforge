@@ -73,8 +73,11 @@ A Python application with dependencies owns `<BASE_DIR>/.venv` under `/opt/prod/
 ```python
 REQUIREMENTS_FILE = "requirements.txt"
 SYSTEM_PYTHON = "/usr/bin/python3"
-RUNTIME_IMPORTS = ("myapp", "myapp.__main__", "myapp.client", "zmq")
+RUNTIME_IMPORTS = ("myapp", "myapp.__main__", "myapp.client", "bmuml", "zmq")
 ```
+
+New Python applications start with `bmuml==1.2.0` from PyPI. Keep the
+generated pin and runtime import when adding other dependencies.
 
 Adapt the module list to the application. Require system Python and venv/ensurepip support (on Debian, `python3-venv`), **not** globally installed application packages. Both `--check` and the real install/upgrade must preflight the host interpreter without making changes; the real operation copies requirements into production, creates or reuses `.venv`, installs pinned packages, runs `pip check` and imports via the deployed interpreter. It records `venv_owned` before creation and must not claim installation success until project-specific health probes pass.
 

@@ -25,21 +25,40 @@ Explain the interaction and failure path. Link shared component scenarios.
 Replace the sketch with the actual participants and messages or remove it
 when prose alone explains the decision.
 
-```mermaid
-sequenceDiagram
-    actor User
-    participant Boundary
-    participant Activity
-    User->>Boundary: Request outcome
-    Boundary->>Activity: Submit validated input
-    alt Accepted
-        Activity-->>Boundary: Confirmed result
-        Boundary-->>User: Show result
-    else Rejected
-        Activity-->>Boundary: Reason
-        Boundary-->>User: Show unchanged state
-    end
+Show the shared request once. Use an `alt` fragment to name the condition
+for each reply. On acceptance the boundary shows the confirmed result.
+On refusal it explains why the state is unchanged.
+
+<details>
+<summary>Accept or refuse a request · BMUml sequence</summary>
+
+```json bmuml
+{
+  "type": "sequence",
+  "title": "Accept or refuse a request",
+  "lifelines": [
+    {"id": "user", "name": "User"},
+    {"id": "boundary", "name": "Boundary"},
+    {"id": "activity", "name": "Activity"}
+  ],
+  "messages": [
+    {"id": "m1", "from": "user", "to": "boundary", "label": "Request outcome"},
+    {"id": "m2", "from": "boundary", "to": "activity", "label": "Submit validated input"},
+    {"id": "m3", "from": "activity", "to": "boundary", "label": "Confirmed result", "kind": "reply"},
+    {"id": "m4", "from": "boundary", "to": "user", "label": "Show result", "kind": "reply"},
+    {"id": "m5", "from": "activity", "to": "boundary", "label": "Reason for refusal", "kind": "reply"},
+    {"id": "m6", "from": "boundary", "to": "user", "label": "Explain unchanged state", "kind": "reply"}
+  ],
+  "fragments": [
+    {"operator": "alt", "operands": [
+      {"guard": "accepted", "messageIds": ["m3", "m4"]},
+      {"guard": "refused", "messageIds": ["m5", "m6"]}
+    ]}
+  ]
+}
 ```
+
+</details>
 
 ## Artifacts
 
