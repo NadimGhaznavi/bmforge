@@ -20,9 +20,11 @@ and reviews it before further elaboration. Its project-local SQL snapshot is
 [model/bmforge.sql](../model/bmforge.sql); these are BMForge application records,
 not new stock library components.
 
-Select a use case in the sidebar to read its description. A Mermaid overview
-shows the actor, system boundary and use cases. Model values and associations
-are stored in MariaDB; Mermaid text is generated for presentation.
+Select a use case in the sidebar or the BMUml overview to read its
+description. The overview shows the system boundary, actors and their
+associations with use cases. Tab into the diagram, move with the arrow
+keys and press Enter to select. Selecting an actor or clearing the diagram
+highlight leaves the last case available to read.
 
 The human owns use cases and analysis. Codex produces design, implementation,
 deployment and test artifacts within the authorized scope. This first
@@ -49,8 +51,39 @@ model. There is no HTTP listener, background polling, automatic model update,
 content validation workflow or model editing UI. Operational `--check` reads
 the same view and required local assets without opening a window.
 
-Approved application dependencies are **PySide6 6.12.0**, **PyMySQL 1.2.0** and
-the locally bundled **Mermaid 12.3.0**. The Qt application uses `QtCore`,
+`overviewData` projects the snapshot into a BMUml use-case diagram. Each
+actor appears once. Separate occurrence IDs distinguish actors, cases
+and associations even when database IDs coincide. Each case carries its
+record ID as `modelId`. Both navigation paths select the same in-memory
+record. Layout and rendering belong to BMUml. Report a defect there with
+the failing diagram and library version.
+
+<details>
+<summary>Select a case from the sidebar · BMUml sequence</summary>
+
+```json bmuml
+{
+  "type": "sequence",
+  "title": "Select a case from the sidebar",
+  "lifelines": [
+    {"id": "human", "name": "Human"},
+    {"id": "page", "name": "Use-case page"},
+    {"id": "overview", "name": "BMUml"}
+  ],
+  "messages": [
+    {"id": "m1", "from": "human", "to": "page", "label": "Choose a sidebar entry"},
+    {"id": "m2", "from": "page", "to": "overview", "label": "selectModel(case ID)"},
+    {"id": "m3", "from": "overview", "to": "page", "label": "Selection with modelId", "kind": "signal"},
+    {"id": "m4", "from": "page", "to": "page", "label": "Look up the snapshot record"},
+    {"id": "m5", "from": "page", "to": "human", "label": "Show the selected case", "kind": "reply"}
+  ]
+}
+```
+
+</details>
+
+Approved application dependencies are **PySide6 6.12.0**, **PyMySQL 1.2.0**
+and **BMUml 1.1.0** with its own **Cytoscape.js 3.34.3**. The Qt application uses `QtCore`,
 `QtWidgets`, `QtWebEngineCore` and `QtWebEngineWidgets`; Python support uses
 `argparse`, `dataclasses`, `enum`, `html`, `json`, `logging`, `os`, `pathlib`,
 `sys`, `typing` and the unchanged canonical DB/localization module inventories.
@@ -61,6 +94,10 @@ Cytoscape contract for other applications is unchanged. Follow the shared
 ## Run from a checkout
 
 Use Linux, Python 3.11 or newer, a working desktop session, and a MariaDB server.
+The desktop requires the native BMUml installation under `/opt/prod/bmuml`.
+[DDesktop](../bmforge/constants/DDesktop.py) names the version and local files.
+Qt loads `bmuml/bmuml.css`, `bmuml/vendor/cytoscape-3.34.3.min.js` and
+`bmuml/bmuml.js` from there. No network request or BMUml checkout is needed.
 Install the pinned Python packages into a checkout-local virtual environment:
 
 ```sh
@@ -91,8 +128,9 @@ scripts/bmforge --config conf/bmforge.json
 ```
 
 The launcher always uses the virtual environment beside its installed code.
-Connection failure, absent required model data, and missing renderer assets
-surface visibly. There is no fixture-data or alternate-database fallback.
+Startup and `--check` refuse a missing or mismatched deployment marker and
+missing, unreadable or empty assets. The GUI checks the loaded library
+version and displays rendering errors. Only the GUI executes JavaScript.
 English UI labels use the unchanged localizer and application-owned catalogue.
 
 ## Installation lifecycle
@@ -106,14 +144,15 @@ installation, provide the prepared connection configuration with `--config`.
 The password environment variable must be available to the installer and the
 launched browser. An upgrade uses the retained installed configuration.
 
-The installer checks configuration and host-Python prerequisites before copying,
+The installer checks BMUml, configuration and host-Python prerequisites before copying,
 installs pinned dependencies, imports deployed modules, and reads the actual
 project view through the deployed `bmforge` command before advancing the successful
 version marker. A failure preserves the previous success marker. `--check`
 performs prerequisite checks without installing packages or opening the GUI.
 Uninstall removes the owned command, virtual environment, deployed files and
 installed connection settings. The operator owns the original settings,
-external login and model database. Both removal modes leave them intact.
+external login and model database. Both removal modes leave them and the
+independent BMUml installation intact. Uninstall can run without BMUml.
 
 Follow [installing BMForge](./installing-bmforge.md) for the commands and
 [installation lifecycle](./component-installation.md) for ownership rules.
@@ -123,12 +162,16 @@ Releases, publishing and real-host deployment require separate authorization.
 
 The boundary checks cover configuration, rendering, model text, ordered
 steps and the required template copies. MariaDB tests check the model,
-collation and read-only account. The GUI check exercises the bundled Mermaid
-renderer, keyboard selection, inert text presentation and a narrow window.
+collation and read-only account. The GUI check exercises the installed BMUml
+renderer, keyboard selection in both directions, shared actors, inert text
+and a narrow window.
 The offline lifecycle check uses the pinned wheels to exercise installation,
 reinstallation, a failed upgrade without a false success marker, successful
 upgrade, execution with the source checkout unavailable, and repeat uninstall
-preserving the external model and removing installed configuration.
+preserving the external model and removing installed configuration. It also
+checks that an upgrade removes the retired renderer files from the manifest
+and disk. The checkout records the iteration evidence in
+`docs/up/testing.md` under **BMUml adoption**.
 
 The deployed-command checks also cover ownership, refusal to overwrite an
 unrelated executable or broken link, read-only preflight, upgrades, and command

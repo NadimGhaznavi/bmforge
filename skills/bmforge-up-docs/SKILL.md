@@ -38,6 +38,10 @@ Start with the activity that answers the question.
 - Reuse existing IDs and pages. For a new goal adapt `assets/scenario.md`
   under `docs/up/<stable-id>.md` and link it from the index. Link component
   pages where they contribute to the goal. Preserve the pinned originals.
+- Write editable diagrams as BMUml JSON in `json bmuml` fences. Give each
+  path a title and explain it in prose so the page works offline without
+  a viewer. Use the public BMUml API for rendering. Report any defect to
+  the library owner.
 - New projects have starters in `docs/up/components/`. For attached projects
   with this skill, create missing starters only when authorized using
   `python3 .agents/bmforge/manage.py docs --project .`. Preserve local edits.

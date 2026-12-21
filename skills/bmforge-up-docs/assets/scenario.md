@@ -25,21 +25,55 @@ Explain the interaction and failure path. Link shared component scenarios.
 Replace the sketch with the actual participants and messages or remove it
 when prose alone explains the decision.
 
-```mermaid
-sequenceDiagram
-    actor User
-    participant Boundary
-    participant Activity
-    User->>Boundary: Request outcome
-    Boundary->>Activity: Submit validated input
-    alt Accepted
-        Activity-->>Boundary: Confirmed result
-        Boundary-->>User: Show result
-    else Rejected
-        Activity-->>Boundary: Reason
-        Boundary-->>User: Show unchanged state
-    end
+Write one BMUml sequence per path. In the first, the boundary shows
+the confirmed result. In the second, the activity refuses the request
+and the boundary explains why the state is unchanged.
+
+<details>
+<summary>Request accepted · BMUml sequence</summary>
+
+```json bmuml
+{
+  "type": "sequence",
+  "title": "Request accepted",
+  "lifelines": [
+    {"id": "user", "name": "User"},
+    {"id": "boundary", "name": "Boundary"},
+    {"id": "activity", "name": "Activity"}
+  ],
+  "messages": [
+    {"id": "m1", "from": "user", "to": "boundary", "label": "Request outcome"},
+    {"id": "m2", "from": "boundary", "to": "activity", "label": "Submit validated input"},
+    {"id": "m3", "from": "activity", "to": "boundary", "label": "Confirmed result", "kind": "reply"},
+    {"id": "m4", "from": "boundary", "to": "user", "label": "Show result", "kind": "reply"}
+  ]
+}
 ```
+
+</details>
+
+<details>
+<summary>Request refused · BMUml sequence</summary>
+
+```json bmuml
+{
+  "type": "sequence",
+  "title": "Request refused",
+  "lifelines": [
+    {"id": "user", "name": "User"},
+    {"id": "boundary", "name": "Boundary"},
+    {"id": "activity", "name": "Activity"}
+  ],
+  "messages": [
+    {"id": "m1", "from": "user", "to": "boundary", "label": "Request outcome"},
+    {"id": "m2", "from": "boundary", "to": "activity", "label": "Submit validated input"},
+    {"id": "m3", "from": "activity", "to": "boundary", "label": "Reason for refusal", "kind": "reply"},
+    {"id": "m4", "from": "boundary", "to": "user", "label": "Explain unchanged state", "kind": "reply"}
+  ]
+}
+```
+
+</details>
 
 ## Artifacts
 

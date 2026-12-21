@@ -56,6 +56,16 @@ They include an empty `credentials.json` and `scripts/credentials.sh`.
 An existing project can select `bmforge-installation,bmforge-credentials`
 explicitly. Attachment leaves existing scripts and infrastructure untouched.
 
+### Let Codex manage DevLog
+
+Ask `$bmforge` to add [`bmforge-dl`]({{ site.baseurl }}{% link pages/component-dl.md %})
+to a project that uses DevLog. From then on, ask for work as usual.
+Codex runs `dl start` when work begins and uses `dl commit`, `dl merge`
+or `dl publish` when you authorize the operation. A commit stages all
+changes and pushes, so both actions need approval. A merge stays local.
+Publication runs your existing release script and leaves the timer unchanged.
+The skill needs no `bmforge-git` pin and installs no software or hooks.
+
 ## 4. Review a scenario
 
 Every project skill carries **USDP for agents** in `references/usdp.md`.

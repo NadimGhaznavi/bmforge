@@ -38,6 +38,10 @@ with the host interpreter used by the installer.
 | Did this iteration meet its automated goals? | `scripts/test --plan iteration` |
 | Do all cases pass with no additional tests? | `scripts/test` |
 
+For the desktop and the guide rendering test, use the native BMUml 1.1.0
+installation under `/opt/prod/bmuml`. Run `scripts/test --case TC-SK-05-03`
+with `BMFORGE_GUI_TEST=1` to render the examples without a database.
+
 For UC-001, supply `BMFORGE_TEST_CONFIG` for a disposable model with a SELECT-only
 login and its password via the configured environment variable. Set
 `BMFORGE_GUI_TEST=1` for Qt and `BMFORGE_TEST_WHEELS` to the offline
@@ -150,27 +154,82 @@ IDs for focused runs. Deduplicate the required methods and then reconcile
 results against **each** case. Compare against the plan even if discovery
 found fewer methods than expected.
 
-```mermaid
-sequenceDiagram
-    actor Tester
-    participant Command as Project command
-    participant Model as Test model
-    participant Suite as unittest
-    participant Review as Designer
-    Tester->>Command: Select scope and build
-    Command->>Model: Resolve cases and procedures
-    alt Invalid or empty scope
-        Command-->>Tester: Explain gap before imports
-    else Preview
-        Command-->>Tester: Cases, steps and expected observations
-    else Execute
-        Command->>Suite: Discover and run selected methods once
-        Suite-->>Command: Successes, failures, errors and skips
-        Command->>Model: Compare with required checks per case
-        Command-->>Review: Outcomes, missing evidence and additional tests
-        Review-->>Tester: First disagreement and retest decision
-    end
+An invalid or empty selection stops before imports. A preview shows
+what would run. After execution the designer compares the reported
+outcomes with the plan and identifies the first discrepancy to retest.
+
+<details>
+<summary>Reject an invalid selection · BMUml sequence</summary>
+
+```json bmuml
+{
+  "type": "sequence",
+  "title": "Reject an invalid selection",
+  "lifelines": [
+    {"id": "tester", "name": "Tester"},
+    {"id": "command", "name": "Project command"},
+    {"id": "model", "name": "Test model"}
+  ],
+  "messages": [
+    {"id": "m1", "from": "tester", "to": "command", "label": "Select scope and build"},
+    {"id": "m2", "from": "command", "to": "model", "label": "Resolve cases and procedures"},
+    {"id": "m3", "from": "model", "to": "command", "label": "Invalid or empty scope", "kind": "reply"},
+    {"id": "m4", "from": "command", "to": "tester", "label": "Explain gap before imports", "kind": "reply"}
+  ]
+}
 ```
+
+</details>
+
+<details>
+<summary>Preview the plan · BMUml sequence</summary>
+
+```json bmuml
+{
+  "type": "sequence",
+  "title": "Preview the plan",
+  "lifelines": [
+    {"id": "tester", "name": "Tester"},
+    {"id": "command", "name": "Project command"},
+    {"id": "model", "name": "Test model"}
+  ],
+  "messages": [
+    {"id": "m1", "from": "tester", "to": "command", "label": "Select scope and build"},
+    {"id": "m2", "from": "command", "to": "model", "label": "Resolve cases and procedures"},
+    {"id": "m3", "from": "command", "to": "tester", "label": "Cases, steps and expectations", "kind": "reply"}
+  ]
+}
+```
+
+</details>
+
+<details>
+<summary>Evaluate a build · BMUml sequence</summary>
+
+```json bmuml
+{
+  "type": "sequence",
+  "title": "Evaluate a build",
+  "lifelines": [
+    {"id": "tester", "name": "Tester"},
+    {"id": "command", "name": "Project command"},
+    {"id": "model", "name": "Test model"},
+    {"id": "suite", "name": "unittest"},
+    {"id": "review", "name": "Designer"}
+  ],
+  "messages": [
+    {"id": "m1", "from": "tester", "to": "command", "label": "Select scope and build"},
+    {"id": "m2", "from": "command", "to": "model", "label": "Resolve cases and procedures"},
+    {"id": "m3", "from": "command", "to": "suite", "label": "Discover and run selected methods once"},
+    {"id": "m4", "from": "suite", "to": "command", "label": "Successes, failures, errors and skips", "kind": "reply"},
+    {"id": "m5", "from": "command", "to": "model", "label": "Compare required checks per case"},
+    {"id": "m6", "from": "command", "to": "review", "label": "Outcomes, gaps and additional tests", "kind": "reply"},
+    {"id": "m7", "from": "review", "to": "tester", "label": "First discrepancy and retest decision", "kind": "reply"}
+  ]
+}
+```
+
+</details>
 
 ## Artifacts
 
@@ -190,7 +249,8 @@ sequenceDiagram
 
 ## Acceptance
 
-For the current iteration use the [SK-05 criteria](SK-05.md#acceptance).
+For the BMUml iteration use the [desktop criteria](../../pages/bmforge-browser.md#verification-of-this-increment)
+and [SK-05 criteria](SK-05.md#acceptance).
 Run the named plan, check regressions and reconcile the full run with
 the model. Record manual challenges independently.
 
@@ -213,7 +273,46 @@ experiment. Keep its evidence separate from automated case counts.
 
 ## Evaluation
 
-See [SK-05](SK-05.md#evaluation) for the current evaluation,
+### BMUml adoption
+
+The [renderer decision](../../DECISIONS.md) covers UC-001 and the editable
+examples delivered through SK-01 and SK-05. On the working tree based on
+`3de28da`, the native installation changed from 1.0.0 to 1.1.0 during
+verification. The original pin refused the new marker. The native assets
+and browser API remained the same apart from the version. The rerun used
+the 1.1.0 pin on Linux, Python 3.13.5, offscreen PySide6 6.12.0, PyMySQL
+1.2.0 and MariaDB 11.8.9 on a private socket.
+
+| Scope | Observation |
+| --- | --- |
+| [UC-001](../../tests/test_browser_gui.py) | The Human, system boundary and selected case appeared. Space in the sidebar and Left then Enter in the diagram changed the selection and details. Escape cleared the highlight while preserving the record. Empty data and a version error produced distinct states. |
+| [Installation](../../tests/test_browser_lifecycle.py) | The offline rehearsal checked a missing dependency before copying, removal of retired assets on upgrade, deployed startup without the checkout and uninstall without BMUml. The external model and operator settings survived. |
+| [SK-05](SK-05.md#acceptance) | The shared guide reaches all 25 project pins. The UP pin also carries the starter and worked example. All 14 sequences and one activity rendered from their JSON in Qt, including the project scenarios. |
+
+**Separate observations.** On a two-case fixture, a mouse click on the
+second goal updated its description and sidebar selection. Clicking the
+shared actor retained that case. Clicking the first goal restored its
+details. The [TC-TF-01 challenge](#initial-design-review) detected the
+stale postcondition alone in a disposable UI copy. The original passed.
+
+**Execution.** `scripts/test --plan iteration` passed 34 cases and 62
+methods. Full `scripts/test` passed 101 cases and all 307 methods with
+no skips or additional methods. These runs overlap. `scripts/test --coverage`
+passed 12 of 14 observations and returned 2 for the two existing
+[application targets without cases](UP-01.md#open-observations). No
+consumer upgrade, publication or live deployment was exercised.
+
+BMUml 1.1.0 has ordered sequence messages but no combined fragments.
+The [worked example](../../skills/bmforge-up-docs/references/example.md)
+shows acceptance and refusal as separate paths. [UP-01](UP-01.md#design)
+states the repetition rule for each required observation. Native `alt`
+and `loop` notation belongs to the [BMUml proposal](next-steps.md#up-06--show-alternatives-and-repetitions-in-a-single-sequence).
+Markdown readers see the explanation and expandable source. The pins
+contain no viewer.
+
+### Earlier evaluations
+
+See [SK-05](SK-05.md#evaluation) for the initial offline guide,
 [UP-01](UP-01.md#evaluation) for the first inventory review and
 [Ochre](review-0.31.0.md#verification) for the earlier sweep. The evidence
 below describes the first iteration, before the rest of the methods

@@ -42,11 +42,9 @@ h1 { font-size: 30px; font-weight: 650; letter-spacing: -.7px; margin: 0; }
 .page-header p { margin: 4px 0 0; font-size: 14px; }
 .badge { border: 1px solid var(--border); border-radius: 30px; padding: 5px 12px; color: var(--muted); font-size: 11px; margin-top: 9px; white-space: nowrap; }
 .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; margin-bottom: 24px; overflow: hidden; }
-.panel-heading { padding: 18px 24px; border-bottom: 1px solid var(--border); }
 h2 { margin: 0; font-size: 16px; font-weight: 600; }
-#diagram { min-height: 220px; display: grid; place-items: center; padding: 28px; overflow: auto; }
-#diagram svg { max-width: 100%; min-width: min(380px, 100%); height: auto; }
-#diagram-error { color: var(--error); padding: 0 24px 24px; }
+#diagram { height: clamp(300px, 38vh, 480px); }
+#diagram-error { color: var(--error); margin: 24px; }
 .detail { padding: 24px; }
 .case-heading { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; padding-bottom: 20px; border-bottom: 1px solid var(--border); }
 .case-heading h2 { font-size: 21px; }
@@ -74,5 +72,4 @@ li::marker { color: #81c4ff; font-variant-numeric: tabular-nums; }
   .project-block, .sidebar-footer { display: none; }
   main { padding: 24px 16px; }
   .detail { padding: 20px; }
-  #diagram { padding: 16px; }
 }

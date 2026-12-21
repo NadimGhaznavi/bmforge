@@ -9,6 +9,36 @@ permalink: /CHANGELOG/
 
 ## [Unreleased]
 
+### Summary
+
+The desktop, guides and skill templates now use BMUml for offline diagrams.
+Projects can also opt in to have Codex manage DevLog tracking for them.
+
+### Added
+
+- Added the optional `bmforge-dl` skill. Codex starts tracking when work
+  begins and uses DevLog for authorized commits, merges and releases.
+  Documented recovery after partial failures and added checks for independent
+  installation and preservation of existing release tooling.
+
+### Changed
+
+- Adopted the separately installed BMUml 1.1.0 library. Startup, installation
+  and upgrade check the version marker and local assets. The GUI checks the
+  loaded version. Selecting a case in the diagram or sidebar opens the same
+  read-only description. Added Qt checks for navigation, shared actors, empty
+  models and visible failures.
+- Updated Unified Process documentation to 0.5.0. Replaced diagram sources
+  in the shared USDP guide, project scenarios, starter and worked example
+  with editable BMUml JSON. Added offline rendering and packaging checks
+  and recorded the need for native alternatives and loops in BMUml.
+
+### Removed
+
+- Retired the bundled Mermaid renderer and its license. The offline upgrade
+  rehearsal checks removal of the old managed files and keeps BMUml under
+  its own installation.
+
 ## [0.32.0] - 2026-12-20 @ 17:32
 
 ### Summary

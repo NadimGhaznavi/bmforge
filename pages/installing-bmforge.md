@@ -21,6 +21,11 @@ Run from a separate BMForge checkout containing the intended release, such as
 invoked from another working directory. Review the release and keep local
 changes separate from the version being deployed.
 
+Install **BMUml 1.1.0** separately on the desktop host under
+`/opt/prod/bmuml`. Installation and upgrade check its version marker and
+local stylesheet, engine and script before changing BMForge. BMUml owns
+these files and their licenses. Removing BMForge leaves them in place.
+
 Prepare the model database and SELECT-only account, then the connection
 configuration described in the [browser guide]({{ site.baseurl }}{% link pages/bmforge-browser.md %}).
 Set its password environment variable before installation. The first install

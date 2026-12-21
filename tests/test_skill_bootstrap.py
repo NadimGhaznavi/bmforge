@@ -322,6 +322,61 @@ class SkillBootstrapTests(unittest.TestCase):
             self.assertIn("`scripts/services` supporting `start` and `stop`", guidance)
             self.assertIn("no dependency awareness is required", guidance)
 
+    def test_dl_attaches_alone_without_starting_a_task_or_changing_project_files(self):
+        (self.project / "scripts").mkdir()
+        (self.project / "scripts/new-release.sh").write_text("owner release process\n")
+        (self.project / "AGENTS.md").write_text("owner instructions\n")
+        self.initial_commit()
+        before = git(self.project, "show-ref")
+        probe = self.source.parent / "dl"
+        probe.write_text('#!/bin/sh\necho "$@" >> "$0.calls"\nexit 1\n')
+        probe.chmod(0o755)
+        with mock.patch.dict(os.environ, PATH=f"{probe.parent}{os.pathsep}{os.environ['PATH']}"):
+            for action, args in (("attach", ("--components", "bmforge-dl")), ("verify", ()), ("check", ())):
+                result = self.run_manager(action, *args)
+                self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertFalse(probe.with_suffix(".calls").exists())
+        self.assertEqual(git(self.project, "show-ref"), before)
+        self.assertEqual(git(self.project, "diff", "HEAD"), "")
+        self.assertFalse((self.project / "docs").exists())
+        pins = json.loads((self.project / module.LOCK).read_text())["skills"]
+        self.assertEqual(set(pins), {"bmforge-dl"})
+        self.assertEqual(pins["bmforge-dl"]["spec_version"], "0.1.0")
+        pin = self.project / ".agents/skills/bmforge-dl"
+        self.assertEqual((pin / "references/specification.md").read_bytes(),
+                         (ROOT / "pages/component-dl.md").read_bytes())
+        guide = (pin / "SKILL.md").read_text()
+        self.assertIn("`dl start`", guide)
+        for operation, wrapper in (
+            ("git commit", 'dl commit "$message"'),
+            ("git merge", 'dl merge "$branch" "$message"'),
+            ("scripts/new-release.sh", 'dl publish "$version" "$codename"'),
+        ):
+            row, = (line for line in guide.splitlines() if f"`{operation}`" in line)
+            self.assertIn(f"`{wrapper}`", row)
+
+    def test_dl_add_activates_existing_instructions_without_replacing_the_release_script(self):
+        self.bootstrap("")
+        lock = self.project / module.LOCK
+        baseline = json.loads(lock.read_text())["skills"]
+        page = self.project / "docs/up/components/dl.md"
+        self.assertNotIn("bmforge-dl", baseline)
+        self.assertFalse(page.exists())
+        instructions = self.project / "AGENTS.md"
+        release = self.project / "scripts/new-release.sh"
+        before = instructions.read_text(), release.read_bytes()
+        self.assertIn("If this project pins `bmforge-dl`", before[0])
+        self.assertIn(".agents/skills/bmforge-dl/SKILL.md", before[0])
+        result = command("python3", self.project / module.MANAGER, "add", "--source", self.source,
+                         "--project", self.project, "--components", "bmforge-dl")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        pins = json.loads(lock.read_text())["skills"]
+        self.assertEqual(pins.pop("bmforge-dl")["source_commit"], git(self.source, "rev-parse", "HEAD"))
+        self.assertEqual(pins, baseline)
+        self.assertEqual((instructions.read_text(), release.read_bytes()), before)
+        self.assertIn("0.1.0", page.read_text())
+        self.assertEqual(self.run_manager("verify").returncode, 0)
+
     def test_checkpoint_attach_is_independent_and_preserves_existing_release_tooling(self):
         (self.project / "scripts").mkdir()
         release = self.project / "scripts/new-release.sh"
@@ -1471,7 +1526,11 @@ class SkillBootstrapTests(unittest.TestCase):
         skill = self.project / ".agents/skills/bmforge-up-docs"
         self.assertIn("docs/up/README.md", (self.project / "AGENTS.md").read_text())
         self.assertIn("bmforge-up-docs", (ROOT / "skills/bmforge-project/SKILL.md").read_text())
-        self.assertIn("sequenceDiagram", (skill / "assets/scenario.md").read_text())
+        for path in ("assets/scenario.md", "references/example.md"):
+            diagrams = re.findall(r"^```json bmuml\n(.*?)\n```$", (skill / path).read_text(), re.M | re.S)
+            accepted, refused = map(json.loads, diagrams)
+            self.assertEqual([accepted["type"], refused["type"]], ["sequence", "sequence"])
+            self.assertNotEqual(accepted["messages"][-1]["label"], refused["messages"][-1]["label"])
         self.assertIn("inferred", (skill / "SKILL.md").read_text())
         self.assertIn("UC-07", (skill / "references/example.md").read_text())
         guide = skill / "references/usdp.md"

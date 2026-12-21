@@ -49,6 +49,11 @@ commit still contains `dev`. If either check fails, it stops before merging.
 
 ## Run the Script
 
+If the project pins [`bmforge-dl`]({{ site.baseurl }}{% link pages/component-dl.md %}),
+the agent uses `dl publish` in place of `scripts/new-release.sh` for
+publication below. Keep the same arguments, checkpoint and interactive
+confirmation. Run the release only once.
+
 From an interactive terminal:
 
 ```sh

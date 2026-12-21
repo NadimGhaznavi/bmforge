@@ -48,6 +48,7 @@ SKILLS = {
     "bmforge-up-docs": ("pages/component-up-docs.md", ()),
     "bmforge-checkpoint": ("pages/component-checkpoint.md", ()),
     "bmforge-testing": ("pages/component-testing.md", ()),
+    "bmforge-dl": ("pages/component-dl.md", ()),
     "bmforge-http": ("pages/component-http.md", (
         "components/reference/bmgeoip/bmgeoip/server/BMGeoIPServer.py",
         "components/reference/bmgeoip/bmgeoip/server/BMGeoIPHandler.py",
@@ -193,6 +194,7 @@ SKILL_FILES = {
     "bmforge-credentials": CREDENTIAL_FILES,
     "bmforge-up-docs": UP_FILES,
     "bmforge-checkpoint": {"agents/openai.yaml": "skills/bmforge-checkpoint/agents/openai.yaml"},
+    "bmforge-dl": {"agents/openai.yaml": "skills/bmforge-dl/agents/openai.yaml"},
     "bmforge-testing": {
         "agents/openai.yaml": "skills/bmforge-testing/agents/openai.yaml",
         "assets/test": "components/templates/testing/test.py",
@@ -456,6 +458,11 @@ Once authorized, complete that scope, its tests and its changelog without
 asking about every file. Pause for unapproved dependencies, architecture
 or material scope expansion. Permission to implement does not authorize
 commits, pushes, releases or deployments.
+
+If this project pins `bmforge-dl`, follow `.agents/skills/bmforge-dl/SKILL.md`
+automatically. In that case run `dl start` when authorized work begins or
+resumes, before editing, and use DevLog for approved commits, merges and
+releases.
 
 For EVERY completed logical change, including small code, tests, documentation,
 configuration and maintenance work, update `CHANGELOG.md` under the single

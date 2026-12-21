@@ -140,8 +140,11 @@ must remain unchanged. At [startup](bmforge/__main__.py),
 [UseCaseDb.load](bmforge/interface/UseCaseDb.py) reads one MariaDB snapshot
 with a SELECT-only account. The connection closes before the Qt event loop.
 [UseCasePage](bmforge/interface/UseCasePage.py) supplies the dark HTML view
-in PySide6 Qt WebEngine. Bundled Mermaid renders the overview. Keep diagram
-syntax out of the model. The [navigation test](tests/test_browser_gui.py)
+in PySide6 Qt WebEngine. Use the installed BMUml library for the overview
+and BMUml JSON for editable UML in guides and templates. Keep diagram
+syntax out of the model. Report rendering defects to BMUml with a minimal
+example and fix them in that project. Keep workarounds out of BMForge.
+The [navigation test](tests/test_browser_gui.py)
 checks that the Human can inspect the selected use case. The
 [database test](tests/test_browser.py) checks that MariaDB refuses writes.
 
@@ -282,6 +285,7 @@ exact names and prerequisites. Select only what the scenario requires.
 
 | Need | Selection and boundary |
 | --- | --- |
+| Agent-managed DevLog tracking | Select [`bmforge-dl`](pages/component-dl.md) independently. In an opted-in project, issue `dl start` when authorized work begins and use `dl commit`, `dl merge` or `dl publish` for approved operations. A commit also pushes. |
 | Human-facing HTML | Follow [HTTP presentation and time checks](pages/component-http.md) and the pinned [BMDynIP reference](components/reference/bmdynip/bmdynip/server/static/). Choose saturated primary accents on dark surfaces, strong contrast and keyboard/mobile access. Avoid pastels, DNS features and GUIs for API-only services. |
 | Human-facing timestamps | Render `yyyy-mm-dd hh:mm:ss` with zero padding, 24-hour time and no fractions. Use the same application timezone on server and client, defaulting to server local time. Keep machine timestamps unambiguous. |
 | Interactive displays | Select only the [pinned libraries](pages/component-visualization.md) needed. Use Plotly.js for charts, Leaflet for maps and Cytoscape.js for relationships. [Timeline editing](pages/component-timeline.md) requires HTTP and pinned vis-timeline. |

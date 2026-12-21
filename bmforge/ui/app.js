@@ -1,11 +1,11 @@
 "use strict";
 
-const {model, text} = JSON.parse(document.getElementById("model-data").textContent);
+const {model, text, bmumlVersion} = JSON.parse(document.getElementById("model-data").textContent);
 const put = (id, value) => { document.getElementById(id).textContent = value; };
 const labels = {
   brand: "app.title", "project-label": "project.label", "cases-label": "use_cases.label",
   "read-only": "read_only.label", "view-title": "view.title",
-  "view-description": "view.description", draft: "draft.label", "overview-title": "overview.label",
+  "view-description": "view.description", draft: "draft.label",
   "actor-label": "actor.label", "goal-label": "goal.label", "precondition-label": "precondition.label",
   "flow-label": "basic_flow.label", "postcondition-label": "postcondition.label", empty: "empty.message"
 };
@@ -32,6 +32,8 @@ function selectUseCase(useCase) {
   });
 }
 
+const cases = new Map(model.use_cases.map(useCase => [useCase.id, useCase]));
+let overview;
 const list = document.getElementById("use-case-list");
 model.use_cases.forEach(useCase => {
   const button = document.createElement("button");
@@ -41,54 +43,55 @@ model.use_cases.forEach(useCase => {
   const id = document.createElement("span");
   id.textContent = useCase.id;
   button.append(id, document.createTextNode(useCase.title));
-  button.addEventListener("click", () => selectUseCase(useCase));
+  button.addEventListener("click", () => {
+    if (overview) overview.selectModel(useCase.id);
+    else selectUseCase(useCase);
+  });
   list.append(button);
 });
 
-function quoteLabel(value) {
-  return '"' + value.replaceAll("&", "#38;").replaceAll('"', "#quot;")
-    .replaceAll("<", "#60;").replaceAll(">", "#62;").replaceAll("\n", " ") + '"';
+function overviewData() {
+  const actors = new Map();
+  const useCases = [];
+  const relationships = [];
+  for (const item of model.use_cases) {
+    const actor = "actor:" + item.actor_id;
+    const goal = "case:" + item.id;
+    actors.set(actor, {id: actor, name: item.actor_name});
+    useCases.push({id: goal, modelId: item.id, name: item.title});
+    relationships.push({id: "association:" + item.id, type: "association", source: actor, target: goal});
+  }
+  return {
+    type: "use-case", title: text["overview.label"],
+    subject: {id: "project", name: model.title},
+    actors: [...actors.values()], useCases, relationships
+  };
 }
 
-async function drawOverview() {
+function drawOverview() {
   const diagram = document.getElementById("diagram");
   try {
-    mermaid.initialize({
-      startOnLoad: false, securityLevel: "strict", theme: "base", look: "classic", layout: "dagre",
-      themeVariables: {
-        background: "#111d30", primaryColor: "#142d4d", primaryTextColor: "#f0f5ff",
-        primaryBorderColor: "#2997ff", lineColor: "#81c4ff", secondaryColor: "#142d4d",
-        tertiaryColor: "#0d1626", fontFamily: "system-ui, sans-serif", fontSize: "16px"
-      }
+    if (window.bmuml?.version !== bmumlVersion) {
+      throw new Error(text["diagram.version"] + " " + bmumlVersion);
+    }
+    overview = bmuml.render(diagram, overviewData());
+    overview.on("select", item => {
+      if (item?.type === "use-case") selectUseCase(cases.get(item.modelId));
     });
-    const actors = new Map();
-    model.use_cases.forEach(useCase => {
-      if (!actors.has(useCase.actor_id)) {
-        actors.set(useCase.actor_id, {id: "a" + actors.size, name: useCase.actor_name});
-      }
-    });
-    const source = ["usecase-beta", "direction LR"];
-    actors.forEach(actor => source.push(`actor ${actor.id}(${quoteLabel(actor.name)})`));
-    source.push(`systemBoundary project[${quoteLabel(model.title)}]`);
-    model.use_cases.forEach((useCase, index) => source.push(`u${index}(${quoteLabel(useCase.title)})`));
-    source.push("end");
-    model.use_cases.forEach((useCase, index) => {
-      source.push(`${actors.get(useCase.actor_id).id} --> u${index}`);
-    });
-    const {svg} = await mermaid.render("use-case-overview", source.join("\n"));
-    diagram.innerHTML = svg;
+    overview.selectModel(model.use_cases[0].id);
     diagram.dataset.renderState = "ready";
   } catch (error) {
     diagram.dataset.renderState = "error";
+    diagram.hidden = true;
     const message = document.getElementById("diagram-error");
     message.textContent = text["diagram.error"] + " " + error.message;
     message.hidden = false;
     console.error(error);
+    selectUseCase(model.use_cases[0]);
   }
 }
 
 if (model.use_cases.length) {
-  selectUseCase(model.use_cases[0]);
   drawOverview();
 } else {
   document.getElementById("case-detail").hidden = true;

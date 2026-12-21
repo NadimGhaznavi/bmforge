@@ -27,25 +27,61 @@ The scheduling activity requests a conditional update through the schedule
 interface. It checks route state at write time, so a stale view cannot
 overwrite a departure recorded while the editor was open.
 
-```mermaid
-sequenceDiagram
-    actor Dispatcher
-    participant Editor
-    participant Scheduling
-    participant Schedule
-    Dispatcher->>Editor: Move collection
-    Editor->>Scheduling: Submit time and collection ID
-    Scheduling->>Schedule: Change time if route has not started
-    alt Changed
-        Schedule-->>Scheduling: Committed time
-        Scheduling-->>Editor: Confirm time
-        Editor-->>Dispatcher: Show saved time
-    else Route started
-        Schedule-->>Scheduling: Rejected
-        Scheduling-->>Editor: Return rejection
-        Editor-->>Dispatcher: Restore old time and explain
-    end
+An open route allows the schedule to commit 10:00. If the driver
+has left, the schedule refuses the write. The editor restores 09:00
+and tells the dispatcher why the proposed change failed.
+
+<details>
+<summary>Save before departure · BMUml sequence</summary>
+
+```json bmuml
+{
+  "type": "sequence",
+  "title": "Save before departure",
+  "lifelines": [
+    {"id": "dispatcher", "name": "Dispatcher"},
+    {"id": "editor", "name": "Editor"},
+    {"id": "scheduling", "name": "Scheduling"},
+    {"id": "schedule", "name": "Schedule"}
+  ],
+  "messages": [
+    {"id": "m1", "from": "dispatcher", "to": "editor", "label": "Move collection to 10:00"},
+    {"id": "m2", "from": "editor", "to": "scheduling", "label": "Submit time and collection ID"},
+    {"id": "m3", "from": "scheduling", "to": "schedule", "label": "Change time if route is open"},
+    {"id": "m4", "from": "schedule", "to": "scheduling", "label": "Committed 10:00", "kind": "reply"},
+    {"id": "m5", "from": "scheduling", "to": "editor", "label": "Confirm 10:00", "kind": "reply"},
+    {"id": "m6", "from": "editor", "to": "dispatcher", "label": "Show saved time", "kind": "reply"}
+  ]
+}
 ```
+
+</details>
+
+<details>
+<summary>Refuse the edit after departure · BMUml sequence</summary>
+
+```json bmuml
+{
+  "type": "sequence",
+  "title": "Refuse the edit after departure",
+  "lifelines": [
+    {"id": "dispatcher", "name": "Dispatcher"},
+    {"id": "editor", "name": "Editor"},
+    {"id": "scheduling", "name": "Scheduling"},
+    {"id": "schedule", "name": "Schedule"}
+  ],
+  "messages": [
+    {"id": "m1", "from": "dispatcher", "to": "editor", "label": "Move collection to 10:00"},
+    {"id": "m2", "from": "editor", "to": "scheduling", "label": "Submit time and collection ID"},
+    {"id": "m3", "from": "scheduling", "to": "schedule", "label": "Change time if route is open"},
+    {"id": "m4", "from": "schedule", "to": "scheduling", "label": "Route started, still 09:00", "kind": "reply"},
+    {"id": "m5", "from": "scheduling", "to": "editor", "label": "Return refusal", "kind": "reply"},
+    {"id": "m6", "from": "editor", "to": "dispatcher", "label": "Restore 09:00 and explain", "kind": "reply"}
+  ]
+}
+```
+
+</details>
 
 ## Artifacts
 

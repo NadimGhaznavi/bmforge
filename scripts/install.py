@@ -246,6 +246,15 @@ class Installation:
         self.run([SYSTEM_PYTHON, '-B', '-c', 'import venv, ensurepip'],
                  check=True, env=self.python_environment(), capture_output=True,
                  text=True, timeout=30)
+        # Run the same resource check as startup, before the target venv exists.
+        probe = self.run([SYSTEM_PYTHON, '-B', '-c',
+                          'from bmforge.interface.UseCasePage import UseCasePage\n'
+                          'try: UseCasePage.check_assets()\n'
+                          'except (OSError, ValueError) as error: raise SystemExit(str(error))'],
+                         cwd=self.checkout, env=self.python_environment(),
+                         capture_output=True, text=True, timeout=30)
+        if probe.returncode:
+            raise ValueError(f"Browser prerequisites failed: {probe.stderr.strip()}")
 
     def prepare_python(self) -> None:
         if REQUIREMENTS_FILE is None:

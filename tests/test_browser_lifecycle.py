@@ -33,11 +33,26 @@ class BrowserLifecycleTests(unittest.TestCase):
             commands = root / 'commands with spaces'
             command = commands / 'bmforge'
             copy_checkout(checkout)
+            desktop = checkout / 'bmforge/constants/DDesktop.py'
+            original_desktop = desktop.read_text()
+            retired = checkout / 'bmforge/ui/vendor'
+            self.assertFalse(any(retired.glob('*')))
+            retired.mkdir(exist_ok=True)
+            for name in ('mermaid.min.js', 'mermaid-LICENSE', 'README.md'):
+                (retired / name).write_text('Obsolete managed asset')
             environment = {'PIP_NO_INDEX': '1', 'PIP_FIND_LINKS': wheels,
                            'PIP_DISABLE_PIP_VERSION_CHECK': '1'}
             with patch.dict(os.environ, environment):
                 operation = installer.Installation(checkout, destination=destination, configuration=configuration,
                                                    command_directory=commands)
+                missing = original_desktop.replace('/opt/prod/bmuml', str(root / 'missing-bmuml'))
+                desktop.write_text(missing)
+                for preview in (True, False):
+                    with self.assertRaisesRegex(ValueError, 'missing-bmuml/.deployment-version'):
+                        operation.apply('install', check=preview)
+                    self.assertFalse(destination.exists())
+                    self.assertFalse(commands.exists())
+                desktop.write_text(original_desktop)
                 operation.apply('install', check=True)
                 self.assertFalse(destination.exists())
                 self.assertFalse(commands.exists())
@@ -46,10 +61,20 @@ class BrowserLifecycleTests(unittest.TestCase):
                 self.assertEqual(command.readlink(), destination / 'scripts/bmforge')
                 self.assertTrue(os.access(command, os.X_OK))
                 operation.apply('install')
+                installed_vendor = destination / 'bmforge/ui/vendor'
+                self.assertTrue((installed_vendor / 'mermaid.min.js').is_file())
+                for asset in retired.iterdir():
+                    asset.unlink()
                 marker = destination / installer.VERSION_MARKER
                 original_version = marker.read_text()
                 live_config = destination / 'conf/bmforge.json'
                 original_configuration = live_config.read_bytes()
+                desktop.write_text(missing)
+                with self.assertRaisesRegex(ValueError, 'missing-bmuml/.deployment-version'):
+                    operation.apply('upgrade')
+                self.assertEqual((destination / 'bmforge/constants/DDesktop.py').read_text(), original_desktop)
+                self.assertEqual(marker.read_text(), original_version)
+                desktop.write_text(original_desktop)
                 constants = checkout / operation.version_file
                 constants.write_text(constants.read_text().replace(
                     f'VERSION: Final[str] = "{original_version.strip()}"', 'VERSION: Final[str] = "9.9.9"'))
@@ -63,6 +88,9 @@ class BrowserLifecycleTests(unittest.TestCase):
                 live_config.write_bytes(original_configuration)
                 upgrade.apply('upgrade')
                 self.assertEqual(marker.read_text().strip(), '9.9.9')
+                self.assertFalse(installed_vendor.exists())
+                files = json.loads((destination / installer.MANIFEST).read_text())['files']
+                self.assertFalse(any('mermaid' in f or 'bmuml' in f for f in files))
                 self.assertEqual(live_config.read_bytes(), original_configuration)
 
                 hidden = checkout.with_name('checkout-unavailable')
@@ -74,6 +102,11 @@ class BrowserLifecycleTests(unittest.TestCase):
                     check=True, capture_output=True, text=True, cwd=root,
                     env=command_environment)
                 self.assertIn(f'loaded {len(original_model.use_cases)} use case', result.stdout)
+                (destination / 'bmforge/constants/DDesktop.py').write_text(missing)
+                failure = subprocess.run(result.args, capture_output=True, text=True, cwd=root,
+                                         env=command_environment)
+                self.assertEqual(failure.returncode, 1)
+                self.assertIn('missing-bmuml/.deployment-version', failure.stderr)
                 upgrade.apply('uninstall')
                 upgrade.apply('uninstall')
                 self.assertFalse((destination / '.venv').exists())

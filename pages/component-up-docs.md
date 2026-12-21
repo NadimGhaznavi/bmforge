@@ -5,7 +5,7 @@ locale: en-US
 language_name: English
 translation_key: bmforge-component-up-docs
 component_id: "bmforge.up-docs"
-spec_version: "0.4.0"
+spec_version: "0.5.0"
 spec_status: "draft"
 ---
 
@@ -24,7 +24,7 @@ Every project skill includes `references/usdp.md`. Follow the skill's
 link to the relevant workflow or term. The guide introduces the five
 core workflows, follows a scheduling decision through a late edit and
 explains how to hand over an unfinished investigation. Its links stay
-within the file. The diagrams are editable text with prose explanations.
+within the file. The diagrams are editable BMUml JSON with prose explanations.
 
 Use the guide in the selected pin. It works in an application with a
 single optional skill, without a documentation scaffold or source checkout.
@@ -59,6 +59,19 @@ Group implementation and deployment links under **Artifacts**. For a large
 system, use a subsystem index and the project's namespaces to drill down.
 Show an external library at its interface unless an internal decision or
 risk matters to the scenario.
+
+## Editable diagrams
+
+Use one BMUml view object per Markdown fence marked `json bmuml`. Keep the
+title, participants and messages or flows together. Give each occurrence a
+unique ID within its view. Describe the outcome in prose and give distinct
+paths their own names. The scenario starter shows acceptance and refusal.
+The guide also uses an activity to trace a rule to evidence.
+
+The JSON goes directly to `bmuml.render(host, view)` with an empty, visible
+host. The BMUml 1.1.0 browser API owns rendering. Record unsupported notation
+and rendering defects with that project. The skill carries only the source
+and explanation. Reading a pin offline requires no JavaScript or installation.
 
 ## Where the documentation lives
 
@@ -181,6 +194,9 @@ specification markers.
 - Follow the workflow and glossary links in every delivered skill. Check
   the guide after attaching a single optional skill and disconnecting the
   source. Local verification must detect edits to that copy.
+- Render the shared guide, worked example and starter with BMUml. Check
+  that the diagrams agree with the named paths and that a reader without
+  a viewer can recover the decision and the exception from the prose.
 - Give a reviewer a new scenario using only the project and its pin.
   Recover the agreed outcome, explain a design consequence and identify
   the observation still needed. Check that the example stays fictional.

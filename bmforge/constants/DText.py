@@ -19,5 +19,6 @@ class DText(StrEnum):
     DRAFT = "draft.label"
     EMPTY = "empty.message"
     DIAGRAM_ERROR = "diagram.error"
+    DIAGRAM_VERSION = "diagram.version"
     STARTUP_ERROR = "startup.error"
     READY = "startup.ready"
