@@ -25,17 +25,17 @@ Explain the interaction and failure path. Link shared component scenarios.
 Replace the sketch with the actual participants and messages or remove it
 when prose alone explains the decision.
 
-Write one BMUml sequence per path. In the first, the boundary shows
-the confirmed result. In the second, the activity refuses the request
-and the boundary explains why the state is unchanged.
+Show the shared request once. Use an `alt` fragment to name the condition
+for each reply. On acceptance the boundary shows the confirmed result.
+On refusal it explains why the state is unchanged.
 
 <details>
-<summary>Request accepted · BMUml sequence</summary>
+<summary>Accept or refuse a request · BMUml sequence</summary>
 
 ```json bmuml
 {
   "type": "sequence",
-  "title": "Request accepted",
+  "title": "Accept or refuse a request",
   "lifelines": [
     {"id": "user", "name": "User"},
     {"id": "boundary", "name": "Boundary"},
@@ -45,30 +45,15 @@ and the boundary explains why the state is unchanged.
     {"id": "m1", "from": "user", "to": "boundary", "label": "Request outcome"},
     {"id": "m2", "from": "boundary", "to": "activity", "label": "Submit validated input"},
     {"id": "m3", "from": "activity", "to": "boundary", "label": "Confirmed result", "kind": "reply"},
-    {"id": "m4", "from": "boundary", "to": "user", "label": "Show result", "kind": "reply"}
-  ]
-}
-```
-
-</details>
-
-<details>
-<summary>Request refused · BMUml sequence</summary>
-
-```json bmuml
-{
-  "type": "sequence",
-  "title": "Request refused",
-  "lifelines": [
-    {"id": "user", "name": "User"},
-    {"id": "boundary", "name": "Boundary"},
-    {"id": "activity", "name": "Activity"}
+    {"id": "m4", "from": "boundary", "to": "user", "label": "Show result", "kind": "reply"},
+    {"id": "m5", "from": "activity", "to": "boundary", "label": "Reason for refusal", "kind": "reply"},
+    {"id": "m6", "from": "boundary", "to": "user", "label": "Explain unchanged state", "kind": "reply"}
   ],
-  "messages": [
-    {"id": "m1", "from": "user", "to": "boundary", "label": "Request outcome"},
-    {"id": "m2", "from": "boundary", "to": "activity", "label": "Submit validated input"},
-    {"id": "m3", "from": "activity", "to": "boundary", "label": "Reason for refusal", "kind": "reply"},
-    {"id": "m4", "from": "boundary", "to": "user", "label": "Explain unchanged state", "kind": "reply"}
+  "fragments": [
+    {"operator": "alt", "operands": [
+      {"guard": "accepted", "messageIds": ["m3", "m4"]},
+      {"guard": "refused", "messageIds": ["m5", "m6"]}
+    ]}
   ]
 }
 ```

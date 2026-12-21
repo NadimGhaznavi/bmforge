@@ -1,6 +1,6 @@
 "use strict";
 
-const {model, text, bmumlVersion} = JSON.parse(document.getElementById("model-data").textContent);
+const {model, text} = JSON.parse(document.getElementById("model-data").textContent);
 const put = (id, value) => { document.getElementById(id).textContent = value; };
 const labels = {
   brand: "app.title", "project-label": "project.label", "cases-label": "use_cases.label",
@@ -71,9 +71,6 @@ function overviewData() {
 function drawOverview() {
   const diagram = document.getElementById("diagram");
   try {
-    if (window.bmuml?.version !== bmumlVersion) {
-      throw new Error(text["diagram.version"] + " " + bmumlVersion);
-    }
     overview = bmuml.render(diagram, overviewData());
     overview.on("select", item => {
       if (item?.type === "use-case") selectUseCase(cases.get(item.modelId));

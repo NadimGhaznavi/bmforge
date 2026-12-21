@@ -11,7 +11,7 @@ import subprocess
 import tempfile
 
 
-BMFORGE_COMPONENT = {"id": "bmforge.installation", "spec_version": "0.2.0"}
+BMFORGE_COMPONENT = {"id": "bmforge.installation", "spec_version": "0.3.0"}
 
 PROJECT_NAME = "BMForge"
 DEPLOYMENT_READY = True
@@ -26,7 +26,7 @@ REQUIREMENTS_FILE = "requirements.txt"
 VENV_DIR = ".venv"
 # Use the host interpreter, never an activated development checkout venv.
 SYSTEM_PYTHON = "/usr/bin/python3"
-RUNTIME_IMPORTS = ("bmforge.__main__", "bmforge.interface.BrowserWindow")
+RUNTIME_IMPORTS = ("bmuml", "bmforge.__main__", "bmforge.interface.BrowserWindow")
 MANIFEST = ".installation-manifest.json"
 VERSION_MARKER = ".deployment-version"
 COMMAND_DIR = Path('/usr/local/bin')
@@ -246,15 +246,6 @@ class Installation:
         self.run([SYSTEM_PYTHON, '-B', '-c', 'import venv, ensurepip'],
                  check=True, env=self.python_environment(), capture_output=True,
                  text=True, timeout=30)
-        # Run the same resource check as startup, before the target venv exists.
-        probe = self.run([SYSTEM_PYTHON, '-B', '-c',
-                          'from bmforge.interface.UseCasePage import UseCasePage\n'
-                          'try: UseCasePage.check_assets()\n'
-                          'except (OSError, ValueError) as error: raise SystemExit(str(error))'],
-                         cwd=self.checkout, env=self.python_environment(),
-                         capture_output=True, text=True, timeout=30)
-        if probe.returncode:
-            raise ValueError(f"Browser prerequisites failed: {probe.stderr.strip()}")
 
     def prepare_python(self) -> None:
         if REQUIREMENTS_FILE is None:

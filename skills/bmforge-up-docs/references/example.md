@@ -32,12 +32,12 @@ has left, the schedule refuses the write. The editor restores 09:00
 and tells the dispatcher why the proposed change failed.
 
 <details>
-<summary>Save before departure · BMUml sequence</summary>
+<summary>Change the collection time · BMUml sequence</summary>
 
 ```json bmuml
 {
   "type": "sequence",
-  "title": "Save before departure",
+  "title": "Change the collection time",
   "lifelines": [
     {"id": "dispatcher", "name": "Dispatcher"},
     {"id": "editor", "name": "Editor"},
@@ -50,33 +50,16 @@ and tells the dispatcher why the proposed change failed.
     {"id": "m3", "from": "scheduling", "to": "schedule", "label": "Change time if route is open"},
     {"id": "m4", "from": "schedule", "to": "scheduling", "label": "Committed 10:00", "kind": "reply"},
     {"id": "m5", "from": "scheduling", "to": "editor", "label": "Confirm 10:00", "kind": "reply"},
-    {"id": "m6", "from": "editor", "to": "dispatcher", "label": "Show saved time", "kind": "reply"}
-  ]
-}
-```
-
-</details>
-
-<details>
-<summary>Refuse the edit after departure · BMUml sequence</summary>
-
-```json bmuml
-{
-  "type": "sequence",
-  "title": "Refuse the edit after departure",
-  "lifelines": [
-    {"id": "dispatcher", "name": "Dispatcher"},
-    {"id": "editor", "name": "Editor"},
-    {"id": "scheduling", "name": "Scheduling"},
-    {"id": "schedule", "name": "Schedule"}
+    {"id": "m6", "from": "editor", "to": "dispatcher", "label": "Show saved time", "kind": "reply"},
+    {"id": "m7", "from": "schedule", "to": "scheduling", "label": "Route started, still 09:00", "kind": "reply"},
+    {"id": "m8", "from": "scheduling", "to": "editor", "label": "Return refusal", "kind": "reply"},
+    {"id": "m9", "from": "editor", "to": "dispatcher", "label": "Restore 09:00 and explain", "kind": "reply"}
   ],
-  "messages": [
-    {"id": "m1", "from": "dispatcher", "to": "editor", "label": "Move collection to 10:00"},
-    {"id": "m2", "from": "editor", "to": "scheduling", "label": "Submit time and collection ID"},
-    {"id": "m3", "from": "scheduling", "to": "schedule", "label": "Change time if route is open"},
-    {"id": "m4", "from": "schedule", "to": "scheduling", "label": "Route started, still 09:00", "kind": "reply"},
-    {"id": "m5", "from": "scheduling", "to": "editor", "label": "Return refusal", "kind": "reply"},
-    {"id": "m6", "from": "editor", "to": "dispatcher", "label": "Restore 09:00 and explain", "kind": "reply"}
+  "fragments": [
+    {"operator": "alt", "operands": [
+      {"guard": "route open", "messageIds": ["m4", "m5", "m6"]},
+      {"guard": "route started", "messageIds": ["m7", "m8", "m9"]}
+    ]}
   ]
 }
 ```

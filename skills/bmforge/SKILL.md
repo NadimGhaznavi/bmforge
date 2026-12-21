@@ -43,6 +43,10 @@ Never select everything by default or add an implicit prerequisite.
 
 ### New project baseline
 
+Include `bmuml==1.2.0` from PyPI in each Python application. New projects
+receive `requirements.txt` with this pin. For an existing project, include
+the dependency in the adoption plan and obtain approval before editing it.
+
 | Skill | Responsibility |
 | --- | --- |
 | `bmforge-project` | Architecture, engineering contract and changelog |

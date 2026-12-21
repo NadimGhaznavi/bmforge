@@ -83,7 +83,7 @@ the failing diagram and library version.
 </details>
 
 Approved application dependencies are **PySide6 6.12.0**, **PyMySQL 1.2.0**
-and **BMUml 1.1.0** with its own **Cytoscape.js 3.34.3**. The Qt application uses `QtCore`,
+and **BMUml 1.2.0** from PyPI with its packaged browser assets. The Qt application uses `QtCore`,
 `QtWidgets`, `QtWebEngineCore` and `QtWebEngineWidgets`; Python support uses
 `argparse`, `dataclasses`, `enum`, `html`, `json`, `logging`, `os`, `pathlib`,
 `sys`, `typing` and the unchanged canonical DB/localization module inventories.
@@ -94,10 +94,9 @@ Cytoscape contract for other applications is unchanged. Follow the shared
 ## Run from a checkout
 
 Use Linux, Python 3.11 or newer, a working desktop session, and a MariaDB server.
-The desktop requires the native BMUml installation under `/opt/prod/bmuml`.
-[DDesktop](../bmforge/constants/DDesktop.py) names the version and local files.
-Qt loads `bmuml/bmuml.css`, `bmuml/vendor/cytoscape-3.34.3.min.js` and
-`bmuml/bmuml.js` from there. No network request or BMUml checkout is needed.
+[UseCasePage](../bmforge/interface/UseCasePage.py) loads `bmuml.STYLESHEET`
+and every file in `bmuml.SCRIPTS` in package order before `app.js`.
+Qt reads those files locally from the application's virtual environment.
 Install the pinned Python packages into a checkout-local virtual environment:
 
 ```sh
@@ -144,15 +143,15 @@ installation, provide the prepared connection configuration with `--config`.
 The password environment variable must be available to the installer and the
 launched browser. An upgrade uses the retained installed configuration.
 
-The installer checks BMUml, configuration and host-Python prerequisites before copying,
+The installer checks configuration and host Python before copying files,
 installs pinned dependencies, imports deployed modules, and reads the actual
 project view through the deployed `bmforge` command before advancing the successful
 version marker. A failure preserves the previous success marker. `--check`
 performs prerequisite checks without installing packages or opening the GUI.
 Uninstall removes the owned command, virtual environment, deployed files and
 installed connection settings. The operator owns the original settings,
-external login and model database. Both removal modes leave them and the
-independent BMUml installation intact. Uninstall can run without BMUml.
+external login and model database. Both removal modes preserve them.
+Removing the owned environment also removes this application's BMUml copy.
 
 Follow [installing BMForge](./installing-bmforge.md) for the commands and
 [installation lifecycle](./component-installation.md) for ownership rules.

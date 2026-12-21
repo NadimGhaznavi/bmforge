@@ -116,6 +116,10 @@ refuses the edit and both readers still see 09:00. Expand the example
 for its editable BMUml JSON. The same events are described here so a
 reader can follow the decision offline without a diagram viewer.
 
+Python applications include `bmuml==1.2.0` from PyPI. Load the packaged
+`bmuml.STYLESHEET` and each path in `bmuml.SCRIPTS` in order. Pass the
+JSON object to `bmuml.render(host, view)` in a visible, empty element.
+
 <details>
 <summary>Departure while the editor is open · BMUml sequence</summary>
 

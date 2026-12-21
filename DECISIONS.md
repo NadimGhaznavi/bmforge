@@ -33,15 +33,21 @@ to diagram elements and the selected case. BMUml owns notation, layout,
 interaction and rendering defects. Reproduce library defects at its public
 API and send them to the BMUml project for repair. Keep one renderer.
 
-The [desktop](pages/bmforge-browser.md) uses the separately installed
-BMUml 1.1.0 assets under `/opt/prod/bmuml`, including its Cytoscape engine.
-The database stays independent of diagram syntax. The application remains
-read-only and limited to UC-001.
+The architect chose the PyPI package for BMForge and application onboarding
+so each client can install the renderer with its other dependencies. This
+supersedes the separate host installation. The [desktop](pages/bmforge-browser.md)
+uses the public asset paths. The SQL model and read-only UC-001 scope stay intact.
 
-[UP documentation](pages/component-up-docs.md) 0.5.0 supplies editable
-BMUml JSON alongside prose. Readers can follow a scenario offline with a
-single pin. No renderer ships in the skills and no application acquires a
-runtime dependency by adopting them.
+[Installation 0.3.0](pages/component-installation.md) starts Python apps
+with `bmuml==1.2.0` in [requirements.txt](templates/project/requirements.txt)
+and checks the deployed import. [Attachment](docs/up/SK-03.md) reports the
+pin for an owner-approved change and preserves existing dependency files.
+The seven baseline skills stay the same. Applications never import BMForge.
+
+[UP documentation 0.6.0](pages/component-up-docs.md) supplies editable
+JSON alongside prose. The package implements the [requested sequence
+fragments](https://github.com/NadimGhaznavi/bmuml/issues/1). The skill
+carries no renderer. A reader can follow a scenario offline from one pin.
 
 ## 2026-12-20 — Make USDP guidance available within every project skill
 

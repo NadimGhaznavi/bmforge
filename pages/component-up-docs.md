@@ -5,7 +5,7 @@ locale: en-US
 language_name: English
 translation_key: bmforge-component-up-docs
 component_id: "bmforge.up-docs"
-spec_version: "0.5.0"
+spec_version: "0.6.0"
 spec_status: "draft"
 ---
 
@@ -68,10 +68,27 @@ unique ID within its view. Describe the outcome in prose and give distinct
 paths their own names. The scenario starter shows acceptance and refusal.
 The guide also uses an activity to trace a rule to evidence.
 
-The JSON goes directly to `bmuml.render(host, view)` with an empty, visible
-host. The BMUml 1.1.0 browser API owns rendering. Record unsupported notation
-and rendering defects with that project. The skill carries only the source
-and explanation. Reading a pin offline requires no JavaScript or installation.
+Use `alt` for different outcomes of a single request and `loop` for a
+repeated exchange. Keep messages in display order. Each operand names
+its `guard` without brackets and lists consecutive `messageIds`. Leave
+one-time work outside the loop. Check each guard through keyboard selection.
+
+Python applications include `bmuml==1.2.0` from PyPI in their own
+`requirements.txt`. Install with `python -m pip install -r requirements.txt`
+in the application environment. For a local HTML view use the package paths.
+
+```python
+import bmuml
+
+stylesheet = bmuml.STYLESHEET.as_uri()
+scripts = [path.as_uri() for path in bmuml.SCRIPTS]
+```
+
+Load the stylesheet and all scripts in the supplied order before calling
+`bmuml.render(host, view)` with an empty, visible host and the parsed JSON.
+A web application can serve the packaged files through its own static routes.
+Report unsupported notation and rendering defects to BMUml with the smallest
+reproducing view. The pin supplies source and prose for offline readers.
 
 ## Where the documentation lives
 
@@ -184,17 +201,17 @@ unchanged pages into a release report.
 
 ## Approved runtime modules
 
-None. This is a documentation standard. No runtime marker, Sphinx build,
-database, renderer, site, validator or application package is required.
-The lock records skill provenance. Runtime components retain their own
-specification markers.
+The Python application owns `bmuml==1.2.0` and its bundled browser assets.
+Reading a skill or editing Markdown needs no application runtime. Keep the
+skill revision in the lock and the package version in application requirements.
 
 ## Acceptance checks
 
 - Follow the workflow and glossary links in every delivered skill. Check
   the guide after attaching a single optional skill and disconnecting the
   source. Local verification must detect edits to that copy.
-- Render the shared guide, worked example and starter with BMUml. Check
+- Render the shared guide, worked example and starter with the PyPI package.
+  Check message order and guards by keyboard. Check
   that the diagrams agree with the named paths and that a reader without
   a viewer can recover the decision and the exception from the prose.
 - Give a reviewer a new scenario using only the project and its pin.

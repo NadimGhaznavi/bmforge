@@ -11,7 +11,7 @@ import subprocess
 import tempfile
 
 
-BMFORGE_COMPONENT = {"id": "bmforge.installation", "spec_version": "0.2.0"}
+BMFORGE_COMPONENT = {"id": "bmforge.installation", "spec_version": "0.3.0"}
 
 PROJECT_NAME = "__PROJECT_NAME__"
 # Turn this on only after implementing the project's full deployment contract.
@@ -22,14 +22,13 @@ CONTAINER_RESOURCES = False
 STATE_DIRS = ("conf", "data")
 COPY_TREES = ("__PROJECT_SLUG__", "scripts")
 COPY_FILES = ()
-# Set to "requirements.txt" for Python applications requiring a production venv.
-# Keep None for applications without Python package dependencies.
-REQUIREMENTS_FILE = None
+# The application owns its Python packages, starting with BMUml.
+REQUIREMENTS_FILE = "requirements.txt"
 VENV_DIR = ".venv"
 # Use the host interpreter, never an activated development checkout venv.
 SYSTEM_PYTHON = "/usr/bin/python3"
 # Adapt to the deployed application's service/client imports when enabling deployment.
-RUNTIME_IMPORTS = ("__PROJECT_SLUG__",)
+RUNTIME_IMPORTS = ("__PROJECT_SLUG__", "bmuml")
 MANIFEST = ".installation-manifest.json"
 VERSION_MARKER = ".deployment-version"
 

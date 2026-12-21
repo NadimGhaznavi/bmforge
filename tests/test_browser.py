@@ -3,6 +3,7 @@
 from dataclasses import replace
 import json
 import os
+import re
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
@@ -47,8 +48,7 @@ class BrowserBoundaryTests(unittest.TestCase):
         view = sample_view()
         hostile = '</script><script>alert("injected")</script> — café'
         view = replace(view, use_cases=(replace(view.use_cases[0], goal=hostile),))
-        with patch.object(UseCasePage, 'check_assets'):
-            html = UseCasePage(Localizer(DDesktop.LOCALES_DIR), "en").render(view)
+        html = UseCasePage(Localizer(DDesktop.LOCALES_DIR), "en").render(view)
         self.assertNotIn(hostile, html)
         encoded = html.split('<script id="model-data" type="application/json">', 1)[1].split('</script>', 1)[0]
         self.assertEqual(json.loads(encoded)["model"]["use_cases"][0]["goal"], hostile)
@@ -62,36 +62,16 @@ class BrowserBoundaryTests(unittest.TestCase):
             self.assertEqual((ROOT / 'bmforge/interface' / name).read_bytes(),
                              (ROOT / 'components/templates' / source / 'interface' / name).read_bytes())
 
-    def test_missing_required_renderer_fails_visibly(self):
+    def test_page_uses_packaged_bmuml_assets_in_order(self):
+        import bmuml
+
+        self.assertIn('bmuml==' + bmuml.__version__, (ROOT / 'requirements.txt').read_text().splitlines())
         page = UseCasePage(Localizer(DDesktop.LOCALES_DIR), 'en')
-        with TemporaryDirectory(prefix='renderer assets ') as folder, patch.object(DDesktop, 'BMUML_DIR', Path(folder)):
-            root = Path(folder)
-            marker = root / '.deployment-version'
-            with self.assertRaisesRegex(FileNotFoundError, 'deployment-version'):
-                page.render(sample_view())
-            marker.write_text('9.9.9')
-            with self.assertRaisesRegex(ValueError, 'expected BMUml'):
-                page.render(sample_view())
-            marker.write_text(DDesktop.BMUML_VERSION + '\n')
-            assets = [root / 'bmuml' / name for name in
-                      ('bmuml.css', 'vendor/cytoscape-3.34.3.min.js', 'bmuml.js')]
-            for asset in assets:
-                asset.parent.mkdir(parents=True, exist_ok=True)
-                asset.write_text('fixture')
-            html = page.render(sample_view())
-            self.assertLess(html.index(assets[1].as_uri()), html.index(assets[2].as_uri()))
-            self.assertLess(html.index(assets[2].as_uri()), html.index('src="app.js"'))
-            for asset in assets:
-                with self.subTest(asset=asset):
-                    self.assertIn(asset.as_uri(), html)
-                    asset.unlink()
-                    with self.assertRaises(FileNotFoundError) as failure:
-                        page.render(sample_view())
-                    self.assertEqual(Path(failure.exception.filename), asset)
-                    asset.write_text('')
-                    with self.assertRaisesRegex(ValueError, 'Empty browser asset'):
-                        page.render(sample_view())
-                    asset.write_text('fixture')
+        html = page.render(sample_view())
+        self.assertIn(f'href="{bmuml.STYLESHEET.as_uri()}"', html)
+        self.assertEqual(re.findall(r'<script src="([^"]+)"', html),
+                         [*(path.as_uri() for path in bmuml.SCRIPTS), 'app.js'])
+        self.assertNotIn('/opt/prod/bmuml', html)
 
     def test_configuration_requires_explicit_secrets_and_valid_external_values(self):
         with TemporaryDirectory() as directory:

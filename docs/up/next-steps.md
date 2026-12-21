@@ -101,14 +101,14 @@ link and verify the review identifies the referring skill and destination.
 
 ## UP-06 · Show alternatives and repetitions in a single sequence
 
-**Proposal for BMUml.** The [dispatch example](../../skills/bmforge-up-docs/references/example.md)
-has two possible replies to a conditional write. The [coverage review](UP-01.md#design)
-reports one result for each required observation. BMUml 1.1.0 provides
-ordered messages without UML combined fragments. The examples currently
-show individual paths and explain the conditions in prose.
+**Resolved through [BMUml #1](https://github.com/NadimGhaznavi/bmuml/issues/1).**
+The [dispatch example](../../skills/bmforge-up-docs/references/example.md)
+and starter use guarded replies. The [coverage review](UP-01.md#design)
+groups the lookup and report for each observation. [TC-SK-05-03](testing.md#bmuml-adoption)
+exercises both operators through the PyPI package.
 
 **Acceptance.** In BMUml, show the accepted and refused replies under
 separate guards in an `alt` fragment. Show the lookup and report inside
 a `loop` for each observation, leaving suite execution outside the loop.
-Verify message order and keyboard selection in both examples. Once the
-library supports these views, exercise them here through its public API.
+Verify message order and keyboard selection in both examples. Use the
+public rendering API.

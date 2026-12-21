@@ -140,8 +140,8 @@ must remain unchanged. At [startup](bmforge/__main__.py),
 [UseCaseDb.load](bmforge/interface/UseCaseDb.py) reads one MariaDB snapshot
 with a SELECT-only account. The connection closes before the Qt event loop.
 [UseCasePage](bmforge/interface/UseCasePage.py) supplies the dark HTML view
-in PySide6 Qt WebEngine. Use the installed BMUml library for the overview
-and BMUml JSON for editable UML in guides and templates. Keep diagram
+in PySide6 Qt WebEngine. Use the PyPI package `bmuml==1.2.0` in the
+application's virtual environment for the overview and BMUml JSON for editable UML in guides and templates. Keep diagram
 syntax out of the model. Report rendering defects to BMUml with a minimal
 example and fix them in that project. Keep workarounds out of BMForge.
 The [navigation test](tests/test_browser_gui.py)
@@ -191,9 +191,11 @@ the manager or its instructions.
   editable scenarios and all seven baseline skills. Pin `bmforge-project`,
   `bmforge-constants`, `bmforge-localization`, `bmforge-installation`,
   `bmforge-credentials`, `bmforge-up-docs` and `bmforge-checkpoint`.
-  Add optional infrastructure only by explicit selection.
+  Include the PyPI BMUml pin in `requirements.txt` and `bmuml` in the
+  deployed imports. Add optional infrastructure only by explicit selection.
 - For existing projects, `attach` installs only selected pins, lock and
-  manager. Preserve agent instructions, other skills, code, release tooling
+  manager. Report the BMUml pin for owner-approved adoption in the
+  application. Preserve dependency files, agent instructions, other skills, code, release tooling
   and Git refs. Never impose the baseline. Creating documentation requires
   a separately authorized `manage.py docs` step. Preserve project-owned
   `docs/up/` edits on updates. Keep scenarios independent of site publishing

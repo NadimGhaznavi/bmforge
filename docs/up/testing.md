@@ -38,8 +38,8 @@ with the host interpreter used by the installer.
 | Did this iteration meet its automated goals? | `scripts/test --plan iteration` |
 | Do all cases pass with no additional tests? | `scripts/test` |
 
-For the desktop and the guide rendering test, use the native BMUml 1.1.0
-installation under `/opt/prod/bmuml`. Run `scripts/test --case TC-SK-05-03`
+For the desktop and guide rendering test, install the pinned requirements
+in the checkout venv, including the PyPI package `bmuml==1.2.0`. Run `scripts/test --case TC-SK-05-03`
 with `BMFORGE_GUI_TEST=1` to render the examples without a database.
 
 For UC-001, supply `BMFORGE_TEST_CONFIG` for a disposable model with a SELECT-only
@@ -275,40 +275,25 @@ experiment. Keep its evidence separate from automated case counts.
 
 ### BMUml adoption
 
-The [renderer decision](../../DECISIONS.md) covers UC-001 and the editable
-examples delivered through SK-01 and SK-05. On the working tree based on
-`3de28da`, the native installation changed from 1.0.0 to 1.1.0 during
-verification. The original pin refused the new marker. The native assets
-and browser API remained the same apart from the version. The rerun used
-the 1.1.0 pin on Linux, Python 3.13.5, offscreen PySide6 6.12.0, PyMySQL
-1.2.0 and MariaDB 11.8.9 on a private socket.
+The [renderer decision](../../DECISIONS.md) covers UC-001, new application
+setup and the editable examples. On the working tree based on `050410b`,
+Python 3.13.5 loaded BMUml 1.2.0 from its PyPI wheel. Offscreen PySide6
+6.12.0 used local assets on Linux. PyMySQL 1.2.0 connected to an isolated
+MariaDB 11.8.9 instance over a private socket with networking disabled.
 
 | Scope | Observation |
 | --- | --- |
-| [UC-001](../../tests/test_browser_gui.py) | The Human, system boundary and selected case appeared. Space in the sidebar and Left then Enter in the diagram changed the selection and details. Escape cleared the highlight while preserving the record. Empty data and a version error produced distinct states. |
-| [Installation](../../tests/test_browser_lifecycle.py) | The offline rehearsal checked a missing dependency before copying, removal of retired assets on upgrade, deployed startup without the checkout and uninstall without BMUml. The external model and operator settings survived. |
-| [SK-05](SK-05.md#acceptance) | The shared guide reaches all 25 project pins. The UP pin also carries the starter and worked example. All 14 sequences and one activity rendered from their JSON in Qt, including the project scenarios. |
+| [UC-001](../../tests/test_browser_gui.py) | Sidebar and diagram selection updated the same case. Escape cleared the highlight and preserved the record. SELECT-only access left the model unchanged. |
+| [Installation](../../tests/test_browser_lifecycle.py) | With the checkout unavailable the deployed command read the model and the deployed interpreter resolved BMUml's stylesheet and scripts within its venv. Failed upgrade preserved the success marker. Successful upgrade removed retired assets. Uninstall preserved the external model and source configuration. |
+| [SK-05](SK-05.md#acceptance) | Qt rendered 13 sequences and one activity from nine documents. Enter and ArrowDown selected the shared request, both guarded replies and the repeated lookup and report in order. Execution and totals remained outside the loop. This closes [UP-06](next-steps.md#up-06--show-alternatives-and-repetitions-in-a-single-sequence). |
 
-**Separate observations.** On a two-case fixture, a mouse click on the
-second goal updated its description and sidebar selection. Clicking the
-shared actor retained that case. Clicking the first goal restored its
-details. The [TC-TF-01 challenge](#initial-design-review) detected the
-stale postcondition alone in a disposable UI copy. The original passed.
+**Earlier observations.** On the earlier two-case fixture, clicking a goal
+updated its description and sidebar selection. Clicking the shared actor
+retained that case. The [TC-TF-01 challenge](#initial-design-review) detected
+the stale postcondition alone in a disposable UI copy. The original passed.
 
-**Execution.** `scripts/test --plan iteration` passed 34 cases and 62
-methods. Full `scripts/test` passed 101 cases and all 307 methods with
-no skips or additional methods. These runs overlap. `scripts/test --coverage`
-passed 12 of 14 observations and returned 2 for the two existing
-[application targets without cases](UP-01.md#open-observations). No
-consumer upgrade, publication or live deployment was exercised.
-
-BMUml 1.1.0 has ordered sequence messages but no combined fragments.
-The [worked example](../../skills/bmforge-up-docs/references/example.md)
-shows acceptance and refusal as separate paths. [UP-01](UP-01.md#design)
-states the repetition rule for each required observation. Native `alt`
-and `loop` notation belongs to the [BMUml proposal](next-steps.md#up-06--show-alternatives-and-repetitions-in-a-single-sequence).
-Markdown readers see the explanation and expandable source. The pins
-contain no viewer.
+See the [Wisteria review](candidate.md#verification) for the package and
+suite results. Deployment and consumer adoption require separate evidence.
 
 ### Earlier evaluations
 

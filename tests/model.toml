@@ -49,8 +49,8 @@ via = ["load", "missing-project"]
 [cases.TC-UC-001-05]
 goal = "UC-001"
 level = "acceptance"
-given = "Withhold BMUml for preflight, then provide it. Install offline twice with old managed assets. Upgrade with a bad database then a valid one, run without the checkout and uninstall twice."
-expect = "A missing renderer blocks installation before writes and fails the installed check. A failed upgrade keeps the marker. Success removes the retired files. Removal works without BMUml and preserves the external project and settings."
+given = "Install the pinned wheels offline twice with old managed assets. Upgrade with a bad database then a valid one, run without the checkout and uninstall twice."
+expect = "The installed interpreter finds BMUml and all its assets inside its own venv. A failed upgrade keeps the marker. Success removes retired files. Uninstall preserves the external project and settings."
 via = ["lifecycle"]
 
 [procedures.group-steps]
@@ -229,16 +229,16 @@ checks = ["test_testing.TestCommandTests.test_observations_need_actual_results"]
 [cases.TC-UC-001-06]
 goal = "UC-001"
 level = "unit"
-given = "Render Unicode and markup. Vary a fixture BMUml installation with spaces in its path."
-expect = "The page preserves inert data, supplies every English message and loads the engine before BMUml. A missing or wrong version or missing or empty asset prevents display."
+given = "Render Unicode and markup. Read the application dependency pin and the package’s asset paths."
+expect = "The page preserves inert data, supplies every English message and uses the pinned stylesheet and scripts in package order before the app script."
 via = ["render-text"]
 
 [procedures.render-text]
-steps = "Decode the embedded model, compare message keys, inspect file URLs and withhold each resource in turn."
+steps = "Decode the embedded model, compare message keys and inspect file URLs against the PyPI package API."
 checks = [
   "test_browser.BrowserBoundaryTests.test_application_data_is_inert_and_unicode_round_trips",
   "test_browser.BrowserBoundaryTests.test_english_catalogue_matches_message_keys",
-  "test_browser.BrowserBoundaryTests.test_missing_required_renderer_fails_visibly",
+  "test_browser.BrowserBoundaryTests.test_page_uses_packaged_bmuml_assets_in_order",
 ]
 
 [cases.TC-UC-001-07]
@@ -271,12 +271,12 @@ checks = ["test_browser.BrowserDatabaseTests.test_snapshot_completes_one_transac
 [cases.TC-UC-001-09]
 goal = "UC-001"
 level = "system"
-given = "Open an empty snapshot, then a case with a loaded BMUml version that differs from the expected version."
-expect = "The empty snapshot shows the empty state. The version discrepancy shows a visible renderer error and no substitute diagram."
+given = "Open an empty snapshot, then a case with an unnamed actor."
+expect = "The empty snapshot shows the empty state. The renderer identifies the unnamed actor in the visible error and log, with no substitute diagram."
 via = ["diagram-errors"]
 
 [procedures.diagram-errors]
-steps = "Use Qt WebEngine with BMFORGE_GUI_TEST=1. Vary the expected version in the page and inspect the alert and diagram state."
+steps = "Use Qt WebEngine with BMFORGE_GUI_TEST=1. Inspect the alert, diagnostic log and diagram state."
 checks = ["test_browser_gui.BrowserGuiTests.test_empty_model_and_renderer_error_are_distinct"]
 
 # Maintaining the catalogue and its packaged contracts
@@ -311,11 +311,11 @@ checks = ["test_skill_bootstrap.SkillBootstrapTests.test_usdp_works_with_one_opt
 goal = "SK-05"
 level = "integration"
 given = "Read the shared guide, worked example and scenario starter from the UP package, then the project scenarios."
-expect = "Each editable diagram renders directly in the installed BMUml library with its own accessible title."
+expect = "Each diagram has its accessible title. Keyboard selection follows message order and announces the correct guards for alternatives and loops."
 via = ["render-guides"]
 
 [procedures.render-guides]
-steps = "Enable BMFORGE_GUI_TEST=1. Parse the marked JSON examples, render them in Qt WebEngine and compare each rendered title with the source."
+steps = "Enable BMFORGE_GUI_TEST=1. Parse the marked JSON examples, render them in Qt WebEngine and compare titles. Select each item in a combined sequence with Enter and ArrowDown."
 checks = ["test_browser_gui.BrowserGuiTests.test_bmuml_documentation_diagrams_render_offline"]
 
 [cases.TC-SK-01-01]
@@ -1242,7 +1242,7 @@ checks = [
 goal = "SK-03"
 level = "system"
 given = "Prepare a named release scaffold where a destination may already exist or redirect writes."
-expect = "Valid names produce working project-specific scripts with canonical logic. Invalid inputs and collisions leave owner files intact."
+expect = "Valid names produce the application BMUml pin and configured scripts with deployment disabled. Invalid inputs and collisions leave owner files intact."
 via = ["scaffold"]
 
 [procedures.scaffold]
@@ -1279,7 +1279,7 @@ checks = [
 goal = "SK-03"
 level = "acceptance"
 given = "Attach a selected skill to an established repository with work in progress, then add another pin."
-expect = "Only requested pins and management files arrive. Source edits, policy, release scripts, third-party skills, existing pins and Git refs survive."
+expect = "Only requested pins and management files arrive. Report the PyPI dependency and preserve requirements, source edits, policy, release scripts, third-party skills, existing pins and Git refs."
 via = ["preserve-project"]
 
 [procedures.preserve-project]

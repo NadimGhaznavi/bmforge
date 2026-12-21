@@ -4,7 +4,7 @@ lang: en
 locale: en-US
 language_name: English
 component_id: "bmforge.installation"
-spec_version: "0.2.0"
+spec_version: "0.3.0"
 spec_status: "draft"
 translation_key: bmforge-component-installation
 ---
@@ -47,6 +47,12 @@ For an explicitly required role-aware client/server installer, **approved option
 For the smallest library-only project, use the existing installer with a focused source list, **not a second installer framework**. The `COPY_TREES` and `COPY_FILES` configuration can install just the canonical constants/marker plus a package artifact if the application's actual packaging places executable code elsewhere. Validate that the named artifact is installed and usable before writing the success marker. Avoid pretending the metadata marker itself installed an absent package.
 
 ## Python runtime isolation
+
+**Python application baseline.** Include the PyPI package `bmuml==1.2.0` in
+the application's `requirements.txt` and `bmuml` in `RUNTIME_IMPORTS`.
+Use Python 3.10 or newer. The package supplies the UML browser assets.
+Each application owns its installation. The installer itself uses only
+the approved infrastructure imports above.
 
 **Production is self-contained:** a checkout such as `/opt/dev/<slug>` is a deployment input, never a runtime dependency. For Python applications with third-party requirements, configure the existing installer with `REQUIREMENTS_FILE = "requirements.txt"`, `SYSTEM_PYTHON = "/usr/bin/python3"` (or another explicit host interpreter outside `/opt/dev`), and `RUNTIME_IMPORTS` covering service, client and third-party modules. Keep `REQUIREMENTS_FILE = None` for applications that need no Python package environment. Do not add another deployment framework.
 
@@ -124,12 +130,12 @@ Never put cleanup into publication or implement another removal command.
 
 ## Application-build workflow
 
-1. **At bootstrap**, install the canonical release/lifecycle templates and this pinned skill. Keep `DEPLOYMENT_READY = False`; never execute an installer, create `/opt/prod` directories or modify the host while merely preparing a repository.
+1. **At bootstrap**, include `templates/project/requirements.txt` with the canonical release/lifecycle templates and this pinned skill. Verify the generated pin and deployed import list. Attachment preserves existing dependency files and reports the required package for owner-approved adoption. Keep `DEPLOYMENT_READY = False`; never execute an installer, create `/opt/prod` directories or modify the host while merely preparing a repository.
 2. **When application requirements are known**, decide installation topology: single-role, library/CLI-only or client/server. Use the original `scripts/install.py` for simple file deployments. Where explicitly needed, adapt DevLog's role-aware Python `deploy.py` pattern and tiny shell wrappers, not its product-specific commands or credentials.
 3. Configure the application-owned payload, `BASE_DIR`, role marker if applicable, dependency groups and the state paths owned exclusively by the application. Only then enable readiness and implement **all three** lifecycle operations and any selected `install-server.sh`.
 4. Add tests for each role and each operation in disposable directories. Simulate failure after staging and before readiness, and check the marker/version and rollback boundary. For any real systemd/database changes, test in an explicitly disposable environment.
 5. Before the **first release**, verify that deployment is truly enabled, source files are committed, all mandatory entry points are executable, `--help` works without privilege, and normal install/upgrade/uninstall plus `--check` semantics are tested. `new-release.sh` only checks some preflight mechanics: its success does **not** prove the installer was implemented.
-6. Apply the literal `BMFORGE_COMPONENT = {"id": "bmforge.installation", "spec_version": "0.2.0"}` marker in the owning installation Python module. A marker alone does not certify readiness.
+6. Apply the literal `BMFORGE_COMPONENT = {"id": "bmforge.installation", "spec_version": "0.3.0"}` marker in the owning installation Python module. A marker alone does not certify readiness.
 
 ## Frozen reference examples
 

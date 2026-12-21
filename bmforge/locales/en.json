@@ -14,7 +14,6 @@
   "draft.label": "Draft for human review",
   "empty.message": "This project has no use cases yet.",
   "diagram.error": "The use-case diagram could not be displayed.",
-  "diagram.version": "Required renderer version is BMUml",
   "startup.error": "BMForge could not start: {detail}",
   "startup.ready": "BMForge loaded {count} use case(s) from MariaDB."
 }

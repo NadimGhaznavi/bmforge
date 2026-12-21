@@ -33,8 +33,6 @@ class BrowserLifecycleTests(unittest.TestCase):
             commands = root / 'commands with spaces'
             command = commands / 'bmforge'
             copy_checkout(checkout)
-            desktop = checkout / 'bmforge/constants/DDesktop.py'
-            original_desktop = desktop.read_text()
             retired = checkout / 'bmforge/ui/vendor'
             self.assertFalse(any(retired.glob('*')))
             retired.mkdir(exist_ok=True)
@@ -45,14 +43,6 @@ class BrowserLifecycleTests(unittest.TestCase):
             with patch.dict(os.environ, environment):
                 operation = installer.Installation(checkout, destination=destination, configuration=configuration,
                                                    command_directory=commands)
-                missing = original_desktop.replace('/opt/prod/bmuml', str(root / 'missing-bmuml'))
-                desktop.write_text(missing)
-                for preview in (True, False):
-                    with self.assertRaisesRegex(ValueError, 'missing-bmuml/.deployment-version'):
-                        operation.apply('install', check=preview)
-                    self.assertFalse(destination.exists())
-                    self.assertFalse(commands.exists())
-                desktop.write_text(original_desktop)
                 operation.apply('install', check=True)
                 self.assertFalse(destination.exists())
                 self.assertFalse(commands.exists())
@@ -69,12 +59,6 @@ class BrowserLifecycleTests(unittest.TestCase):
                 original_version = marker.read_text()
                 live_config = destination / 'conf/bmforge.json'
                 original_configuration = live_config.read_bytes()
-                desktop.write_text(missing)
-                with self.assertRaisesRegex(ValueError, 'missing-bmuml/.deployment-version'):
-                    operation.apply('upgrade')
-                self.assertEqual((destination / 'bmforge/constants/DDesktop.py').read_text(), original_desktop)
-                self.assertEqual(marker.read_text(), original_version)
-                desktop.write_text(original_desktop)
                 constants = checkout / operation.version_file
                 constants.write_text(constants.read_text().replace(
                     f'VERSION: Final[str] = "{original_version.strip()}"', 'VERSION: Final[str] = "9.9.9"'))
@@ -102,11 +86,16 @@ class BrowserLifecycleTests(unittest.TestCase):
                     check=True, capture_output=True, text=True, cwd=root,
                     env=command_environment)
                 self.assertIn(f'loaded {len(original_model.use_cases)} use case', result.stdout)
-                (destination / 'bmforge/constants/DDesktop.py').write_text(missing)
-                failure = subprocess.run(result.args, capture_output=True, text=True, cwd=root,
-                                         env=command_environment)
-                self.assertEqual(failure.returncode, 1)
-                self.assertIn('missing-bmuml/.deployment-version', failure.stderr)
+                # Inspect the deployed interpreter from outside both checkout and application.
+                venv = destination / '.venv'
+                probe = subprocess.run(
+                    [str(venv / 'bin/python'), '-B', '-c',
+                     'import bmuml; print(bmuml.__version__, bmuml.STYLESHEET, *bmuml.SCRIPTS, sep="\\n")'],
+                    check=True, capture_output=True, text=True, cwd=root, env=command_environment)
+                version, style, engine, library = probe.stdout.splitlines()
+                self.assertEqual(version, '1.2.0')
+                for asset in (style, engine, library):
+                    self.assertTrue(Path(asset).resolve(strict=True).is_relative_to(venv))
                 upgrade.apply('uninstall')
                 upgrade.apply('uninstall')
                 self.assertFalse((destination / '.venv').exists())

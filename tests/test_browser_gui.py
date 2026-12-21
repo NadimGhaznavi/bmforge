@@ -57,7 +57,7 @@ class BrowserGuiTests(unittest.TestCase):
     def test_local_diagram_and_read_only_use_case_navigation(self):
         from PySide6.QtCore import Qt
         from PySide6.QtTest import QTest
-        from bmforge.constants.DDesktop import DDesktop
+        import bmuml
         from test_browser import sample_view
 
         view = sample_view()
@@ -70,7 +70,7 @@ class BrowserGuiTests(unittest.TestCase):
         self.open_page(view)
         window = self.window
         evaluate = self.evaluate
-        self.assertEqual(evaluate("bmuml.version"), DDesktop.BMUML_VERSION)
+        self.assertEqual(evaluate("bmuml.version"), bmuml.__version__)
         self.assertTrue(evaluate("Boolean(document.querySelector('#diagram svg'))"))
         options = "Array.from(document.querySelectorAll('#diagram [role=option]'), o => o.textContent)"
         entries = json.loads(evaluate(f"JSON.stringify({options})"))
@@ -129,21 +129,20 @@ class BrowserGuiTests(unittest.TestCase):
         self.assertEqual(evaluate("document.getElementById('case-id').textContent"), 'UC-001')
 
     def test_empty_model_and_renderer_error_are_distinct(self):
-        from bmforge.constants.DDesktop import DDesktop
         from test_browser import sample_view
 
         view = sample_view()
         self.open_page(replace(view, use_cases=()))
         self.assertTrue(self.evaluate("document.querySelector('.overview').hidden"))
         self.assertFalse(self.evaluate("document.getElementById('empty').hidden"))
-        # The deployed script disagrees with its installation marker.
-        html = self.page.render(view).replace(f'"bmumlVersion": "{DDesktop.BMUML_VERSION}"',
-                                               '"bmumlVersion": "9.9.9"')
+        # The renderer rejects an unnamed actor. Preserve the field diagnostic.
+        unnamed = replace(view.use_cases[0], actor_name='')
+        html = self.page.render(replace(view, use_cases=(unnamed,)))
         with self.assertLogs(level='ERROR') as log:
             self.window.web.setHtml(html, self.window.web.url())
             self.await_diagram(1, 'error')
-        self.assertIn('BMUml 9.9.9', '\n'.join(log.output))
-        self.assertIn('BMUml 9.9.9', self.evaluate("document.getElementById('diagram-error').textContent"))
+        self.assertIn('actors[0].name', '\n'.join(log.output))
+        self.assertIn('actors[0].name', self.evaluate("document.getElementById('diagram-error').textContent"))
         self.assertFalse(self.evaluate("document.getElementById('diagram-error').hidden"))
         self.assertFalse(self.evaluate("Boolean(document.querySelector('#diagram svg'))"))
 
@@ -155,8 +154,8 @@ class BrowserGuiTests(unittest.TestCase):
         package = manager.bundle(ROOT, 'bmforge-up-docs')
         examples = {
             'references/usdp.md': ['sequence', 'activity'],
-            'references/example.md': ['sequence'] * 2,
-            'assets/scenario.md': ['sequence'] * 2,
+            'references/example.md': ['sequence'],
+            'assets/scenario.md': ['sequence'],
             'docs/up/SK-01.md': ['sequence'],
             'docs/up/SK-02.md': ['sequence'] * 2,
             'docs/up/SK-05.md': ['sequence'],
@@ -172,6 +171,11 @@ class BrowserGuiTests(unittest.TestCase):
                 views = [json.loads(block) for block in blocks]
                 self.assertEqual([view['type'] for view in views], expected)
                 self.assertNotIn('```mermaid', content)
+                if name == 'docs/up/UP-01.md':
+                    loop, = views[1]['fragments']
+                    self.assertEqual(loop['operator'], 'loop')
+                    self.assertEqual(loop['operands'], [
+                        {'guard': 'for each required observation', 'messageIds': ['m6', 'm7']}])
                 for view in views:
                     result = self.evaluate("""(view => {
                         const host = document.createElement('div');
@@ -180,14 +184,38 @@ class BrowserGuiTests(unittest.TestCase):
                         document.body.style.display = 'block';
                         try {
                             const diagram = bmuml.render(host, view);
-                            const title = host.querySelector('[role=listbox]').getAttribute('aria-label');
+                            const list = host.querySelector('[role=listbox]');
+                            const selected = [];
+                            if (view.fragments) {
+                                for (const option of list.querySelectorAll('[role=option]')) {
+                                    list.dispatchEvent(new KeyboardEvent('keydown', {key: 'Enter'}));
+                                    selected.push(list.querySelector('[aria-selected=true]').textContent);
+                                    list.dispatchEvent(new KeyboardEvent('keydown', {key: 'ArrowDown'}));
+                                }
+                            }
+                            const title = list.getAttribute('aria-label');
                             diagram.destroy();
-                            return title;
+                            return JSON.stringify([title, selected]);
                         } catch (error) {
-                            return error.message;
+                            return JSON.stringify(error.message);
                         }
                     })(""" + json.dumps(view) + ")")
-                    self.assertEqual(result, view['title'])
+                    result = json.loads(result)
+                    self.assertIsInstance(result, list, result)
+                    title, selected = result
+                    self.assertEqual(title, view['title'])
+                    if 'fragments' in view:
+                        guards = {mid: f"{frame['operator']} [{operand['guard']}]"
+                                  for frame in view['fragments'] for operand in frame['operands']
+                                  for mid in operand['messageIds']}
+                        messages = selected[len(view['lifelines']):]
+                        self.assertEqual(len(messages), len(view['messages']))
+                        for item, label in zip(view['messages'], messages):
+                            self.assertIn(item['label'], label)
+                            if item['id'] in guards:
+                                self.assertIn(guards[item['id']], label)
+                            else:
+                                self.assertNotIn('[', label)
 
 
 if __name__ == '__main__':
