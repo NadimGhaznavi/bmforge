@@ -15,7 +15,7 @@ permalink: /CHANGELOG/
 
 BMForge’s English and Ukrainian site and the GitHub Pages skill now
 share the Bear & Moose layout. Each project keeps its logo, content and
-URLs. Owners choose when to upgrade the skill and apply the new theme.
+URLs. Owners choose when to upgrade the skill and apply the new theme. 
 
 ### Changed
 
