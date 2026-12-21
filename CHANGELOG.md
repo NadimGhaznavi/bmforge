@@ -9,6 +9,20 @@ permalink: /CHANGELOG/
 
 ## [Unreleased]
 
+### Summary
+
+BMForge’s English and Ukrainian documentation now uses the Bear & Moose
+theme. The homepage diagram focuses on how project skills work, with the
+logo and landscape appearing once on the page.
+
+### Changed
+
+- Selected `NadimGhaznavi/bmtheme` for the site and removed settings and
+  button styles specific to the previous theme.
+- Updated the homepage renderer, both SVGs and their maintenance guide.
+  The navigation check now verifies the theme and catches duplicate
+  branding in either language.
+
 ## [0.34.0] - 2026-12-21 @ 04:32
 
 ### Summary

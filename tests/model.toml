@@ -364,7 +364,7 @@ expect = "The navigation resolves locally and the guidance identifies the govern
 via = ["reference-links"]
 
 [procedures.reference-links]
-steps = "Check both homepages for localized setup and catalogue links, the desktop guide, diagram and screenshot. Resolve their targets and inspect the local reference files and agent instructions."
+steps = "Check bmtheme selection and both homepages for localized setup and catalogue links, the desktop guide, screenshot and architecture without a second branded header. Resolve their targets and inspect the local reference files and agent instructions."
 checks = [
   "test_component_blueprints.ComponentBlueprintTests.test_homepage_jekyll_links_resolve_locally",
   "test_component_blueprints.ComponentBlueprintTests.test_contract_docs_and_agent_instructions_exist",
