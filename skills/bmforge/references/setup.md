@@ -37,7 +37,14 @@ Refuse to overwrite `AGENTS.md` or `.agents/`.
 python3 ~/.agents/skills/bmforge/scripts/manage.py init --project . --name AcmeApp
 ```
 
-This installs the seven baseline skills. For additional selections, append
+This installs the seven native baseline skills. For containers use
+`--components bmforge-containerization`. For both distributions use
+`--components bmforge-installation,bmforge-containerization`. Each receives
+the shared credential helper. Configure the GitHub owner in `container.json`
+and supply the image build inputs before using the container scripts.
+The release script checks the selected distribution.
+
+For additional selections, append
 `--components` with a comma-separated list. For example, timeline editing
 requires explicit selection of `bmforge-http,bmforge-timeline`.
 Prefer `--source "$HOME/.cache/bmforge-upstream"` when the cache is a clean
@@ -49,8 +56,8 @@ to the files they pin. The lock identifies the source commit for those
 files. Unrelated edits can stay in the checkout.
 
 `init` writes `bmuml==1.2.0` to the application's `requirements.txt`.
-It leaves deployment disabled and runs no package installer. Check the
-generated `scripts/install.py` uses that file and imports `bmuml` in the
+It leaves deployment disabled and runs no package installer. For native installs check that
+the generated `scripts/install.py` uses that file and imports `bmuml` in the
 deployed environment. For authorized environment setup, use Python 3.10+
 and `python -m pip install -r requirements.txt` in the application's venv.
 

@@ -5,7 +5,8 @@ description: Create or standardize a project's GitHub Pages documentation site u
 
 # Project GitHub Pages sites
 
-Verify [deployment](references/usdp.md#deployment) by checking what a reader can actually open after publication.
+Apply [our Unified Process](references/usdp.md).
+Verify [deployment](references/usdp/deployment.md) by checking what a reader can actually open after publication.
 
 Read `references/specification.md` and `references/engineering-contract.md`.
 Use `references/github-pages-publishing.md` for publication and

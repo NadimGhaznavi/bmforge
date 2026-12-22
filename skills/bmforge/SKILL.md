@@ -9,11 +9,17 @@ description: Select and pin BMForge skills in a new or existing project, compare
 skills, engineering decisions and application code. Use the project copies
 for implementation. BMForge has no place in the application's runtime.
 
+## Use the process
+
+Apply [our Unified Process](references/usdp.md) with the human architect.
+A project skill supplies engineering knowledge. The application's own
+scenarios tell us whose goal it serves and why the decision matters.
+Use the local orientation in the selected project pin when available.
+
 ## Choose the activity
 
 | Goal | Procedure |
 | --- | --- |
-| Choose a USDP workflow or look up a term | [USDP for agents](references/usdp.md#start-here) and [glossary](references/usdp.md#glossary). For application work use the copy inside the selected project skill. |
 | Start a new repository, attach to an existing one, add a component or create scenarios | [Project setup](references/setup.md) |
 | Verify a project's files or check for updates | [Project checks](references/setup.md#project-checks) |
 | Inspect the global installation or review a change to BMForge skills | [Skill maintenance](references/maintenance.md) |
@@ -43,6 +49,10 @@ Never select everything by default or add an implicit prerequisite.
 
 ### New project baseline
 
+The default is native installation. For a container-only project select
+`bmforge-containerization` in place of `bmforge-installation`. Select both
+explicitly for both distributions. Each uses `bmforge-credentials`.
+
 Include `bmuml==1.2.0` from PyPI in each Python application. New projects
 receive `requirements.txt` with this pin. For an existing project, include
 the dependency in the adoption plan and obtain approval before editing it.
@@ -52,7 +62,7 @@ the dependency in the adoption plan and obtain approval before editing it.
 | `bmforge-project` | Architecture, engineering contract and changelog |
 | `bmforge-constants` | Domain identifiers |
 | `bmforge-localization` | Runtime message keys and translations |
-| `bmforge-installation` | Install, upgrade, uninstall and decommission |
+| `bmforge-installation` | Native install, upgrade, uninstall and decommission |
 | `bmforge-credentials` | Credential ownership, delivery and rotation |
 | `bmforge-up-docs` | Scenario review, test design and release evidence |
 | `bmforge-checkpoint` | Simplify, clean up and verify work before release or after an iteration |
@@ -69,7 +79,7 @@ the dependency in the adoption plan and obtain approval before editing it.
 | `bmforge-git` | Application Git commits and managed-file publishing | |
 | `bmforge-dl` | Agent runs `dl start` and wraps commits, merges and releases through DevLog | |
 | `bmforge-github-pages` | Static documentation with bmtheme | |
-| `bmforge-containerization` | Image publication and separate resource provisioning | |
+| `bmforge-containerization` | Image publication, resource provisioning and deprovisioning | |
 | `bmforge-bmcyber` | Inactive application registration for HTTPS routes or journal protection | |
 | `bmforge-haproxy` | Gateway TLS and routing policy | |
 | `bmforge-keepalived` | Floating IP ownership and failover | |

@@ -15,8 +15,9 @@
 
 ## Analysis
 
-Describe the domain concepts, responsibilities and collaboration without
-choosing libraries. Identify shared rules and who owns the decision.
+Which [analysis classes](../../.agents/skills/bmforge-up-docs/references/usdp/analysis.md)
+explain this outcome? Describe the collaboration in domain language.
+Link a shared rule to the other goals that depend on it.
 
 ## Design
 

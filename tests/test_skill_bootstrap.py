@@ -2,6 +2,7 @@
 
 import json
 import os
+import posixpath
 from pathlib import Path
 import re
 import shutil
@@ -28,36 +29,60 @@ def git(repo, *args):
 
 class SkillCatalogueTests(unittest.TestCase):
     def test_usdp_links_resolve_inside_each_skill(self):
-        relative = "references/usdp.md"
         entry = ROOT / "skills/bmforge"
-        guide = (entry / relative).read_bytes()
-        text = guide.decode()
-        headings = re.findall(r"^#{1,4} (.+)$", text, re.M)
-        anchors = [heading.lower().replace(" ", "-") for heading in headings]
-        self.assertEqual(len(anchors), len(set(anchors)))
-        for topic in ("requirements", "analysis", "design", "implementation", "testing",
-                      "use-case-realization", "iteration", "architectural-baseline", "test-case"):
-            self.assertIn(topic, anchors)
-        # The portable guide can be read entirely inside a single file.
-        links = re.findall(r"\]\(([^)]+)\)", text)
-        for link in links:
-            self.assertTrue(link.startswith("#"), link)
-            self.assertIn(link[1:], anchors)
-        self.assertNotRegex(text, r"https?://|\{%|docs/references/")
+        root = "references/usdp.md"
+        guide = {path: data for path, data in module.installed_bundle(entry).items()
+                 if path == root or path.startswith("references/usdp/")}
+        anchors = {}
+        for path, data in guide.items():
+            if path.endswith(".md"):
+                text = data.decode()
+                self.assertNotRegex(text, r"https?://|\{%|docs/references/")
+                headings = re.findall(r"^#{1,4} (.+)$", text, re.M)
+                anchors[path] = {heading.lower().replace(" ", "-") for heading in headings}
+                self.assertEqual(len(anchors[path]), len(headings), path)
+
+        def resolve(source, link):
+            path, _, fragment = link.partition("#")
+            target = posixpath.normpath(posixpath.join(posixpath.dirname(source), path)) if path else source
+            self.assertIn(target, guide, (source, link))
+            if fragment:
+                self.assertIn(fragment, anchors[target], (source, link))
+            return target
+
+        # A reader can reach the whole guide from orientation, without the checkout.
+        pending, seen = [root], set()
+        while pending:
+            path = pending.pop()
+            if path in seen:
+                continue
+            seen.add(path)
+            if path.endswith(".md"):
+                for link in re.findall(r"\]\(([^)]+)\)", guide[path].decode()):
+                    pending.append(resolve(path, link))
+        self.assertEqual(seen, set(guide))
+        for topic in ("requirements", "analysis", "design", "implementation",
+                      "deployment", "testing", "evolution"):
+            self.assertIn(f"references/usdp/{topic}.md", seen)
+        self.assertIn("references/usdp/workflows.svg", seen)
+        self.assertIn("references/usdp/traces.svg", seen)
 
         for name in ("bmforge", *module.SKILLS):
             with self.subTest(skill=name):
                 files = module.installed_bundle(entry) if name == "bmforge" else module.bundle(ROOT, name)
-                self.assertEqual(files[relative], guide)
+                for path, data in guide.items():
+                    self.assertEqual(files[path], data, path)
                 for path, data in files.items():
                     if path.startswith("references/") and path.endswith(".md"):
                         self.assertNotIn(b"link pages/component-up-docs.md", data, path)
-                topics = re.findall(r"\]\(references/usdp\.md#([^)]+)\)", files["SKILL.md"].decode())
-                self.assertTrue(topics, name)
-                for topic in topics:
-                    self.assertIn(topic, anchors)
+                links = re.findall(r"\]\((references/usdp[^)]*)\)", files["SKILL.md"].decode())
+                self.assertIn(root, links)
+                for link in links:
+                    resolve("SKILL.md", link)
                 if name == "bmforge-up-docs":
                     self.assertNotRegex(files["references/specification.md"].decode(), r"https?://|\{%")
+                    for link in re.findall(r"\]\((usdp[^)]*)\)", files["references/example.md"].decode()):
+                        resolve("references/example.md", link)
 
     def test_selection_guide_and_packaged_skills_agree(self):
         guide = (ROOT / "skills/bmforge/SKILL.md").read_text()
@@ -96,7 +121,7 @@ class DatabaseBundleTests(unittest.TestCase):
         for component, version, asset in (
             ("db-server", "0.6.0", "DbMgr.py"),
             ("credentials", "0.2.0", "scripts/credentials.py"),
-            ("containerization", "0.3.0", "scripts/container_tool.py"),
+            ("containerization", "0.5.0", "scripts/container_tool.py"),
         ):
             name = "bmforge-" + component
             with self.subTest(skill=name):
@@ -416,13 +441,18 @@ class SkillBootstrapTests(unittest.TestCase):
         self.assertFalse((self.project / "docs").exists())
         skill = pins / "bmforge-db-server"
         guide = skill / "references/usdp.md"
-        self.assertIn("references/usdp.md#use-case-realization", (skill / "SKILL.md").read_text())
-        self.assertTrue(guide.is_file())
-        self.assertFalse(guide.is_symlink())
+        self.assertIn("references/usdp/analysis.md#use-case-realization", (skill / "SKILL.md").read_text())
+        self.assertIn("(usdp/analysis.md#use-case-realization)", guide.read_text())
+        topic = guide.parent / "usdp/analysis.md"
+        self.assertIn("## Use-case realization", topic.read_text())
+        self.assertIn("(../usdp.md)", topic.read_text())
+        for path in (guide, topic, guide.parent / "usdp/workflows.svg"):
+            self.assertTrue(path.is_file())
+            self.assertFalse(path.is_symlink())
         manager = self.project / module.MANAGER
         check = ("python3", "-B", manager, "verify", "--project", self.project)
         self.assertEqual(command(*check, cwd=self.project).returncode, 0)
-        guide.write_text("Edited copy")
+        topic.write_text("Edited copy")
         changed = command(*check, cwd=self.project)
         self.assertEqual(changed.returncode, 1)
         self.assertIn("LOCALLY MODIFIED bmforge-db-server", changed.stdout)
@@ -1179,14 +1209,14 @@ class SkillBootstrapTests(unittest.TestCase):
         self.assertEqual(local.read_bytes(), frozen)
 
     def test_default_skills_are_not_selectable_twice(self):
-        for name in module.BASE_SKILLS:
+        for name in set(module.BASE_SKILLS) - {"bmforge-installation"}:
             result = self.run_manager("init", "--components", name)
             self.assertEqual(result.returncode, 2)
             self.assertIn("Unknown component", result.stderr)
             self.assertFalse((self.project / ".agents").exists())
 
     def test_bootstrap_installs_configured_release_tooling(self):
-        result = self.bootstrap("")
+        result = self.bootstrap("bmforge-installation")
         self.assertIn("scripts/new-release.sh", result.stdout)
         self.assertIn("python -m pip install -r requirements.txt", result.stdout)
         self.assertEqual((self.project / "requirements.txt").read_text(), "bmuml==1.2.0\n")
@@ -1199,6 +1229,8 @@ class SkillBootstrapTests(unittest.TestCase):
         release = self.project / "scripts/new-release.sh"
         script = release.read_text()
         self.assertTrue(release.stat().st_mode & 0o111)
+        self.assertIn('readonly distribution="native"', script)
+        self.assertFalse((self.project / 'scripts/provision-container.sh').exists())
         self.assertIn('readonly project_name="AcmeApp"', script)
         self.assertIn('readonly version_file="acmeapp/constants/DAcmeApp.py"', script)
         self.assertNotIn("__PROJECT_", script)
@@ -1476,6 +1508,39 @@ class SkillBootstrapTests(unittest.TestCase):
         self.assertFalse((self.project / ".agents").exists())
         self.assertFalse((self.project / "_config.yml").exists())
 
+    def test_container_only_project_needs_no_native_installer(self):
+        self.bootstrap("bmforge-containerization")
+        pins = json.loads((self.project / module.LOCK).read_text())["skills"]
+        self.assertNotIn("bmforge-installation", pins)
+        self.assertIn("bmforge-credentials", pins)
+        self.assertIn("bmforge-containerization", pins)
+        for name in ("install.py", "install.sh", "upgrade.sh", "uninstall.sh", "provision.sh"):
+            self.assertFalse((self.project / "scripts" / name).exists())
+        release = (self.project / "scripts/new-release.sh").read_text()
+        self.assertIn('readonly distribution="container"', release)
+        recipe = json.loads((self.project / "container.json").read_text())
+        self.assertEqual(recipe["repository"], "acmeapp")
+        self.assertEqual(recipe["project"], "__OWNER__/acmeapp")
+        scenario = (self.project / "docs/up/components/containerization.md").read_text()
+        self.assertFalse((self.project / "docs/up/components/installation.md").exists())
+        for name in ("publish-container.sh", "provision-container.sh", "deprovision-container.sh"):
+            script = self.project / "scripts" / name
+            self.assertTrue(os.access(script, os.X_OK))
+            self.assertEqual(script.read_bytes(), (ROOT / "components/templates/containerization/scripts" / name).read_bytes())
+            self.assertIn("../../../scripts/" + name, scenario)
+        self.assertIn("deprovision-container.sh", (self.project / "AGENTS.md").read_text())
+        self.assertEqual(self.run_manager("verify").returncode, 0)
+
+    def test_combined_project_generates_both_lifecycles(self):
+        self.bootstrap("bmforge-installation,bmforge-containerization")
+        scripts = self.project / "scripts"
+        self.assertIn('readonly distribution="both"', (scripts / "new-release.sh").read_text())
+        for name in ("install.sh", "upgrade.sh", "uninstall.sh", "publish-container.sh",
+                     "provision-container.sh", "deprovision-container.sh", "credentials.sh"):
+            self.assertTrue(os.access(scripts / name, os.X_OK), name)
+        self.assertNotIn("container_tool", (scripts / "install.py").read_text())
+        self.assertNotIn("CONTAINER_RESOURCES", (scripts / "install.py").read_text())
+
     def test_containerization_attaches_alone_with_every_script_pinned(self):
         agents = self.project / "AGENTS.md"
         agents.write_text("Keep my workspace rules")
@@ -1483,7 +1548,7 @@ class SkillBootstrapTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         lock = json.loads((self.project / module.LOCK).read_text())
         self.assertEqual(set(lock["skills"]), {"bmforge-containerization"})
-        self.assertEqual(lock["skills"]["bmforge-containerization"]["spec_version"], "0.3.0")
+        self.assertEqual(lock["skills"]["bmforge-containerization"]["spec_version"], "0.5.0")
         self.assertEqual(agents.read_text(), "Keep my workspace rules")
         self.assertFalse((self.project / "scripts").exists())
         folder = self.project / ".agents/skills/bmforge-containerization"
@@ -1491,7 +1556,7 @@ class SkillBootstrapTests(unittest.TestCase):
             self.assertEqual((folder / destination).read_bytes(), (ROOT / original).read_bytes())
         self.assertEqual(self.run_manager("verify").returncode, 0)
         self.assertFalse((folder / "assets/scripts/remove.sh").exists())
-        (folder / "assets/scripts/provision.sh").write_text("drift")
+        (folder / "assets/scripts/provision-container.sh").write_text("drift")
         self.assertEqual(self.run_manager("verify").returncode, 1)
 
     def test_containerization_add_and_check_leave_recipe_unchanged(self):
@@ -1559,7 +1624,9 @@ class SkillBootstrapTests(unittest.TestCase):
         self.bootstrap("")
         docs = self.project / "docs/up"
         skill = self.project / ".agents/skills/bmforge-up-docs"
-        self.assertIn("docs/up/README.md", (self.project / "AGENTS.md").read_text())
+        instructions = (self.project / "AGENTS.md").read_text()
+        self.assertIn("docs/up/README.md", instructions)
+        self.assertLess(instructions.index("## Use the process"), instructions.index("manage.py check"))
         self.assertIn("bmforge-up-docs", (ROOT / "skills/bmforge-project/SKILL.md").read_text())
         for path in ("assets/scenario.md", "references/example.md"):
             diagrams = re.findall(r"^```json bmuml\n(.*?)\n```$", (skill / path).read_text(), re.M | re.S)
@@ -1570,7 +1637,7 @@ class SkillBootstrapTests(unittest.TestCase):
             accepted, refused = fragment["operands"]
             self.assertNotEqual(accepted["guard"], refused["guard"])
             self.assertNotEqual(accepted["messageIds"], refused["messageIds"])
-        for path in ("SKILL.md", "references/specification.md", "references/usdp.md"):
+        for path in ("SKILL.md", "references/specification.md", "references/usdp/design.md"):
             self.assertIn("bmuml==1.2.0", (skill / path).read_text())
         self.assertIn("inferred", (skill / "SKILL.md").read_text())
         self.assertIn("UC-07", (skill / "references/example.md").read_text())
@@ -1680,7 +1747,7 @@ class SkillBootstrapTests(unittest.TestCase):
 
     def test_full_catalog_installable(self):
         selection = ",".join(k for k in module.SKILLS if k not in module.BASE_SKILLS)
-        self.bootstrap(selection)
+        self.bootstrap("bmforge-installation," + selection)
         self.assertEqual(set(json.loads((self.project / module.LOCK).read_text())["skills"]),
                          set(module.SKILLS))
         self.assertEqual(self.run_manager("check").returncode, 0)

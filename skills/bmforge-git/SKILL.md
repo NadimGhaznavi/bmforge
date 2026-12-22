@@ -5,7 +5,8 @@ description: Add BMForge's approved Python Git interface with exactly two operat
 
 # Git component
 
-Define the [postconditions](references/usdp.md#conditions) for local and remote state if publication fails.
+Apply [our Unified Process](references/usdp.md).
+Define the [postconditions](references/usdp/requirements.md#conditions) for local and remote state if publication fails.
 
 Read `references/specification.md` and `references/engineering-contract.md` first. Copy `assets/Git.py` into the consuming application's own interface package and adapt only application configuration.
 

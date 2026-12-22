@@ -1,4 +1,4 @@
-"""Launch BMForge's first, use-case-only desktop increment."""
+"""Launch the BMForge browser or open a BMSMTP workspace."""
 
 import argparse
 import logging
@@ -21,14 +21,19 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--config", type=Path,
                         default=Path(DBMForge.BASE_DIR) / "conf/bmforge.json")
+    parser.add_argument("--project", type=Path, help="Open a BMSMTP checkout in the relay workspace")
     parser.add_argument("--language", default="en")
     parser.add_argument("--check", action="store_true",
-                        help="Read the configured project view without opening a window")
+                        help="Read the selected model without opening a window")
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO)
     localizer = Localizer(DDesktop.LOCALES_DIR)
     language = localizer.select(explicit=args.language)
     try:
+        if args.project is not None:
+            from bmforge.interface.RelayProject import RelayProject
+            from bmforge.interface.RelayWindow import launch
+            return launch(RelayProject(args.project), language, args.check)
         configuration = Configuration(args.config)
         with DbMgr(**configuration.database) as database:
             view = UseCaseDb(database).load(DDesktop.PROJECT_ID)

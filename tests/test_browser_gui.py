@@ -153,12 +153,14 @@ class BrowserGuiTests(unittest.TestCase):
         self.open_page(replace(sample_view(), use_cases=()))
         package = manager.bundle(ROOT, 'bmforge-up-docs')
         examples = {
-            'references/usdp.md': ['sequence', 'activity'],
+            'references/usdp/design.md': ['sequence'],
+            'references/usdp/testing.md': ['activity'],
             'references/example.md': ['sequence'],
             'assets/scenario.md': ['sequence'],
-            'docs/up/SK-01.md': ['sequence'],
+            'docs/up/SK-01.md': ['sequence'] * 2,
             'docs/up/SK-02.md': ['sequence'] * 2,
             'docs/up/SK-05.md': ['sequence'],
+            'docs/up/UC-002.md': ['sequence'],
             'docs/up/UP-01.md': ['sequence'] * 2,
             'docs/up/testing.md': ['sequence'] * 3,
             'pages/bmforge-browser.md': ['sequence'],

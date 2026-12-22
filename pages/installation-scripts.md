@@ -6,7 +6,7 @@ language_name: English
 translation_key: bmforge-installation-scripts
 ---
 
-Every project provides executable `scripts/install.sh`, `scripts/upgrade.sh`, and `scripts/uninstall.sh`. The Codex greenfield bootstrap already copies the existing templates plus `scripts/install.py` and `scripts/new-release.sh`; deployment is deliberately disabled (`DEPLOYMENT_READY = False`) until the app's installation contract is implemented. For manual projects, establish these entry points during setup.
+Every native distribution provides executable `scripts/install.sh`, `scripts/upgrade.sh`, and `scripts/uninstall.sh`. The Codex greenfield bootstrap already copies the existing templates plus `scripts/install.py` and `scripts/new-release.sh`; deployment is deliberately disabled (`DEPLOYMENT_READY = False`) until the app's installation contract is implemented. For manual projects, establish these entry points during setup.
 
 ## Define the Lifecycle
 
@@ -101,7 +101,7 @@ The baseline records ownership in `.installation-manifest.json` and the last suc
 
 ## Connect Releases and Verify
 
-Release publication and host deployment are separate processes. Run installation or upgrades from the intended release checkout. The release script checks that the three lifecycle entry points are executable, have valid shell syntax, and are committed; it does not run them or certify their project-specific behavior.
+Release publication and host deployment are separate processes. Run installation or upgrades from the intended release checkout. The release script checks that the selected distribution’s entry points are executable, have valid shell syntax, and are committed; it does not run them or certify their project-specific behavior.
 
 For installed running services, use their existing [application health check]({{ site.baseurl }}{% link pages/health-checks.md %}) when verifying startup or restart. A healthy process or listening port alone does not certify required application dependencies. Do not add a second probe service.
 

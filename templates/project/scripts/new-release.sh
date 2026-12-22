@@ -18,6 +18,7 @@ readonly python_command="python3"
 readonly dependency_rules=""
 readonly deployment_config=""
 readonly cmdb_checker="scripts/check-cmdb.py"
+readonly distribution="native"  # native, container or both
 
 cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.."
 
@@ -294,7 +295,15 @@ preflight_local() {
         git show-ref --verify --quiet "refs/heads/${branch}" || fail "Missing local ${branch} branch."
     done
     local lifecycle_script
-    local lifecycle_scripts=(scripts/install.sh scripts/upgrade.sh scripts/uninstall.sh)
+    local native=(scripts/install.sh scripts/upgrade.sh scripts/uninstall.sh)
+    local container=(scripts/publish-container.sh scripts/provision-container.sh scripts/deprovision-container.sh)
+    local lifecycle_scripts
+    case "${distribution}" in
+        native) lifecycle_scripts=("${native[@]}") ;;
+        container) lifecycle_scripts=("${container[@]}") ;;
+        both) lifecycle_scripts=("${native[@]}" "${container[@]}") ;;
+        *) fail "Expected distribution to be native, container or both." ;;
+    esac
     for lifecycle_script in "${lifecycle_scripts[@]}"; do
         [[ -x ${lifecycle_script} ]] || fail "Missing executable ${lifecycle_script}."
         bash -n "${lifecycle_script}" || fail "Invalid shell syntax in ${lifecycle_script}."

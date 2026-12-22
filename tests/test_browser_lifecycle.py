@@ -50,6 +50,13 @@ class BrowserLifecycleTests(unittest.TestCase):
                 self.assertTrue(command.is_symlink())
                 self.assertEqual(command.readlink(), destination / 'scripts/bmforge')
                 self.assertTrue(os.access(command, os.X_OK))
+                relay = root / "synthetic relay"
+                (relay / "relay").mkdir(parents=True)
+                for name in ("session", "stunnel.conf"):
+                    (relay / "relay" / name).write_text("fixture")
+                result = subprocess.run([command, "--project", relay, "--check"], check=True,
+                                        capture_output=True, text=True)
+                self.assertIn("5 relay scenarios", result.stdout)
                 operation.apply('install')
                 installed_vendor = destination / 'bmforge/ui/vendor'
                 self.assertTrue((installed_vendor / 'mermaid.min.js').is_file())

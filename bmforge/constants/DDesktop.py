@@ -12,3 +12,6 @@ class DDesktop:
     WINDOW_WIDTH: Final[int] = 1280
     WINDOW_HEIGHT: Final[int] = 900
     REQUIRED_ASSETS: Final[tuple[str, ...]] = ("index.html", "style.css", "app.js")
+    VIEWS = ("use", "analysis", "design", "implementation")
+    EDITOR_LIMIT = 1024 * 1024
+    CHAT_TIMEOUT_MS = 180000

@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1536 1024" xml:lang="en">
+  <title>Workflows across iterations</title>
+  <desc>In one possible project the highlighted elaboration iteration involves all five workflows. The bands show changing emphasis, without prescribing a schedule.</desc>
+  <text x="46" y="221" class="accent">PHASES</text>
+  <g text-anchor="middle">
+    <text x="435" y="221">Inception</text>
+    <text x="705" y="221">Elaboration</text>
+    <text x="1055" y="221">Construction</text>
+    <text x="1365" y="221">Transition</text>
+  </g>
+  <path class="divider" d="M310 242H1480 M560 245V745 M850 245V745 M1260 245V745"/>
+  <rect x="704" y="253" width="134" height="547" rx="19" class="internal"/>
+  <g class="accent">
+    <path d="M310 326C390 325 398 270 480 270S592 305 654 300S752 313 850 315S967 297 1004 312S1185 323 1280 317S1382 322 1480 326Z"/>
+    <path d="M310 423C445 421 469 400 524 398S627 353 683 365S758 387 831 391S912 406 988 399S1070 420 1170 414S1283 422 1350 413L1480 423Z"/>
+    <path d="M310 520C435 517 517 508 575 498S692 434 785 458S882 489 954 486S1060 509 1132 502S1330 515 1480 520Z"/>
+    <path d="M310 617C450 617 570 612 650 600S752 597 809 580S919 547 970 552S1038 543 1092 554S1174 547 1236 575S1353 604 1480 617Z"/>
+    <path d="M310 714C420 714 475 701 535 704S642 708 706 695S783 690 859 699S977 677 1038 683S1133 664 1187 655S1250 644 1320 669S1415 690 1480 714Z"/>
+  </g>
+  <g class="label">
+    <text x="46" y="315">Requirements</text>
+    <text x="46" y="412">Analysis</text>
+    <text x="46" y="509">Design</text>
+    <text x="46" y="606">Implementation</text>
+    <text x="46" y="703">Test</text>
+  </g>
+  <text x="46" y="778" class="accent">ITERATIONS</text>
+  <g text-anchor="middle">
+    <text x="435" y="778">1</text>
+    <text x="630" y="778">2</text>
+    <text x="771" y="778" class="accent">3</text>
+    <text x="915" y="778">4</text>
+    <text x="1055" y="778">5</text>
+    <text x="1190" y="778">6</text>
+    <text x="1365" y="778">7</text>
+  </g>
+</svg>
