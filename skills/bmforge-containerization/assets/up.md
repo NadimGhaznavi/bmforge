@@ -20,11 +20,11 @@ Use the project recipe and publisher. Verify the digest and receipt before recor
 
 **Pinned references only** — [`container_tool.py`](../../../.agents/skills/bmforge-containerization/assets/scripts/container_tool.py) · [`container.md`](../../../.agents/skills/bmforge-containerization/assets/docs/container.md)
 
-For MariaDB, match both manifests and grant access to one schema from each approved source.
+For a stateless container, set both `config` and `database` to `null` in `container.json`. For MariaDB, match both manifests and grant access to one schema from each approved source.
 
 ## Acceptance
 
-Exercise publication with fixtures. Simulate recorder failure and confirm a repeat verifies the receipt without rebuilding. Check TLS, grants and revocation for every declared source before schema removal.
+Exercise publication with fixtures. Simulate recorder failure and confirm a repeat verifies the receipt without rebuilding. For a stateless container, verify that provisioning leaves the filesystem untouched. For MariaDB, check TLS, grants and revocation for every declared source before schema removal.
 
 **Evidence** — Not run. Link tests and record the revision and observed results.
 

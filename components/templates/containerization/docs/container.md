@@ -26,7 +26,11 @@ with the original publication evidence. Report failures without secrets.
 ## Resource troubleshooting
 
 Run `scripts/install.sh --check` or `scripts/uninstall.sh --check` as the
-resource owner. For a database, supply `--dba-file` with the private MariaDB
+resource owner. If `config` and `database` are both `null` in `container.json`,
+expect no persistent resources. Check credential delivery with
+`scripts/upgrade.sh --check`. An empty config object selects storage.
+
+For a database, supply `--dba-file` with the private MariaDB
 client options file. Verify the `ssl-ca` path, TLS 1.3 and certificate
 identity for the cluster DNS name. Check that `account_hosts` in both
 manifests matches the approved sources visible to MariaDB. Verify each

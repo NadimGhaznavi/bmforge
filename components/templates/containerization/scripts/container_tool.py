@@ -11,7 +11,7 @@ import subprocess
 import sys
 import tempfile
 
-BMFORGE_COMPONENT = {"id": "bmforge.containerization", "spec_version": "0.3.0"}
+BMFORGE_COMPONENT = {"id": "bmforge.containerization", "spec_version": "0.4.0"}
 ROOT = Path(__file__).resolve().parent.parent
 REGISTRY = "registry.lab.osoyalce.com"
 RUNBOOK = "docs/container.md"
@@ -68,8 +68,11 @@ def recipe(root):
     for key in ("test", "smoke"):
         require(isinstance(cfg[key], list) and cfg[key] and
                 all(isinstance(x, str) and x for x in cfg[key]), f"Invalid {key} argument list")
-    require(isinstance(cfg["config"], dict), "Expected a non-secret config object")
     db = cfg["database"]
+    if cfg["config"] is None:
+        require(db is None, "A stateless container requires database: null")
+    else:
+        require(isinstance(cfg["config"], dict), "Expected a non-secret config object or null")
     if db is not None:
         require(set(db) == {"name", "host", "account_hosts"} and
                 re.fullmatch(r"[a-z][a-z0-9]{0,62}", db["name"]) and
@@ -212,6 +215,13 @@ def database_plan(db, dba, identity, remove, creating_login=False):
 def resources(cfg, action, dba_file, *, check, creating_login=False):
     remove = action == "uninstall"
     repo, db = cfg["repository"], cfg["database"]
+    require(not dba_file or db, "Unexpected --dba-file without a database")
+    if cfg["config"] is None:
+        # The installer previews every operation. Standalone provision runs once.
+        if check or action == "provision":
+            print("No persistent container resources")
+        return
+
     root = Path.home() / ".local/share/bmcontainers" / repo
     identity = json.dumps([cfg["project"], repo, db], sort_keys=True)
     marker = root / ".bmforge-owner"
@@ -219,7 +229,6 @@ def resources(cfg, action, dba_file, *, check, creating_login=False):
     settings = conf / f"{repo}.json"
     require(root.resolve() == root and not root.is_symlink(), "Refusing redirected resource path")
     if dba_file:
-        require(db, "Unexpected --dba-file for a filesystem-only project")
         require(not dba_file.absolute().is_relative_to(root)
                 and not dba_file.resolve().is_relative_to(root),
                 "Credentials must live outside the provisioned tree")

@@ -16,11 +16,11 @@ The operator selects a role. Installation checks prerequisites, applies owned re
 
 ## Design
 
-Use the project lifecycle scripts and installation manifest. Preserve credentials on ordinary removal and require confirmation for decommissioning.
+Use the project lifecycle scripts. A native install records its installation manifest. A stateless container manages only credential deliveries on the provisioner. Preserve credentials on ordinary removal and require confirmation for decommissioning.
 
 ## Acceptance
 
-In a disposable installation, verify the recorded version, force an upgrade failure and verify the previous record. Check removal and credential retention separately.
+For a native install, force an upgrade failure and verify the previous version record. For a stateless container, verify that upgrade detects a missing delivery without creating a resource tree. Check removal and credential retention separately.
 
 For a Python application, verify the deployed interpreter imports the
 project's pinned BMUml package when the development checkout is unavailable.

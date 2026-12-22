@@ -671,6 +671,20 @@ checks = [
   "test_containerization.ContainerizationTests.test_failed_schema_cleanup_never_revokes_credentials",
 ]
 
+[cases.TC-CON-05]
+goal = "bmforge.containerization"
+level = "integration"
+given = "A container declares null config and database and receives an externally issued credential."
+expect = "Only the delivery changes. Upgrade detects drift, uninstall retains it and confirmed decommission removes it. Files and the issuer's vault survive. A conflicting database declaration fails before provisioning."
+via = ["stateless-container"]
+
+[procedures.stateless-container]
+steps = "Run the project wrappers with substitute vault and cluster commands. Inspect the Secret, issuer, resource path and provider calls."
+checks = [
+  "test_containerization.ContainerizationTests.test_stateless_container_manages_only_credential_delivery",
+  "test_containerization.ContainerizationTests.test_stateless_container_leaves_existing_files_alone_and_refuses_database",
+]
+
 [cases.TC-CRED-01]
 goal = "bmforge.credentials"
 level = "integration"

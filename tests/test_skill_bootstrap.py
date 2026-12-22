@@ -96,7 +96,7 @@ class DatabaseBundleTests(unittest.TestCase):
         for component, version, asset in (
             ("db-server", "0.6.0", "DbMgr.py"),
             ("credentials", "0.2.0", "scripts/credentials.py"),
-            ("containerization", "0.3.0", "scripts/container_tool.py"),
+            ("containerization", "0.4.0", "scripts/container_tool.py"),
         ):
             name = "bmforge-" + component
             with self.subTest(skill=name):
@@ -1483,7 +1483,7 @@ class SkillBootstrapTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         lock = json.loads((self.project / module.LOCK).read_text())
         self.assertEqual(set(lock["skills"]), {"bmforge-containerization"})
-        self.assertEqual(lock["skills"]["bmforge-containerization"]["spec_version"], "0.3.0")
+        self.assertEqual(lock["skills"]["bmforge-containerization"]["spec_version"], "0.4.0")
         self.assertEqual(agents.read_text(), "Keep my workspace rules")
         self.assertFalse((self.project / "scripts").exists())
         folder = self.project / ".agents/skills/bmforge-containerization"

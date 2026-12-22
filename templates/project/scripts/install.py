@@ -11,12 +11,12 @@ import subprocess
 import tempfile
 
 
-BMFORGE_COMPONENT = {"id": "bmforge.installation", "spec_version": "0.3.0"}
+BMFORGE_COMPONENT = {"id": "bmforge.installation", "spec_version": "0.4.0"}
 
 PROJECT_NAME = "__PROJECT_NAME__"
 # Turn this on only after implementing the project's full deployment contract.
 DEPLOYMENT_READY = False
-# Select this profile only for a container resource owner. No workload control.
+# Use the container helper even when the only work is credential delivery.
 CONTAINER_RESOURCES = False
 # Exclusive application trees under BASE_DIR, separate from copied source.
 STATE_DIRS = ("conf", "data")

@@ -4,7 +4,7 @@ lang: en
 locale: en-US
 language_name: English
 component_id: "bmforge.containerization"
-spec_version: "0.3.0"
+spec_version: "0.4.0"
 spec_status: "draft"
 translation_key: bmforge-component-containerization
 ---
@@ -80,12 +80,26 @@ tags, missing evidence or changed inputs manually. Never overwrite a tag.
 
 ## Install and uninstall
 
-Run independently on the Linux host as the resource owner. The resource
-directory is `~/.local/share/bmcontainers/REPOSITORY/`. It holds a private
-`data/` directory, initial `conf/REPOSITORY.json` and an ownership marker.
-Provisioning preserves existing settings and data. External credentials
-remain in their original private stores. Never place credentials in this
-tree or the recipe.
+Run independently on the Linux host as the resource owner. Declare the
+resources the application owns in `container.json`.
+
+| `config` | `database` | Persistent resources |
+| --- | --- | --- |
+| `null` | `null` | None. The installer handles credentials only. |
+| JSON object, including `{}` | `null` | Private filesystem tree |
+| JSON object, including `{}` | Database declaration | Private filesystem tree and dedicated schema |
+
+For a stateless container, `scripts/provision.sh` reports that there are
+no persistent resources. The helper leaves any existing tree untouched.
+Use the lifecycle commands below for credential delivery. Install provisions
+credentials, upgrade verifies them and ordinary uninstall retains them.
+Only confirmed decommission retires owned credentials. External issuers
+keep their originals.
+
+For a filesystem tree, `~/.local/share/bmcontainers/REPOSITORY/` holds
+a private `data/` directory, initial `conf/REPOSITORY.json` and an ownership
+marker. Provisioning preserves existing settings and data. Never place
+credentials in this tree or the recipe.
 
 ```sh
 scripts/install.sh --check
@@ -95,8 +109,7 @@ scripts/uninstall.sh --check
 scripts/uninstall.sh --decommission --check
 ```
 
-Set `database` to `null` for a filesystem-only project. For a dedicated
-MariaDB schema, replace that value with an object like this one.
+For a dedicated MariaDB schema, set `database` to an object like this one.
 
 ```json
 {
@@ -176,3 +189,6 @@ Ask before extending the inventory.
    insecure connections before mutation. Test two sources, one schema, both
    grants, and revocation of both before the single schema drop. Check
    TLS 1.3 and CA and hostname enforcement with a disposable server.
+7. With both fields null, verify the credential lifecycle without creating
+   or removing a tree. Reject a database declaration with null `config`
+   and refuse `--dba-file` without a database before changing anything.

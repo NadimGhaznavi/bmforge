@@ -9,6 +9,19 @@ permalink: /decisions/
 
 # BMForge decision record
 
+## 2026-12-22 — Allow stateless container installations
+
+BMForge's container helper always created a private resource tree.
+The BMSMTP relay needs only credential delivery on the provisioner.
+The architect approved credential-only installation.
+In [Containerization 0.4.0](pages/component-containerization.md)
+and [Installation 0.4.0](pages/component-installation.md), both `config`
+and `database` set to `null` mean no persistent resources. An empty object
+still requests a tree so an operator can start with empty settings.
+The same wrappers manage credentials. Image publication and workload
+rollout stay separate. [SK-01](docs/up/SK-01.md#stateless-containers)
+records the checks.
+
 ## 2026-12-21 — Standardize new Pages sites on bmtheme
 
 The architect extended BMForge’s site choice to the

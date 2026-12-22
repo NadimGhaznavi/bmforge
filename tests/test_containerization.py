@@ -276,6 +276,54 @@ class ContainerizationTests(unittest.TestCase):
         self.assertNotIn("podman push", self.log())
         self.assertNotIn("record-publication", self.log())
 
+    def test_stateless_container_manages_only_credential_delivery(self):
+        self.cfg["config"] = None
+        self.config.write_text(json.dumps(self.cfg))
+        self.declare({"token": {"type": "external", "vault": "issued-token", "namespace": "tools"}})
+        vault = self.home / "issued-token"
+        vault.write_text("private-sentinel")
+        (self.home / "issued-token.desc").write_text("issuer")
+        secret = self.home / "secret"
+
+        self.invoke("provision", "--check")
+        self.invoke("provision")
+        self.assertEqual(self.log(), "")
+        preview = self.invoke("install", "--check")
+        self.assertIn("No persistent container resources", preview.stdout)
+        self.assertFalse(secret.exists())
+        self.invoke("install")
+        delivered = secret.read_bytes()
+        self.assertFalse(self.state.exists())
+        self.invoke("upgrade")
+        vault.write_text("changed")
+        failure = self.invoke("upgrade", success=False)
+        self.assertIn("Missing or inconsistent delivery", failure.stderr)
+        self.assertEqual(secret.read_bytes(), delivered)
+
+        self.invoke("uninstall")
+        self.invoke("uninstall", "--decommission", "--check")
+        self.invoke("uninstall", "--decommission", answer="no\n", success=False)
+        self.assertEqual(secret.read_bytes(), delivered)
+        self.invoke("uninstall", "--decommission", answer="example\n")
+        self.assertFalse(secret.exists())
+        self.assertEqual(vault.read_text(), "changed")
+        self.assertFalse(self.state.parent.exists())
+        self.assertNotIn("mariadb", self.log())
+
+    def test_stateless_container_leaves_existing_files_alone_and_refuses_database(self):
+        self.cfg["config"] = None
+        self.config.write_text(json.dumps(self.cfg))
+        self.state.mkdir(parents=True)
+        unrelated = self.state / "unrelated"
+        unrelated.write_text("keep")
+        self.invoke("uninstall")
+        self.assertEqual(unrelated.read_text(), "keep")
+        self.assertIn("--dba-file", self.invoke("provision", "--dba-file", self.dba, success=False).stderr)
+        args = self.database()
+        failure = self.invoke("install", *args, success=False)
+        self.assertIn("database", failure.stderr)
+        self.assertEqual(self.log(), "")
+
     def test_database_and_files_round_trip(self):
         args = self.database()
         self.invoke("provision", "--check", *args)

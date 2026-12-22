@@ -40,6 +40,7 @@ When implementing the application, choose the topology from its actual requireme
 | Library/CLI only | `install.sh`, `upgrade.sh`, `uninstall.sh` | Version and ownership metadata, installed library/CLI, no fabricated service |
 | Single-machine server | The same three | Version metadata, application, selected services/DB integrations |
 | Client + server on different machines | The three plus optional `install-server.sh` | Client-only install records the client role/endpoint; server install owns server dependencies, services and any required local CLI |
+| Container | The same three standard scripts | Credentials and any declared tree or database. Stateless containers need no application directory on the provisioner. Workload rollout is separate. |
 
 For a split client/server application, DevLog provides a [frozen source reference]({{ site.baseurl }}{% link pages/component-installation.md %}): `scripts/install.sh -server HOST` installs **only** the client; `scripts/install-server.sh` installs the server; and `upgrade.sh` reads `conf/installation.json` to preserve the role. Do not infer a server role from the presence of an HTTP or ZeroMQ component.
 

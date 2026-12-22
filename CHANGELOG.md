@@ -9,6 +9,19 @@ permalink: /CHANGELOG/
 
 ## [Unreleased]
 
+### Summary
+
+Stateless containers can now use the standard installation scripts for
+credential delivery without creating unused storage on the provisioner.
+
+### Changed
+
+- Updated Containerization and Installation to 0.4.0. Set both `config`
+  and `database` to `null` in `container.json` to skip persistent resources.
+  An empty config object still requests a filesystem tree.
+- Updated the bundled guidance, scenario starters and tests to cover
+  delivery, upgrade failure, credential retention and confirmed removal.
+
 ## [0.35.0] - 2026-12-21 @ 05:27
 
 ### Summary

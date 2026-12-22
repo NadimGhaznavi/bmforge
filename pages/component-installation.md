@@ -4,7 +4,7 @@ lang: en
 locale: en-US
 language_name: English
 component_id: "bmforge.installation"
-spec_version: "0.3.0"
+spec_version: "0.4.0"
 spec_status: "draft"
 translation_key: bmforge-component-installation
 ---
@@ -121,21 +121,25 @@ mounts before recursive cleanup. Implement and test any additional resources
 owned by the actual application, including service units and dedicated
 schemas, before enabling deployment.
 
-For a [container resource owner]({{ site.baseurl }}{% link pages/component-containerization.md %}),
-set `CONTAINER_RESOURCES = True` and use the same wrappers. The container
-helper manages the private tree and optional dedicated schema under the
-resource owner's identity. The workload and its versioned image are deployed
-separately. Do not install a second native application on the provisioner.
+For [containers]({{ site.baseurl }}{% link pages/component-containerization.md %}),
+set `CONTAINER_RESOURCES = True` and use the same wrappers. With both
+`config` and `database` set to `null` in `container.json`, the installer
+handles credentials alone. Install provisions deliveries, upgrade verifies
+them and uninstall retains them unless the operator confirms decommission.
+No resource directory or installed version marker is required on the
+provisioner. An object in `config` selects the private tree and optional
+dedicated schema. Deploy the workload and its versioned image separately.
+Do not install a second native application on the provisioner.
 Never put cleanup into publication or implement another removal command.
 
 ## Application-build workflow
 
 1. **At bootstrap**, include `templates/project/requirements.txt` with the canonical release/lifecycle templates and this pinned skill. Verify the generated pin and deployed import list. Attachment preserves existing dependency files and reports the required package for owner-approved adoption. Keep `DEPLOYMENT_READY = False`; never execute an installer, create `/opt/prod` directories or modify the host while merely preparing a repository.
-2. **When application requirements are known**, decide installation topology: single-role, library/CLI-only or client/server. Use the original `scripts/install.py` for simple file deployments. Where explicitly needed, adapt DevLog's role-aware Python `deploy.py` pattern and tiny shell wrappers, not its product-specific commands or credentials.
+2. **When application requirements are known**, decide installation topology: single-role, library/CLI-only, client/server or container. Use the original `scripts/install.py` for simple file deployments. Where explicitly needed, adapt DevLog's role-aware Python `deploy.py` pattern and tiny shell wrappers, not its product-specific commands or credentials.
 3. Configure the application-owned payload, `BASE_DIR`, role marker if applicable, dependency groups and the state paths owned exclusively by the application. Only then enable readiness and implement **all three** lifecycle operations and any selected `install-server.sh`.
 4. Add tests for each role and each operation in disposable directories. Simulate failure after staging and before readiness, and check the marker/version and rollback boundary. For any real systemd/database changes, test in an explicitly disposable environment.
 5. Before the **first release**, verify that deployment is truly enabled, source files are committed, all mandatory entry points are executable, `--help` works without privilege, and normal install/upgrade/uninstall plus `--check` semantics are tested. `new-release.sh` only checks some preflight mechanics: its success does **not** prove the installer was implemented.
-6. Apply the literal `BMFORGE_COMPONENT = {"id": "bmforge.installation", "spec_version": "0.3.0"}` marker in the owning installation Python module. A marker alone does not certify readiness.
+6. Apply the literal `BMFORGE_COMPONENT = {"id": "bmforge.installation", "spec_version": "0.4.0"}` marker in the owning installation Python module. A marker alone does not certify readiness.
 
 ## Frozen reference examples
 
@@ -156,6 +160,10 @@ Never put cleanup into publication or implement another removal command.
 8. Installation metadata and `pyproject.toml` package version (when present) match the literal `D<Name>.VERSION`. The standard `new-release.sh` updates both together and rejects drift before merging. Successful installation markers never claim an uninstalled or failed version.
 9. Python applications must use `<BASE_DIR>/.venv/bin/python` for **every** service, client, Fail2ban and health entry point, with no runtime references to `/opt/dev`. Verify package isolation, failure handling, manifest ownership and operation with the checkout unavailable.
 10. No alternate installer framework, direct app-to-app imports or new dependencies were introduced without explicit approval. Tested installation and release processes remain separate.
+11. For a stateless container, preview and run the lifecycle without a
+    resource tree. Verify that a mismatched delivery stops upgrade without
+    replacing it. Confirmed decommission removes the owned delivery and
+    preserves the issuer's vault.
 
 ---
 

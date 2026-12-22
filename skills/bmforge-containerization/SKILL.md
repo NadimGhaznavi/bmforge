@@ -7,7 +7,7 @@ description: Prepare a release image for BMConHub using Podman, standard scripts
 
 Use the [deployment view](references/usdp.md#deployment) to distinguish a published image from a running workload.
 
-Read `references/specification.md` (bmforge.containerization 0.3.0),
+Read `references/specification.md` (bmforge.containerization 0.4.0),
 `references/engineering-contract.md` and the project's own instructions.
 Treat the bundled assets as the pinned implementation. Skill installation
 never authorizes publication, provisioning, removal or application edits.
@@ -22,8 +22,12 @@ never authorizes publication, provisioning, removal or application edits.
    Python helper beside them. Copy `assets/container.json` to the project
    root and `assets/docs/container.md` to `docs/container.md`. Customize only
    the recipe, runbook and application build inputs. Use the existing
-   installation wrappers with `CONTAINER_RESOURCES = True` and declare the
-   same `name`, `host` and nonempty `account_hosts` set in `credentials.json`.
+   installation wrappers with `CONTAINER_RESOURCES = True`. For a stateless
+   container, set both `config` and `database` to `null` in `container.json`.
+   A config object, even `{}`, selects a private resource tree.
+
+   For a dedicated database, declare the same `name`, `host` and nonempty
+   `account_hosts` set in `credentials.json`.
    Use `db.lab.osoyalce.com:3306` in the lab. Verify TLS 1.3, CA and hostname
    for DBA and application connections. Mount the CA read-only. Test all
    grants and revocations against one owned schema. Adopt the installation and credentials
