@@ -5,7 +5,8 @@ description: Build multilingual application UX from the first release using stab
 
 # Application localization
 
-Identify the [actor](references/usdp.md#actor) who reads each message and the machine values that must remain stable.
+Apply [our Unified Process](references/usdp.md).
+Identify the [actor](references/usdp/requirements.md#actor) who reads each message and the machine values that must remain stable.
 
 Read `references/specification.md` and `references/engineering-contract.md`, plus `bmforge-constants` for stable keys. This skill is part of the **greenfield baseline**, even if only English is initially published. Runtime application localization is distinct from BMForge's Jekyll documentation translation process.
 

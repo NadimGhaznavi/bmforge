@@ -1,4 +1,4 @@
-"""Write the two homepage diagrams without the frame supplied by bmtheme."""
+"""Write compact homepage and offline guide illustrations without repeated artwork."""
 
 from pathlib import Path
 import runpy
@@ -12,8 +12,7 @@ SVG = "{http://www.w3.org/2000/svg}"
 
 def render(destination):
     compose = runpy.run_path(ROOT / ".agents/skills/bmforge-graphics/scripts/compose.py")["compose"]
-    for lang in ("en", "uk"):
-        name = f"project-skills.{lang}.svg"
+    for name in ("project-skills.en.svg", "project-skills.uk.svg", "workflows.svg", "traces.svg"):
         source = ROOT / "diagrams" / name
         drawing = ET.fromstring(compose(source, "BMForge", ROOT / "pages/images/bmforge.png"))
         for node in list(drawing):

@@ -6,7 +6,7 @@ language_name: English
 translation_key: bmforge-installation-scripts
 ---
 
-Every project provides executable `scripts/install.sh`, `scripts/upgrade.sh`, and `scripts/uninstall.sh`. The Codex greenfield bootstrap already copies the existing templates plus `scripts/install.py` and `scripts/new-release.sh`; deployment is deliberately disabled (`DEPLOYMENT_READY = False`) until the app's installation contract is implemented. For manual projects, establish these entry points during setup.
+Every native distribution provides executable `scripts/install.sh`, `scripts/upgrade.sh`, and `scripts/uninstall.sh`. The Codex greenfield bootstrap already copies the existing templates plus `scripts/install.py` and `scripts/new-release.sh`; deployment is deliberately disabled (`DEPLOYMENT_READY = False`) until the app's installation contract is implemented. For manual projects, establish these entry points during setup.
 
 ## Define the Lifecycle
 
@@ -40,7 +40,6 @@ When implementing the application, choose the topology from its actual requireme
 | Library/CLI only | `install.sh`, `upgrade.sh`, `uninstall.sh` | Version and ownership metadata, installed library/CLI, no fabricated service |
 | Single-machine server | The same three | Version metadata, application, selected services/DB integrations |
 | Client + server on different machines | The three plus optional `install-server.sh` | Client-only install records the client role/endpoint; server install owns server dependencies, services and any required local CLI |
-| Container | The same three standard scripts | Credentials and any declared tree or database. Stateless containers need no application directory on the provisioner. Workload rollout is separate. |
 
 For a split client/server application, DevLog provides a [frozen source reference]({{ site.baseurl }}{% link pages/component-installation.md %}): `scripts/install.sh -server HOST` installs **only** the client; `scripts/install-server.sh` installs the server; and `upgrade.sh` reads `conf/installation.json` to preserve the role. Do not infer a server role from the presence of an HTTP or ZeroMQ component.
 
@@ -102,7 +101,7 @@ The baseline records ownership in `.installation-manifest.json` and the last suc
 
 ## Connect Releases and Verify
 
-Release publication and host deployment are separate processes. Run installation or upgrades from the intended release checkout. The release script checks that the three lifecycle entry points are executable, have valid shell syntax, and are committed; it does not run them or certify their project-specific behavior.
+Release publication and host deployment are separate processes. Run installation or upgrades from the intended release checkout. The release script checks that the selected distribution’s entry points are executable, have valid shell syntax, and are committed; it does not run them or certify their project-specific behavior.
 
 For installed running services, use their existing [application health check]({{ site.baseurl }}{% link pages/health-checks.md %}) when verifying startup or restart. A healthy process or listening port alone does not certify required application dependencies. Do not add a second probe service.
 

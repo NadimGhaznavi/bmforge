@@ -27,7 +27,7 @@ class InstallationContractTests(unittest.TestCase):
     def test_installation_is_baseline_and_component_is_versioned(self):
         spec = SPEC.read_text()
         self.assertIn('component_id: "bmforge.installation"', spec)
-        self.assertIn('spec_version: "0.4.0"', spec)
+        self.assertIn('spec_version: "0.5.0"', spec)
         self.assertIn("## Approved runtime modules", spec)
         self.assertIn("install-server.sh", spec)
         self.assertIn(".deployment-version", spec)
@@ -54,7 +54,7 @@ class InstallationContractTests(unittest.TestCase):
                          {"argparse", "importlib.util", "json", "os", "pathlib",
                           "shutil", "subprocess", "tempfile"})
         self.assertIn(
-            'BMFORGE_COMPONENT = {"id": "bmforge.installation", "spec_version": "0.4.0"}',
+            'BMFORGE_COMPONENT = {"id": "bmforge.installation", "spec_version": "0.5.0"}',
             program)
         self.assertIn("DEPLOYMENT_READY = False", program)
         self.assertIn('VERSION_MARKER = ".deployment-version"', program)

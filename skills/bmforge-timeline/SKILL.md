@@ -5,7 +5,8 @@ description: Implement editable timeline objects in a BMForge HTTP UI using vis-
 
 # Timeline editing
 
-Walk the [stale edit scenario](references/usdp.md#design) before deciding which state to display after a rejected save.
+Apply [our Unified Process](references/usdp.md).
+Walk the [stale edit scenario](references/usdp/design.md) before deciding which state to display after a rejected save.
 
 Read `references/specification.md` and `references/engineering-contract.md` before implementation. Require the project-local `bmforge-http` skill and follow its transport, JSON-write, health and dark GUI contracts. Install HTTP explicitly alongside this skill if it is absent; never create a second server.
 

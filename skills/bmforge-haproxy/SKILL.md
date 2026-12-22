@@ -5,7 +5,8 @@ description: Specify native HAProxy TLS termination, trusted visitor addresses, 
 
 # HAProxy HTTPS Gateway
 
-Trace each public route across [interfaces](references/usdp.md#interface) to identify who owns the response and failure handling.
+Apply [our Unified Process](references/usdp.md).
+Trace each public route across [interfaces](references/usdp/design.md#interface) to identify who owns the response and failure handling.
 
 Read `references/specification.md` and `references/engineering-contract.md`.
 This optional skill pins guidance only. No other component is required.

@@ -4,7 +4,7 @@ lang: en
 locale: en-US
 language_name: English
 component_id: "bmforge.installation"
-spec_version: "0.4.0"
+spec_version: "0.5.0"
 spec_status: "draft"
 translation_key: bmforge-component-installation
 ---
@@ -13,7 +13,10 @@ translation_key: bmforge-component-installation
 
 ## Purpose and scope
 
-**Every BMForge application or reusable library must be installable, upgradeable and uninstallable.** This is a greenfield **baseline skill**, independent of whether the project has an HTTP server, database, systemd service or merely a command-line client or library. The global bootstrap lays down the *existing*, deployment-disabled BMForge installer templates; Codex must complete the actual lifecycle **after** the application's artifacts and requested installation topology are known, and **before** declaring the application release-ready.
+**This contract covers native applications and libraries.** Complete and test
+install, upgrade and uninstall for every supported native role before release.
+[Containerization]({{ site.baseurl }}{% link pages/component-containerization.md %})
+owns container resources separately. A project may support both distributions.
 
 Use [Installation Scripts]({{ site.baseurl }}{% link pages/installation-scripts.md %}) and [CMDB Compliance]({{ site.baseurl }}{% link pages/cmdb-compliance.md %}) as companion contracts. Publishing Git tags with `new-release.sh` is not installing a release.
 
@@ -24,7 +27,7 @@ Keep the existing source-file `templates/project/scripts/install.py` and its thi
 | Origin | Python module | Purpose |
 | --- | --- | --- |
 | stdlib | `argparse` | Commands, `--help`, `--check` and validation |
-| stdlib | `importlib.util` | Load the project CMDB, credential and selected container helpers by file path |
+| stdlib | `importlib.util` | Load the project CMDB and credential helpers by file path |
 | stdlib | `json` | Manifest and other structured installation records |
 | stdlib | `os` | File permissions and atomic writes |
 | stdlib | `pathlib` | Paths and source/target ownership checks |
@@ -106,7 +109,7 @@ An application supporting both a client and a server on **different machines** m
 - **Uninstall is destructive.** Stop writers, revoke schema grants, drop dedicated databases and remove all other application-owned resources for this role. Keep credentials, including logins, service identities, vaults and their delivery. Never delete shared infrastructure, an operator's DBA file, another role's resources or the source checkout. A reinstall after removal starts with fresh application data.
 - **Decommission** through the same command with `--decommission`. Preview the entire inventory with `--check`. Verify ownership on both sides and require the operator to enter the project name before the first change. Revoke credentials last. Permit decommission after ordinary uninstall from the separate source checkout. Missing resources are already removed. Fail visibly on unverifiable ownership, failure or partial completion.
 
-## One entry point for both deployment models
+## Native resource and credential ownership
 
 Use the [credentials skill]({{ site.baseurl }}{% link pages/component-credentials.md %})
 and its independent source manifest. Install provisions missing credentials
@@ -121,25 +124,14 @@ mounts before recursive cleanup. Implement and test any additional resources
 owned by the actual application, including service units and dedicated
 schemas, before enabling deployment.
 
-For [containers]({{ site.baseurl }}{% link pages/component-containerization.md %}),
-set `CONTAINER_RESOURCES = True` and use the same wrappers. With both
-`config` and `database` set to `null` in `container.json`, the installer
-handles credentials alone. Install provisions deliveries, upgrade verifies
-them and uninstall retains them unless the operator confirms decommission.
-No resource directory or installed version marker is required on the
-provisioner. An object in `config` selects the private tree and optional
-dedicated schema. Deploy the workload and its versioned image separately.
-Do not install a second native application on the provisioner.
-Never put cleanup into publication or implement another removal command.
-
 ## Application-build workflow
 
 1. **At bootstrap**, include `templates/project/requirements.txt` with the canonical release/lifecycle templates and this pinned skill. Verify the generated pin and deployed import list. Attachment preserves existing dependency files and reports the required package for owner-approved adoption. Keep `DEPLOYMENT_READY = False`; never execute an installer, create `/opt/prod` directories or modify the host while merely preparing a repository.
-2. **When application requirements are known**, decide installation topology: single-role, library/CLI-only, client/server or container. Use the original `scripts/install.py` for simple file deployments. Where explicitly needed, adapt DevLog's role-aware Python `deploy.py` pattern and tiny shell wrappers, not its product-specific commands or credentials.
+2. **When application requirements are known**, decide installation topology: single-role, library/CLI-only or client/server. Use the original `scripts/install.py` for simple file deployments. Where explicitly needed, adapt DevLog's role-aware Python `deploy.py` pattern and tiny shell wrappers, not its product-specific commands or credentials.
 3. Configure the application-owned payload, `BASE_DIR`, role marker if applicable, dependency groups and the state paths owned exclusively by the application. Only then enable readiness and implement **all three** lifecycle operations and any selected `install-server.sh`.
 4. Add tests for each role and each operation in disposable directories. Simulate failure after staging and before readiness, and check the marker/version and rollback boundary. For any real systemd/database changes, test in an explicitly disposable environment.
 5. Before the **first release**, verify that deployment is truly enabled, source files are committed, all mandatory entry points are executable, `--help` works without privilege, and normal install/upgrade/uninstall plus `--check` semantics are tested. `new-release.sh` only checks some preflight mechanics: its success does **not** prove the installer was implemented.
-6. Apply the literal `BMFORGE_COMPONENT = {"id": "bmforge.installation", "spec_version": "0.4.0"}` marker in the owning installation Python module. A marker alone does not certify readiness.
+6. Apply the literal `BMFORGE_COMPONENT = {"id": "bmforge.installation", "spec_version": "0.5.0"}` marker in the owning installation Python module. A marker alone does not certify readiness.
 
 ## Frozen reference examples
 
@@ -160,10 +152,6 @@ Never put cleanup into publication or implement another removal command.
 8. Installation metadata and `pyproject.toml` package version (when present) match the literal `D<Name>.VERSION`. The standard `new-release.sh` updates both together and rejects drift before merging. Successful installation markers never claim an uninstalled or failed version.
 9. Python applications must use `<BASE_DIR>/.venv/bin/python` for **every** service, client, Fail2ban and health entry point, with no runtime references to `/opt/dev`. Verify package isolation, failure handling, manifest ownership and operation with the checkout unavailable.
 10. No alternate installer framework, direct app-to-app imports or new dependencies were introduced without explicit approval. Tested installation and release processes remain separate.
-11. For a stateless container, preview and run the lifecycle without a
-    resource tree. Verify that a mismatched delivery stops upgrade without
-    replacing it. Confirmed decommission removes the owned delivery and
-    preserves the issuer's vault.
 
 ---
 

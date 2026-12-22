@@ -16,7 +16,7 @@ The builder identifies the release and tests it. The registry stores the image. 
 
 ## Design
 
-Use the project recipe and publisher. Verify the digest and receipt before recording success. Provision resources separately from publication.
+Use `scripts/publish-container.sh` to publish the image. Verify the digest and receipt. The operator uses `scripts/provision-container.sh` and `scripts/deprovision-container.sh` for resources. The orchestrator upgrades the workload.
 
 **Pinned references only** — [`container_tool.py`](../../../.agents/skills/bmforge-containerization/assets/scripts/container_tool.py) · [`container.md`](../../../.agents/skills/bmforge-containerization/assets/docs/container.md)
 
@@ -24,7 +24,7 @@ For a stateless container, set both `config` and `database` to `null` in `contai
 
 ## Acceptance
 
-Exercise publication with fixtures. Simulate recorder failure and confirm a repeat verifies the receipt without rebuilding. For a stateless container, verify that provisioning leaves the filesystem untouched. For MariaDB, check TLS, grants and revocation for every declared source before schema removal.
+Exercise publication with fixtures. Simulate recorder failure and confirm a repeat verifies the receipt without rebuilding. For a stateless container, verify credential delivery without a resource tree. Check retention on deprovision and removal only after confirmed decommission. For MariaDB, check TLS, grants and revocation for every declared source before schema removal.
 
 **Evidence** — Not run. Link tests and record the revision and observed results.
 

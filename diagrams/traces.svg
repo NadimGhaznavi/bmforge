@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1536 1024" xml:lang="en">
+  <title>One rule seen through six models</title>
+  <desc>A late edit in UC-07 connects the route's responsibility and the schedule owner's decision to the build, the running service and the observation that both readers still see 09:00. Each spoke is a trace that can be read in either direction.</desc>
+  <path class="divider" d="M481 290L644 440 M481 500H568 M481 710L644 560 M1055 290L892 440 M1055 500H968 M1055 710L892 560"/>
+  <g text-anchor="middle">
+    <rect x="542" y="370" width="452" height="260" class="group" rx="32"/>
+    <text x="768" y="431" class="accent">D-04</text>
+    <text x="768" y="492">Departure closes</text>
+    <text x="768" y="535">editing</text>
+    <text x="768" y="588" class="note">Agreed with the architect</text>
+    <rect class="external" x="45" y="200" width="436" height="176" rx="24"/>
+    <text x="263" y="254">Use case</text>
+    <text x="263" y="305" class="note">UC-07 · Dispatcher tries</text>
+    <text x="263" y="340" class="note">to move a collection</text>
+    <rect class="external" x="45" y="412" width="436" height="176" rx="24"/>
+    <text x="263" y="466">Analysis</text>
+    <text x="263" y="517" class="note">A collection belongs to</text>
+    <text x="263" y="552" class="note">a route that can depart</text>
+    <rect class="external" x="45" y="624" width="436" height="176" rx="24"/>
+    <text x="263" y="678">Design</text>
+    <text x="263" y="729" class="note">Scheduling decides edits</text>
+    <text x="263" y="764" class="note">and departures together</text>
+    <rect class="external" x="1055" y="200" width="436" height="176" rx="24"/>
+    <text x="1273" y="254">Test</text>
+    <text x="1273" y="305" class="note">After a late edit both</text>
+    <text x="1273" y="340" class="note">readers still see 09:00</text>
+    <rect class="external" x="1055" y="412" width="436" height="176" rx="24"/>
+    <text x="1273" y="466">Deployment</text>
+    <text x="1273" y="517" class="note">Editor and importer reach</text>
+    <text x="1273" y="552" class="note">the same schedule service</text>
+    <rect class="external" x="1055" y="624" width="436" height="176" rx="24"/>
+    <text x="1273" y="678">Implementation</text>
+    <text x="1273" y="729" class="note">The service build contains</text>
+    <text x="1273" y="764" class="note">the conditional write</text>
+  </g>
+</svg>

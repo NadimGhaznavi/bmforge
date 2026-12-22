@@ -5,7 +5,8 @@ description: Specify native Keepalived VRRP floating IPs, service readiness, sta
 
 # Keepalived Floating Service Address
 
-Exercise the [risk](references/usdp.md#risk) that an address moves but the service remains unusable.
+Apply [our Unified Process](references/usdp.md).
+Exercise the [risk](references/usdp/evolution.md#risk) that an address moves but the service remains unusable.
 
 Read `references/specification.md` and `references/engineering-contract.md`.
 This optional skill pins guidance only. No other component is required.

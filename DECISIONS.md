@@ -9,6 +9,51 @@ permalink: /decisions/
 
 # BMForge decision record
 
+## 2026-12-22 — Review BMSMTP through a shared desktop workspace
+
+The architect selected a [single-project prototype](docs/up/UC-002.md).
+Four perspectives share a scenario so the person and agent can refer to
+the same responsibility while discussing a change. Reuse PySide6, BMUml
+and the installed Codex client. The SQL browser keeps its original scope.
+
+Use local review state for the prototype. This gives the architect a
+place to retain decisions without making an unrequested project edit.
+It leaves sharing reviewed changes across desktops open. A file rescan
+can recover existing links. Whether a design still holds is a human
+decision. Only use disposable projects in development and release tests.
+
+## 2026-12-22 — Orient agents in our Unified Process
+
+The architect wants the process to guide reasoning from the first
+conversation. A skill can explain a technique while leaving the agent
+unable to relate it to the user's goal. [SK-05](docs/up/SK-05.md)
+therefore teaches one system through connected perspectives. The agent
+can start with a symptom, an idea or a requirement. The architect owns
+intent. Keep the useful abstractions and link to the actual implementation.
+
+Replace the December 20 single-file choice with a short orientation and
+linked explanations and figures inside every pin. New project instructions
+lead there. Preserve the independent pins and existing project instructions.
+The application examples are illustrations, including the placement of
+container workloads. Container discovery by CMDB is outside this scope.
+
+## 2026-12-22 — Separate native and container lifecycles
+
+The architect chose separate commands because upgrading an image belongs
+to the orchestrator. This supersedes the shared uninstall decision of
+December 15 and the use of native wrappers for stateless containers.
+[Installation 0.5.0](pages/component-installation.md) owns native installs.
+[Containerization 0.5.0](pages/component-containerization.md) owns
+`publish-container.sh`, `provision-container.sh` and `deprovision-container.sh`.
+Both use the same credential component and keep credentials on ordinary
+removal. Only confirmed decommission retires owned credentials.
+
+[Setup](docs/up/SK-03.md) defaults to native distribution. Explicit
+container selection replaces that default. Selecting both generates
+both sets of scripts. The release check reads the declared distribution
+so a missing script cannot silently change the required set.
+[SK-01](docs/up/SK-01.md#container-resources) traces the resource operations.
+
 ## 2026-12-22 — Allow stateless container installations
 
 BMForge's container helper always created a private resource tree.
@@ -19,7 +64,7 @@ and [Installation 0.4.0](pages/component-installation.md), both `config`
 and `database` set to `null` mean no persistent resources. An empty object
 still requests a tree so an operator can start with empty settings.
 The same wrappers manage credentials. Image publication and workload
-rollout stay separate. [SK-01](docs/up/SK-01.md#stateless-containers)
+rollout stay separate. [SK-01](docs/up/SK-01.md#container-resources)
 records the checks.
 
 ## 2026-12-21 — Standardize new Pages sites on bmtheme

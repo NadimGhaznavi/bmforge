@@ -5,7 +5,8 @@ description: Design, run and evaluate USDP tests from use cases, design interact
 
 # Decide what the build must demonstrate
 
-Use [testing](references/usdp.md#testing) to separate the [case](references/usdp.md#test-case), [procedure](references/usdp.md#test-procedure) and [evidence](references/usdp.md#evidence).
+Apply [our Unified Process](references/usdp.md).
+Use [testing](references/usdp/testing.md) to separate the [case](references/usdp/testing.md#test-case), [procedure](references/usdp/testing.md#test-procedure) and [evidence](references/usdp/testing.md#evidence).
 
 Read the affected project scenario and the relevant sections of
 `references/specification.md`. In BMForge itself use

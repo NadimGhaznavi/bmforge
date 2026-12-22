@@ -1,17 +1,18 @@
 # BMForge project guide
 
-[Zaffre review](candidate.md) · [Wisteria review](review-0.33.0.md) · [Plum review](review-0.32.0.md) · [Test guide](testing.md) ·
+[Amber review](candidate.md) · [Zaffre review](review-0.35.0.md) · [Wisteria review](review-0.33.0.md) · [Plum review](review-0.32.0.md) · [Test guide](testing.md) ·
 [Next-step proposals](next-steps.md) · [Decision record](../../DECISIONS.md)
 
 Follow a goal to the design, implementation and tests that realize it.
 The desktop browser and skills have separate models. The test model
 uses their existing identifiers and the library's component IDs.
-Use [USDP for agents](../../skills/bmforge/references/usdp.md) for the
-workflow questions and shared vocabulary.
+Use [our Unified Process](../../skills/bmforge/references/usdp.md)
+to discuss what a decision means across the affected views.
 
 | Start here | Decision | Evidence |
 | --- | --- | --- |
 | [UC-001 · Browse use cases](../../pages/bmforge-browser.md) | Can the Human inspect the selected case without changing the project? | [Desktop draft](../../model/bmforge.sql) and [BMUml verification](testing.md#bmuml-adoption) |
+| [UC-002 · Review a relay change](UC-002.md) | Can the architect and agent reason about the same selected artifact? | [Sandbox checks](UC-002.md#acceptance) |
 | [SK-01 · Change a skill](SK-01.md) | Which requirements and packages does the change affect? | [Impact and test review](candidate.md#package-impact) |
 | [SK-02 · Check a user installation](SK-02.md) | Does an installed entry point match the requested release? | [Earlier release comparisons](review-2026-12-20.md#installation-evidence) |
 | [SK-03 · Adopt a skill in a project](SK-03.md) | Which files may change and what stays with the owner? | [Offline adoption](candidate.md#package-impact) |

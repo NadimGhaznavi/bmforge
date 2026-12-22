@@ -5,6 +5,7 @@ description: Use DevLog automatically when starting or resuming authorized proje
 
 # Track work with DevLog
 
+Apply [our Unified Process](references/usdp.md).
 Run `dl start` at the repository root when beginning or resuming an
 authorized task. Wait for success before editing or running a standalone
 commit, merge or release. Let DevLog handle resumption. Keep discussion,
@@ -30,4 +31,4 @@ If the requested scope differs from the command's effects, stop before
 running it. If `dl` is unavailable or fails, report the blocker and any
 completed steps. Never fall back to a bare command or blindly retry.
 Use the [recovery procedure](references/specification.md#recovery) and
-include the verified result in the [handoff](references/usdp.md#handoff).
+include the verified result in the [handoff](references/usdp/evolution.md#handoff).

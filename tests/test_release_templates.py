@@ -402,6 +402,37 @@ class ReleaseTests(unittest.TestCase):
         self.git('switch', 'feat/maint-0.1.0')
         self.assert_rejected(('0.1.0', 'Release'), 'Merge main into dev')
 
+    def configure_distribution(self, distribution):
+        script = 'scripts/new-release.sh'
+        self.write(script, (self.repo / script).read_text().replace(
+            'readonly distribution="native"', f'readonly distribution="{distribution}"'))
+        for name in ('publish-container', 'provision-container', 'deprovision-container'):
+            path = f'scripts/{name}.sh'
+            self.write(path, '#!/bin/sh\nexit 99\n')
+            (self.repo / path).chmod(0o755)
+
+    def test_container_release_checks_scripts_without_native_installation(self):
+        self.configure_distribution('container')
+        for name in ('install.sh', 'upgrade.sh', 'uninstall.sh', 'install.py'):
+            (self.repo / 'scripts' / name).unlink()
+        self.commit('Container distribution only')
+        self.record_checkpoint()
+        result = self.release('0.1.0', 'Container release')
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_distribution_requires_each_selected_entry_point(self):
+        self.configure_distribution('both')
+        for name in ('publish-container', 'provision-container', 'deprovision-container', 'install'):
+            path = f'scripts/{name}.sh'
+            (self.repo / path).chmod(0o644)
+            self.commit('Make ' + name + ' non-executable')
+            self.assert_rejected(('0.1.0', 'Release'), 'Missing executable ' + path)
+            (self.repo / path).chmod(0o755)
+        self.commit('Restore lifecycle scripts')
+        self.record_checkpoint()
+        result = self.release('0.1.0', 'Both distributions')
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
     def test_missing_or_nonexecutable_lifecycle_script_is_rejected(self):
         path = self.repo / 'scripts/upgrade.sh'
         path.chmod(0o644)

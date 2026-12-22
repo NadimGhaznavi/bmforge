@@ -11,16 +11,40 @@ permalink: /CHANGELOG/
 
 ### Summary
 
-Stateless containers can now use the standard installation scripts for
-credential delivery without creating unused storage on the provisioner.
+The BMSMTP workspace prototype brings a text conversation and four
+linked views into one window. The architect and agent can discuss
+how a decision affects design, deployment and tests. Each skill carries
+a short visual introduction to this way of working offline.
+
+Native and container deployments now have separate commands. Container
+operators can prepare credentials and storage independently of publishing
+an image or rolling it out.
+
+### Added
+
+- Open a BMSMTP checkout with `--project` to explore a draft relay model,
+  inspect and edit text files, review external changes and record decisions
+  locally. Read-only Codex chat can suggest a related view. The original
+  SQL browser remains available with no project argument.
+- Exercise the desktop interaction, external changes, file protections,
+  chat failures and installed launcher with disposable relay fixtures.
 
 ### Changed
 
-- Updated Containerization and Installation to 0.4.0. Set both `config`
-  and `database` to `null` in `container.json` to skip persistent resources.
-  An empty config object still requests a filesystem tree.
-- Updated the bundled guidance, scenario starters and tests to cover
-  delivery, upgrade failure, credential retention and confirmed removal.
+- Updated Unified Process Documentation to 0.7.0. New project instructions
+  introduce our human–AI workflow. Linked topics and two illustrations
+  show how the work overlaps and how a shared rule connects six models.
+  Installation tests check offline navigation and detect edited topics.
+- Split Installation and Containerization in specification 0.5.0. Native
+  scripts retain their existing roles. Containers use `provision-container.sh`
+  and `deprovision-container.sh`. Both distributions keep credentials on
+  ordinary removal and retire them only after confirmed decommission.
+- Set both `config` and `database` to `null` in `container.json` for
+  credential delivery alone. An empty config object still requests storage.
+- Updated project setup, skill bundles, guides and scenarios for native,
+  container-only and combined distributions. Release preflight checks the
+  selected scripts without running them. Added tests for selection, release
+  refusal, resource ownership and credential delivery failures.
 
 ## [0.35.0] - 2026-12-21 @ 05:27
 
@@ -28,7 +52,7 @@ credential delivery without creating unused storage on the provisioner.
 
 BMForge’s English and Ukrainian site and the GitHub Pages skill now
 share the Bear & Moose layout. Each project keeps its logo, content and
-URLs. Owners choose when to upgrade the skill and apply the new theme. 
+URLs. Owners choose when to upgrade the skill and apply the new theme.
 
 ### Changed
 

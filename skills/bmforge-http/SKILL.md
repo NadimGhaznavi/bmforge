@@ -5,7 +5,8 @@ description: Implement a standard-library Python HTTP UI/API with the BMForge tr
 
 # HTTP Display Server
 
-Start at the [actor](references/usdp.md#actor) to distinguish a human interaction from an API exchange.
+Apply [our Unified Process](references/usdp.md).
+Start at the [actor](references/usdp/requirements.md#actor) to distinguish a human interaction from an API exchange.
 
 Read `references/specification.md`, `references/engineering-contract.md` and `references/health-checks.md` before implementation. The fixed Python module inventory appears in `references/specification.md`.
 

@@ -11,6 +11,38 @@ and project-local USDP views. Components, processes, model data and skill files
 are authored through VS Code. The desktop application reads the model and
 presents it, assuming its contents satisfy their contracts.
 
+## BMSMTP workspace
+
+The architect also selected a separate [relay workspace](../docs/up/UC-002.md).
+Run `scripts/bmforge --project /absolute/path/to/checkout` for this mode.
+Keep the SQL browser as the default. The workspace uses the existing Qt
+and Python modules below. The installed Codex CLI supplies text inference
+only on an explicit send. File edits belong to the human.
+
+Choose a scenario and perspective, then type a question. The reply can
+select a related perspective. If you moved on while waiting, the reply
+offers a link back instead. **Record decision** saves the text you
+approve for that goal. The local review includes the conversation,
+selection, decisions and file fingerprints. On Linux these live in
+`$XDG_DATA_HOME/bmforge/reviews/`, normally under `~/.local/share`.
+They are private to this desktop user and keyed by checkout path. Clear
+conversation preserves recorded decisions. Keep secrets out of chat.
+
+**Rescan** compares visible regular files up to 1 MiB with the review
+baseline, including new and missing files. Hidden paths, symlinks and
+Python bytecode caches are outside this view. **Mark reviewed** updates
+the selected file's baseline. A changed path can affect several goals.
+An unlinked file warrants discussion. The draft relationships remain
+unchanged until a model revision. **Open file** and **New file** cover
+UTF-8 text in existing project directories. The editor refuses stale saves.
+
+The workspace uses the Codex CLI on PATH with an existing login. A turn
+can access project evidence and sends context to the configured provider.
+The selected scenario, focus, six recent messages and recorded decisions
+travel with the question. The client uses an ephemeral read-only session
+and a three-minute limit. After a failure the draft question remains
+available. No chat is sent on launch, rescan or file save.
+
 ## First increment: use-case view
 
 The initial application displays only BMForge's use-case view. It has one

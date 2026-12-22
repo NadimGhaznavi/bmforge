@@ -3,29 +3,27 @@ name: bmforge-up-docs
 description: Apply the Unified Software Development Process (USDP) to a project change, design discussion, incident, test plan or release review. Trace a goal to implementation and deployment, or work back from observed behaviour to intent.
 ---
 
-# Work from one project scenario
+# Use the process
 
-Use [USDP for agents](references/usdp.md#start-here) to choose a workflow
-or look up a [term](references/usdp.md#glossary). Start with the relevant
-project decision and scenario in `docs/up/README.md` when available.
-For the full review procedure read `references/specification.md`.
-See [the dispatch example](references/example.md) for a worked interaction.
+Work with the architect through [our Unified Process](references/usdp.md).
+Use the project's language and its own scenarios in `docs/up/README.md`
+when present. A proposal about a screen, a report of missing data and
+a new use case can all lead to the same design decision.
 
-## Choose the work
+The useful connection is the one that lets the architect reason with you.
+Which actor depends on this behaviour? Who owns the decision? What would
+change if we chose another design? What would we expect to observe?
+Show the relevant trace while discussing the work. A sketch or a pair
+of contrasting examples can resolve a question before any code changes.
 
-A role describes a responsibility. A human or an agent can take several
-roles and hand work over at any point. Record who can decide an open issue.
-Start with the activity that answers the question.
+The architect decides intent. Where the record runs out, distinguish
+**inferred** intent from a decision and observations from expectations.
+Use the [dispatch example](references/example.md) to see how a realization
+and its evidence fit together. Keep the example's assumptions local to it.
 
-| Activity | What to do | What to hand back |
-| --- | --- | --- |
-| Establish intent | Identify the actor, trigger, outcome and consequential exception. Cite the source. | A stable goal marked approved, proposed or **inferred**. |
-| Analyze | Assign responsibilities and identify shared rules across scenarios. | The collaboration and any conflicting requirements. |
-| Design | Resolve ownership, interfaces, state changes and failure paths. Sketch the disputed interaction in editable UML. | The decision, affected components and observable behaviour. |
-| Design tests | Derive success and exception cases from the goal before relying on current behaviour. | Inputs, expected outcomes and invariants. Identify a reusable procedure. |
-| Implement | Within authorization, follow the selected component contracts. Link the symbols, configuration, deployment inputs and checks that realize the decision. | A trace from each change back to a requirement. |
-| Investigate or test | Start with a reported symptom, run or changed file. Follow symbols back to the goal. Compare observations with expectations. | Revision, environment, evidence, uncertainty and the earliest discrepancy. |
-| Review a release | Use **Release review** in the specification. Reconcile the mandatory `bmforge-checkpoint` release findings with the affected scenarios, including shared dependencies. | A decision for each gap and separate evidence for publication and deployment. |
+Use `references/specification.md` for project conventions and release
+review. Reconcile the mandatory `bmforge-checkpoint` release findings
+with affected scenarios and shared dependencies.
 
 ## Keep the project model useful
 

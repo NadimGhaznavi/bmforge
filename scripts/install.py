@@ -26,7 +26,8 @@ REQUIREMENTS_FILE = "requirements.txt"
 VENV_DIR = ".venv"
 # Use the host interpreter, never an activated development checkout venv.
 SYSTEM_PYTHON = "/usr/bin/python3"
-RUNTIME_IMPORTS = ("bmuml", "bmforge.__main__", "bmforge.interface.BrowserWindow")
+RUNTIME_IMPORTS = ("bmuml", "bmforge.__main__", "bmforge.interface.BrowserWindow",
+                   "bmforge.interface.RelayWindow")
 MANIFEST = ".installation-manifest.json"
 VERSION_MARKER = ".deployment-version"
 COMMAND_DIR = Path('/usr/local/bin')

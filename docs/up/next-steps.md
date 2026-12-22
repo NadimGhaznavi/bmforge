@@ -112,3 +112,17 @@ separate guards in an `alt` fragment. Show the lookup and report inside
 a `loop` for each observation, leaving suite execution outside the loop.
 Verify message order and keyboard selection in both examples. Use the
 public rendering API.
+
+## UP-07 · Resume a design conversation from either end
+
+The container discussion started with scripts. We missed the distinction
+between preparing a resource and putting a release into service. The
+[orientation](SK-05.md) now illustrates reasoning across models. Link
+checks alone leave the effect on a fresh agent open.
+
+**Proposed trial.** Give one reader an operator goal and another a
+failure from the same mixed deployment, with only the project and one
+pin. Can each explain the shared decision, identify a different plausible
+design and tell the architect which observation would distinguish them?
+After the architect changes one assumption, both should be able to
+explain what changes and what still holds.

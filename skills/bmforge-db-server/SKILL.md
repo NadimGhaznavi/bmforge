@@ -5,7 +5,8 @@ description: Add MariaDB access to a Python application using BMForge's unchange
 
 # MariaDB DAL
 
-Follow the [use-case realization](references/usdp.md#use-case-realization) to find which writes must succeed or fail together.
+Apply [our Unified Process](references/usdp.md).
+Follow the [use-case realization](references/usdp/analysis.md#use-case-realization) to find which writes must succeed or fail together.
 
 Read `references/specification.md`, `references/classification.md`, `references/engineering-contract.md` and `references/health-checks.md`. **Do not modify the canonical manager.**
 

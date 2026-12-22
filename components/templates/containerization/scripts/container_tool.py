@@ -11,7 +11,7 @@ import subprocess
 import sys
 import tempfile
 
-BMFORGE_COMPONENT = {"id": "bmforge.containerization", "spec_version": "0.4.0"}
+BMFORGE_COMPONENT = {"id": "bmforge.containerization", "spec_version": "0.5.0"}
 ROOT = Path(__file__).resolve().parent.parent
 REGISTRY = "registry.lab.osoyalce.com"
 RUNBOOK = "docs/container.md"
@@ -212,13 +212,12 @@ def database_plan(db, dba, identity, remove, creating_login=False):
     return client, statements
 
 
-def resources(cfg, action, dba_file, *, check, creating_login=False):
-    remove = action == "uninstall"
+def resources(cfg, action, dba_file, *, check):
+    remove = action == "deprovision"
     repo, db = cfg["repository"], cfg["database"]
     require(not dba_file or db, "Unexpected --dba-file without a database")
     if cfg["config"] is None:
-        # The installer previews every operation. Standalone provision runs once.
-        if check or action == "provision":
+        if check:
             print("No persistent container resources")
         return
 
@@ -232,8 +231,6 @@ def resources(cfg, action, dba_file, *, check, creating_login=False):
         require(not dba_file.absolute().is_relative_to(root)
                 and not dba_file.resolve().is_relative_to(root),
                 "Credentials must live outside the provisioned tree")
-    if action == "upgrade":
-        require(root.exists(), "No installation to upgrade")
     if root.exists():
         require(marker.is_file() and not marker.is_symlink() and marker.read_text() == identity,
                 f"Unowned resource directory {root}")
@@ -249,13 +246,13 @@ def resources(cfg, action, dba_file, *, check, creating_login=False):
                 require(not path.is_symlink(), f"Refusing symlink {path}")
             require(all(not path.exists() or path.is_dir() for path in (conf, data)) and
                     (not settings.exists() or settings.is_file()), "Invalid configuration or data path")
-    if db and action != "upgrade":
-        client, statements = database_plan(db, dba_file, identity, remove, creating_login)
+    if db:
+        client, statements = database_plan(db, dba_file, identity, remove, creating_login=check)
         print(f"Database {db['name']} on {db['host']}")
         for statement in statements:
             print("  ", statement.split(" VALUES")[0])
     print(f"{'Would ' if check else ''}{action} {root}", flush=True)
-    if check or action == "upgrade":
+    if check:
         return
     if db:
         for statement in statements:
@@ -278,32 +275,52 @@ def resources(cfg, action, dba_file, *, check, creating_login=False):
     settings.chmod(0o600)
 
 
+def manage_resources(cfg, args):
+    # Isolated Python omits the script directory. Load only the project's helper.
+    helper = ROOT / "scripts/credentials.py"
+    require(helper.is_file() and not helper.is_symlink(), "Expected project scripts/credentials.py")
+    sys.path.insert(0, str(helper.parent))
+    import credentials
+
+    require(cfg["repository"] == credentials.PROJECT, "Container repository and credential project differ")
+    provision = args.action == "provision"
+    mode = "provision" if provision else "retain"
+    if args.decommission:
+        mode = "revoke"
+    resources(cfg, args.action, args.dba_file, check=True)
+    steps = credentials.prepare(mode, args.dba_file, expected_database=cfg["database"])
+    if args.check:
+        return
+    if args.decommission:
+        credentials.confirm("decommission")
+    if provision:
+        for apply in steps:
+            apply()
+    resources(cfg, args.action, args.dba_file, check=False)
+    if args.decommission:
+        for apply in steps:
+            apply()
+
+
 def main():
     parser = argparse.ArgumentParser()
     actions = parser.add_subparsers(dest="action", required=True)
     publisher = actions.add_parser("publish", help="Build and publish an existing GitHub release")
     publisher.add_argument("tag")
-    action = actions.add_parser("provision", help="Prepare resources for an existing login")
-    action.add_argument("--check", action="store_true", help="Read-only preflight")
-    action.add_argument("--dba-file", type=Path, help="Private MariaDB client options")
+    provision = actions.add_parser("provision", allow_abbrev=False)
+    provision.set_defaults(decommission=False)
+    deprovision = actions.add_parser("deprovision", allow_abbrev=False)
+    deprovision.add_argument("--decommission", action="store_true", help="Also retire owned credentials")
+    for action in (provision, deprovision):
+        action.add_argument("--check", action="store_true", help="Read-only preflight")
+        action.add_argument("--dba-file", type=Path, help="Private MariaDB client options")
     args = parser.parse_args()
     os.umask(0o077)
     cfg = recipe(ROOT)
     if args.action == "publish":
         publish(cfg, args.tag, os.getenv("BMCONHUB_RECORDER"))
     else:
-        db = cfg["database"]
-        if db:
-            path = ROOT / "credentials.json"
-            require(path.is_file() and not path.is_symlink(), "Missing regular credentials.json")
-            manifest = json.loads(path.read_text(), object_pairs_hook=unique)
-            matches = [item for item in manifest["credentials"].values()
-                       if item["type"] == "mariadb" and item["name"] == db["name"]
-                       and item["host"] == db["host"]]
-            require(manifest["project"] == cfg["repository"] and len(matches) == 1
-                    and account_hosts(matches[0]["account_hosts"]) == db["account_hosts"],
-                    "Declare the exact container database login in credentials.json")
-        resources(cfg, args.action, args.dba_file, check=args.check)
+        manage_resources(cfg, args)
 
 
 if __name__ == "__main__":

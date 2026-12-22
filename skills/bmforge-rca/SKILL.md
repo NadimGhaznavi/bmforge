@@ -5,7 +5,8 @@ description: Investigate deployed application bugs by gathering production logs 
 
 # Remote production root cause analysis
 
-Trace the [discrepancy](references/usdp.md#discrepancy) from the observed result back to the agreed behaviour.
+Apply [our Unified Process](references/usdp.md).
+Trace the [discrepancy](references/usdp/testing.md#discrepancy) from the observed result back to the agreed behaviour.
 
 **Production is an evidence source, never a debugging workspace.** Codex works on the development workstation (e.g. Sally), not the deployed server (e.g. Wintermute).
 

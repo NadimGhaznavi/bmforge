@@ -2,6 +2,7 @@
 # Run scripts/test without a selector for the whole project.
 [plans]
 iteration = [
+  "TC-UC-002-01", "TC-UC-002-02",
   "TC-DL-01", "TC-DL-02",
   "TC-SK-05-01", "TC-SK-05-02", "TC-SK-05-03", "TC-SK-03-21", "TC-SK-03-22",
   "TC-UP-01-01", "TC-UP-01-02", "TC-UP-01-03", "TC-UC-001-08",
@@ -291,20 +292,20 @@ target = "guide"
 obligations = ["USDP-LOCAL"]
 
 [procedures.usdp-links]
-steps = "Inspect the entry point and every package. Compare the guide bytes, resolve topic anchors and reject external guide references."
+steps = "Inspect the entry point and every package. Follow local links from orientation through every topic and illustration. Compare packaged bytes and check anchors."
 checks = ["test_skill_bootstrap.SkillCatalogueTests.test_usdp_links_resolve_inside_each_skill"]
 
 [cases.TC-SK-05-02]
 goal = "SK-05"
 level = "system"
 given = "An existing project attaches DB Server alone, loses access to the source and needs to locate the transaction boundary."
-expect = "The realization link leads to a local guide. No other pin or project documentation is installed. Offline verification detects an edited guide."
+expect = "Orientation and realization links lead to the same local analysis topic. No other pin or project documentation is installed. Offline verification detects an edited guide."
 via = ["usdp-offline"]
 target = "single-skill"
 obligations = ["USDP-LOCAL"]
 
 [procedures.usdp-offline]
-steps = "Disconnect the source after attachment. Inspect the selected skill and compare verification before and after editing the disposable pin."
+steps = "Disconnect the source after attachment. Inspect the selected skill and compare verification before and after editing a linked topic in the disposable pin."
 checks = ["test_skill_bootstrap.SkillBootstrapTests.test_usdp_works_with_one_optional_pin_offline"]
 
 [cases.TC-SK-05-03]
@@ -667,7 +668,7 @@ via = ["retire-resources"]
 [procedures.retire-resources]
 steps = "Inspect provider calls around repeated removal, confirmation and injected database failure."
 checks = [
-  "test_containerization.ContainerizationTests.test_decommission_after_uninstall_checks_both_owners_and_confirmation",
+  "test_containerization.ContainerizationTests.test_decommission_after_deprovision_checks_both_owners_and_confirmation",
   "test_containerization.ContainerizationTests.test_failed_schema_cleanup_never_revokes_credentials",
 ]
 
@@ -675,7 +676,7 @@ checks = [
 goal = "bmforge.containerization"
 level = "integration"
 given = "A container declares null config and database and receives an externally issued credential."
-expect = "Only the delivery changes. Upgrade detects drift, uninstall retains it and confirmed decommission removes it. Files and the issuer's vault survive. A conflicting database declaration fails before provisioning."
+expect = "Only the delivery changes. Verification detects drift, deprovisioning retains it and confirmed decommission removes it. Files and the issuer's vault survive. A conflicting database declaration fails before provisioning."
 via = ["stateless-container"]
 
 [procedures.stateless-container]
@@ -703,13 +704,14 @@ checks = [
 [cases.TC-CRED-02]
 goal = "bmforge.credentials"
 level = "integration"
-given = "Deliver from an external provider with a foreign destination or malformed declarations."
-expect = "The provider retains ownership. Foreign secrets, embedded values and duplicate keys are rejected."
+given = "Deliver from an external provider, then exercise an outage, foreign destination and malformed declarations."
+expect = "The issuer retains ownership. A lookup failure stops provisioning before delivery or storage creation. Foreign secrets, embedded values and duplicate keys are rejected."
 via = ["deliver-secret"]
 
 [procedures.deliver-secret]
 steps = "Compare provider and cluster substitutes before and after delivery attempts."
 checks = [
+  "test_containerization.ContainerizationTests.test_failed_provider_stops_container_provisioning",
   "test_containerization.ContainerizationTests.test_external_vault_k3s_delivery_keeps_provider_and_rejects_foreign_secret",
   "test_containerization.ContainerizationTests.test_rejects_literal_values_and_duplicate_keys",
 ]
@@ -1177,6 +1179,7 @@ via = ["publish"]
 [procedures.publish]
 steps = "Run the interactive script against fixture remotes and inspect local and remote refs and metadata."
 checks = [
+  "test_release_templates.ReleaseTests.test_container_release_checks_scripts_without_native_installation",
   "test_release_templates.ReleaseTests.test_release_publishes_metadata_and_matching_refs",
   "test_release_templates.ReleaseTests.test_prerelease_and_explicit_next_branch",
   "test_release_templates.ReleaseTests.test_rejected_atomic_push_preserves_remote_refs",
@@ -1212,6 +1215,7 @@ checks = [
   "test_release_templates.ReleaseTests.test_dirty_tree_main_and_invalid_cmdb_type_are_rejected",
   "test_release_templates.ReleaseTests.test_cancellation_and_noninteractive_invocation_do_not_release",
   "test_release_templates.ReleaseTests.test_tag_collision_and_branch_ancestry_are_rejected",
+  "test_release_templates.ReleaseTests.test_distribution_requires_each_selected_entry_point",
   "test_release_templates.ReleaseTests.test_missing_or_nonexecutable_lifecycle_script_is_rejected",
 ]
 
@@ -1236,7 +1240,7 @@ checks = [
 [cases.TC-SK-03-01]
 goal = "SK-03"
 level = "system"
-given = "Initialize an empty project with or without selected services."
+given = "Initialize a native project with or without selected services."
 expect = "The seven baseline pins, workspace guidance and required files arrive without applications or secrets. Optional services appear only by selection."
 via = ["initialize"]
 
@@ -1525,13 +1529,15 @@ checks = [
 [cases.TC-SK-03-19]
 goal = "SK-03"
 level = "system"
-given = "An owner attaches container guidance or adds it beside an existing recipe."
-expect = "The complete tooling is pinned without replacing the recipe or installing infrastructure."
+given = "An owner selects container distribution alone, alongside native installation or in an existing project."
+expect = "New projects receive the selected scripts and matching release checks. Attachment and addition preserve existing recipes and scripts."
 via = ["container-pins"]
 
 [procedures.container-pins]
 steps = "Inspect each script and existing files through attachment, addition and checking."
 checks = [
+  "test_skill_bootstrap.SkillBootstrapTests.test_container_only_project_needs_no_native_installer",
+  "test_skill_bootstrap.SkillBootstrapTests.test_combined_project_generates_both_lifecycles",
   "test_skill_bootstrap.SkillBootstrapTests.test_containerization_attaches_alone_with_every_script_pinned",
   "test_skill_bootstrap.SkillBootstrapTests.test_containerization_add_and_check_leave_recipe_unchanged",
 ]
@@ -1580,4 +1586,34 @@ checks = [
   "test_skill_bootstrap.SkillBootstrapTests.test_up_missing_template_or_collision_prevents_partial_setup",
   "test_skill_bootstrap.SkillBootstrapTests.test_up_add_collision_and_failed_lock_write_preserve_project",
   "test_skill_bootstrap.SkillBootstrapTests.test_up_docs_refuse_symlinked_parent",
+]
+
+[cases.TC-UC-002-01]
+goal = "UC-002"
+level = "integration"
+given = "A synthetic relay has an external edit, an unlinked file and conflicting writers."
+expect = "Changes lead back to affected goals. Editing preserves other work and stays inside the project."
+via = ["relay-files"]
+
+[procedures.relay-files]
+steps = "Reopen a disposable checkout, compare review snapshots and attempt stale, binary, symlink and out-of-project edits."
+checks = [
+  "test_relay_workspace.ProjectTests.test_review_external_changes",
+  "test_relay_workspace.ProjectTests.test_protect_files",
+  "test_relay_workspace.ProjectTests.test_review_conflict",
+]
+
+[cases.TC-UC-002-02]
+goal = "UC-002"
+level = "system"
+given = "An architect discusses a design, follows the reply into analysis and records a decision in the Qt workspace."
+expect = "The client gets the selection and read-only constraint. Decisions survive reopening. Only human saves modify a file. Failed turns leave work intact."
+via = ["relay-workspace"]
+
+[procedures.relay-workspace]
+steps = "Enable BMFORGE_GUI_TEST=1 for a disposable checkout and synthetic CLI. Exercise view navigation, review, file edits, cancellation and errors."
+checks = [
+  "test_relay_workspace.WorkspaceTests.test_selection_chat_and_handoff",
+  "test_relay_workspace.WorkspaceTests.test_edit_and_rescan",
+  "test_relay_workspace.WorkspaceTests.test_chat_failure_and_stop",
 ]

@@ -2,7 +2,7 @@
 
 Worked example for a fictional dispatch application. The sample paths
 illustrate links from `docs/up/UC-07.md`. Replace them with real project paths.
-The [design workflow](usdp.md#design) shows the order of events when the
+The [design workflow](usdp/design.md) shows the order of events when the
 driver leaves while the editor is open.
 
 **Intent** — The dispatcher may change a collection time until the driver
@@ -17,8 +17,10 @@ has already left, the old time must remain and the dispatcher must see why.
 
 ## Analysis
 
-The dispatcher proposes a time. The route knows whether it has started.
-Scheduling owns the decision. The schedule is authoritative for both readers.
+The dispatch boundary receives the proposal. Rescheduling coordinates
+the change to a Collection with the state of its Route. The driver and
+dispatcher both depend on the accepted time. An import offers another
+way to propose a time, so it shares D-04.
 
 ## Design
 

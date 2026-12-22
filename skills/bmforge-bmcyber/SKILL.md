@@ -5,7 +5,8 @@ description: Prepare an application's BMCyber version 1 JSON registration for HT
 
 # Register an application with BMCyber
 
-Identify the [system boundary](references/usdp.md#actor) where a public request first reaches the application.
+Apply [our Unified Process](references/usdp.md).
+Identify the [system boundary](references/usdp/requirements.md#actor) where a public request first reaches the application.
 
 Read `references/specification.md` (BMForge 0.1.0, BMCyber v0.4.8) and
 `references/engineering-contract.md`. This optional skill has no prerequisites.

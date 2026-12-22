@@ -94,6 +94,7 @@ zero missing or additional methods. Other projects decide their own scope.
 | Goal for `--use-case` | Intent and boundary |
 | --- | --- |
 | `UC-001` | [Desktop draft](../../model/bmforge.sql) and [browser](../../pages/bmforge-browser.md). Includes startup, selection, permissions and the installed command. |
+| `UC-002` | [Relay workspace](UC-002.md) uses only disposable files and a simulated Codex CLI in the suite. A live synthetic question is recorded separately in the [release review](candidate.md). |
 | `SK-01` to `SK-05` | [Project scenarios](README.md) cover package maintenance, inspection, adoption, release review and offline USDP guidance. |
 | `TF-02` to `TF-08` | The command and skill are themselves under test. TF-01 is a separate design review. |
 | `UP-01` | [Missing observations](UP-01.md) in disposable projects. Use `--coverage TEST-GAP` to include the offline skill. |

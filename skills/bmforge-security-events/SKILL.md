@@ -5,7 +5,8 @@ description: Publish trusted, request-scoped security events to a service's syst
 
 # Fire-and-forget journal security events
 
-Use [analysis](references/usdp.md#analysis) to identify who recognizes the event and who knows the source address.
+Apply [our Unified Process](references/usdp.md).
+Use [analysis](references/usdp/analysis.md) to identify who recognizes the event and who knows the source address.
 
 Read `references/specification.md`, `references/engineering-contract.md` and the bundled `assets/SecurityEvents.py` before implementation. This optional producer skill has **no component prerequisites**, including ZMQ and Fail2ban. Installing it only pins the standard and asset; do not touch host logging, service units or other repositories on skill selection.
 
