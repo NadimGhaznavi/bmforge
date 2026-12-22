@@ -5,7 +5,8 @@ description: Create, update or review static Bear & Moose architecture, componen
 
 # Bear & Moose graphics
 
-Choose the [view](references/usdp.md#artifact) that resolves the reader’s question before drawing the participants.
+Apply [our Unified Process](references/usdp.md).
+Choose the [view](references/usdp/design.md#what-a-picture-says) that resolves the reader’s question before drawing the participants.
 
 Read `references/specification.md`, `references/engineering-contract.md` and
 `references/visual-identity.md`. For technical views also read

@@ -5,7 +5,8 @@ description: Enforce BMForge's domain-grouped Python constants and stable progra
 
 # Application constants
 
-Follow a [shared rule](references/usdp.md#analysis) to its owner before assigning a constant to a domain.
+Apply [our Unified Process](references/usdp.md).
+Follow a [shared rule](references/usdp/analysis.md) to its owner before assigning a constant to a domain.
 
 Read `references/specification.md` and `references/engineering-contract.md`. This is a **baseline greenfield skill** installed with `bmforge-project`; no separate runtime service or dependency is introduced.
 

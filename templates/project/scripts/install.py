@@ -11,13 +11,11 @@ import subprocess
 import tempfile
 
 
-BMFORGE_COMPONENT = {"id": "bmforge.installation", "spec_version": "0.3.0"}
+BMFORGE_COMPONENT = {"id": "bmforge.installation", "spec_version": "0.5.0"}
 
 PROJECT_NAME = "__PROJECT_NAME__"
 # Turn this on only after implementing the project's full deployment contract.
 DEPLOYMENT_READY = False
-# Select this profile only for a container resource owner. No workload control.
-CONTAINER_RESOURCES = False
 # Exclusive application trees under BASE_DIR, separate from copied source.
 STATE_DIRS = ("conf", "data")
 COPY_TREES = ("__PROJECT_SLUG__", "scripts")
@@ -329,32 +327,14 @@ def lifecycle(args):
         raise ValueError("Credential helper belongs to a different application")
     mode = {'install': 'provision', 'upgrade': 'verify',
             'uninstall': 'revoke' if args.decommission else 'retain'}[args.action]
-    root = Path(__file__).resolve().parents[1]
-    database = None
-    if CONTAINER_RESOURCES:
-        container = load_helper('container_tool')
-        cfg = container.recipe(root)
-        database = cfg['database']
-        if cfg['repository'] != credentials.PROJECT:
-            raise ValueError("Container repository and credential project differ")
+    native = Installation(Path(__file__).resolve().parents[1])
+    # A non-root preview must inventory the same files as the root operation.
+    credentials.FILE_ROOT = Path('/etc') / credentials.PROJECT / 'credentials'
+    if args.dba_file and args.dba_file.resolve().is_relative_to(native.destination):
+        raise ValueError("Store operator credentials outside the installation")
 
-        def resources(check):
-            container.resources(cfg, args.action, args.dba_file, check=check,
-                                creating_login=check and args.action == 'install')
-    else:
-        native = Installation(root)
-        # A non-root preview must inventory the same files as the root operation.
-        credentials.FILE_ROOT = Path('/etc') / credentials.PROJECT / 'credentials'
-        if args.dba_file and args.dba_file.resolve().is_relative_to(native.destination):
-            raise ValueError("Store operator credentials outside the installation")
-
-        def resources(check):
-            native.apply(args.action, check=check)
-
-    # Check both sides before changing either. Credential ownership lives
-    # outside the installed payload so decommission also works after removal.
-    resources(True)
-    steps = credentials.prepare(mode, args.dba_file, expected_database=database)
+    native.apply(args.action, check=True)
+    steps = credentials.prepare(mode, args.dba_file)
     if args.check:
         return
     if args.decommission:
@@ -362,7 +342,7 @@ def lifecycle(args):
     if mode == 'provision':
         for apply in steps:
             apply()
-    resources(False)
+    native.apply(args.action, check=False)
     if mode == 'revoke':
         for apply in steps:
             apply()
@@ -378,10 +358,8 @@ def main() -> int:
     args = parser.parse_args()
     if args.decommission and args.action != 'uninstall':
         parser.error('--decommission requires uninstall')
-    if not CONTAINER_RESOURCES and not args.check and os.geteuid() != 0:
+    if not args.check and os.geteuid() != 0:
         parser.error('Run deployment as root; --check and --help do not require root')
-    if CONTAINER_RESOURCES:
-        os.umask(0o077)
     try:
         lifecycle(args)
     except (OSError, KeyError, ValueError, TypeError, SyntaxError, subprocess.SubprocessError) as error:

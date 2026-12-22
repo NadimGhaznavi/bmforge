@@ -5,7 +5,8 @@ description: Implement application-owned browser charts with Plotly.js, geograph
 
 # Display visualizations
 
-Identify the [user’s goal](references/usdp.md#use-case) and the decision the display must support.
+Apply [our Unified Process](references/usdp.md).
+Identify the [user’s goal](references/usdp/requirements.md#use-case) and the decision the display must support.
 
 Read `references/specification.md` and `references/engineering-contract.md`. Choose only the capability required by this application's UI:
 

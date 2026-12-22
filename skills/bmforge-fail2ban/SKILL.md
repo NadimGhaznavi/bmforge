@@ -5,7 +5,8 @@ description: Consume application security events from the native systemd journal
 
 # Journal events to local ban requests
 
-Trace the [scenario](references/usdp.md#scenario) from a matching event through the decision to request a ban.
+Apply [our Unified Process](references/usdp.md).
+Trace the [scenario](references/usdp/requirements.md#scenario) from a matching event through the decision to request a ban.
 
 Read `references/specification.md` and `references/engineering-contract.md`. For the blocking project's action client, require the locally pinned `bmforge-zmq` skill and its existing REQ/REP envelope; select ZMQ explicitly if absent. **Do not require ZMQ, Fail2ban or nftables in a producing application**: it should independently select `bmforge-security-events` and simply call `emit("abuse")`.
 

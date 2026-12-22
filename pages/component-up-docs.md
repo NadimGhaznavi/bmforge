@@ -5,7 +5,7 @@ locale: en-US
 language_name: English
 translation_key: bmforge-component-up-docs
 component_id: "bmforge.up-docs"
-spec_version: "0.6.0"
+spec_version: "0.7.0"
 spec_status: "draft"
 ---
 
@@ -20,11 +20,18 @@ pages and a worked example. All are available offline.
 
 ## USDP for agents
 
-Every project skill includes `references/usdp.md`. Follow the skill's
-link to the relevant workflow or term. The guide introduces the five
-core workflows, follows a scheduling decision through a late edit and
-explains how to hand over an unfinished investigation. Its links stay
-within the file. The diagrams are editable BMUml JSON with prose explanations.
+The human architect and the agent use the project's own artifacts to
+reason together. A request can start anywhere, from a new goal to a
+line of code. A trace shows how a change there could affect another
+decision. An agent should be able to explain the relationship while
+the choice is still open.
+
+Generated `AGENTS.md` introduces this way of working. Each project skill
+links to the local orientation at `references/usdp.md`. Short explanations
+and original illustrations in `references/usdp/` connect the models with
+one another and show how work overlaps during an iteration. The same ideas
+are available in prose. The guide and its editable diagrams stay inside
+the pin.
 
 Use the guide in the selected pin. It works in an application with a
 single optional skill, without a documentation scaffold or source checkout.
@@ -237,5 +244,5 @@ skill revision in the lock and the package version in application requirements.
 ## Method
 
 BMForge adapts USDP for collaboration between an architect and agents.
-The [local guide](#usdp-for-agents) supplies the vocabulary. The file
+The [local guide](#usdp-for-agents) illustrates that collaboration. The file
 layout, class responsibilities and starter format are BMForge conventions.

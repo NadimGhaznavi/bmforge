@@ -1,11 +1,10 @@
 # Project scenarios
 
-Start with a user or operator goal. Follow its analysis and design to the
-files and checks that realize it. To work backwards, search this directory
-for a file path or symbol, then read the use case on the matching page.
-
-Use [USDP for agents](../../.agents/skills/bmforge-up-docs/references/usdp.md)
-to choose a workflow or look up a term while reviewing a scenario.
+The architect and agent use [our Unified Process](../../.agents/skills/bmforge-up-docs/references/usdp.md)
+to develop this application together. A use case connects an actor's goal
+with the responsibilities, design and evidence behind it. A discussion
+can begin with any of them. A file path or symbol can lead back here
+to the reason for a decision.
 
 ## Application goals
 

@@ -36,3 +36,16 @@ UC-001 in the English Qt view at 1200 × 1060. It uses the
 [offscreen navigation fixture](../tests/test_browser_gui.py).
 Review both homepages at phone and desktop widths. Open each visual at
 full size and check its labels, links and alternative text.
+
+## Offline orientation
+
+[Workflow emphasis](workflows.svg) interprets USDP chapters 5 and 12 for
+one illustrative project. The highlighted iteration crosses all five
+workflows. [Traces](traces.svg) connects D-04 to the six perspectives in
+[the guide](../skills/bmforge/references/usdp.md). Dashed spokes mean
+correspondence in either direction. The shapes show no measured quantities.
+
+The same render command creates compact standalone `workflows.svg`
+and `traces.svg` for `skills/bmforge/references/usdp/`. Compare both
+with the delivered files. Omitting the repeated artwork keeps the figures
+small in independent pins. The source book figures stay local.

@@ -14,6 +14,15 @@ these questions without the original conversation.
 - Which design decisions deliver that outcome?
 - How can we tell whether the software delivers it?
 
+## Use the process
+
+Read [our USDP orientation](skills/bmforge/references/usdp.md) at the
+start of a session. Bring the question at hand into the conversation
+through the relevant [project scenario](docs/up/README.md). Explain
+the connection between an idea, the goal it serves and the design
+choice or evidence it changes. The architect owns intent and tradeoffs.
+Open only the related topics in the guide.
+
 ## What we are building
 
 - **An engineering library.** Turn decisions that recur across applications
@@ -27,8 +36,8 @@ these questions without the original conversation.
   Independent applications communicate through documented public APIs.
 - **A desktop browser for the architect.** The aim is to let a human explore
   reusable engineering knowledge alongside the views of a particular project.
-  BMForge is the first project it models. Today the browser displays the
-  use-case view. Keep project facts out of the reusable library.
+  BMForge is the first project it models. The SQL browser displays the
+  use-case view. The separate relay prototype links four views. Keep project facts out of the reusable library.
 
 The [project overview](index.md) illustrates this [development lifecycle](pages/images/bmforge-sdlc.en.svg).
 For example, SnakeLab and Ax3l used different MariaDB collations. A join
@@ -69,10 +78,9 @@ the pin. Apply and retest the change in a separate application-scoped task.
 
 ## Use the Unified Process to make decisions
 
-Use [USDP for agents](skills/bmforge/references/usdp.md) for the workflows
-and [glossary](skills/bmforge/references/usdp.md#glossary). In this source
-checkout, that file supplies the `references/usdp.md` links in every
-project skill. In an application, follow the link inside the selected pin.
+The [topic index](skills/bmforge/references/usdp.md#glossary) and its
+linked pages supply the `references/usdp.md` and `references/usdp/`
+links in every project skill. In an application use the selected pin.
 
 BMForge [tailors the process](docs/references/unified-process/USDP-Chapter-17/USDP-Chapter-17.md#174-specializing-the-unified-process)
 to each project's needs. Follow the [BMForge iteration guide](pages/component-up-docs.md#how-to-run-an-iteration).
@@ -130,7 +138,7 @@ commit book text, publish it or include it in skill bundles.
 Follow the [browser specification](pages/bmforge-browser.md). The human
 owns the use cases and analysis. Codex produces the authorized design,
 implementation, deployment and test artifacts. Author the model in VS Code.
-Trust it. Keep the browser read-only, with no editor, model validator,
+Trust it. Keep the SQL browser read-only, with no editor, model validator,
 HTTP listener or background refresh. Further views and generation of skills
 from the model require separately selected increments.
 
@@ -147,6 +155,12 @@ example and fix them in that project. Keep workarounds out of BMForge.
 The [navigation test](tests/test_browser_gui.py)
 checks that the Human can inspect the selected use case. The
 [database test](tests/test_browser.py) checks that MariaDB refuses writes.
+
+**UC-002 · Review a relay change.** The architect selected a separate
+[BMSMTP workspace](docs/up/UC-002.md) for four linked views, Codex chat
+and explicit human file edits. Keep the SQL browser read-only. Develop
+and verify this feature using disposable relay fixtures. Never open a
+consumer project in the workspace without its owner's direction.
 
 ### BMForge Skills
 
@@ -188,11 +202,13 @@ the manager or its instructions.
 
 - For new projects, `init` requires a canonical `--name` for
   `scripts/new-release.sh`. Supply the canonical scaffold and prerequisites,
-  editable scenarios and all seven baseline skills. Pin `bmforge-project`,
+  editable scenarios and the seven default native skills. Pin `bmforge-project`,
   `bmforge-constants`, `bmforge-localization`, `bmforge-installation`,
   `bmforge-credentials`, `bmforge-up-docs` and `bmforge-checkpoint`.
-  Include the PyPI BMUml pin in `requirements.txt` and `bmuml` in the
-  deployed imports. Add optional infrastructure only by explicit selection.
+  For containers select `bmforge-containerization` in place of
+  `bmforge-installation`, or explicitly select both for both distributions.
+  Match the release script's `distribution` to the selection. Include the
+  PyPI BMUml pin in `requirements.txt` and `bmuml` in native deployed imports. Add optional infrastructure only by explicit selection.
 - For existing projects, `attach` installs only selected pins, lock and
   manager. Report the BMUml pin for owner-approved adoption in the
   application. Preserve dependency files, agent instructions, other skills, code, release tooling
@@ -266,12 +282,13 @@ before adding layers, workers, queues, retries or optional behaviour.
   with sequential `start` and `stop` in explicit order.
 - **Delivery.** Follow [runtime configuration](pages/runtime-configuration.md),
   [CMDB](pages/cmdb-compliance.md) and the [installation lifecycle](pages/component-installation.md).
-  Complete and test install, upgrade and uninstall for each supported role.
+  Complete and test install, upgrade and uninstall for each supported native role.
   Preserve client/server roles. Record ownership, CMDB identity and the
   last verified version under `BASE_DIR`, including library-only installs.
   Keep [container publication](pages/component-containerization.md) scripts
-  unchanged and workload control independent. Native and container projects
-  share `scripts/uninstall.sh`. It removes owned data, configuration and databases.
+  unchanged and workload control independent. Use `scripts/uninstall.sh` for native
+  removal. Containers use `scripts/provision-container.sh` and
+  `scripts/deprovision-container.sh` for credentials and persistent resources.
   Preserve external resources. Only confirmed `--decommission` also retires
   owned [credentials](pages/component-credentials.md).
 - **Git operations in applications.** Follow the [Git contract](pages/component-git.md)

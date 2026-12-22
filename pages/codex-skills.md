@@ -57,11 +57,14 @@ The owner approves the application change separately.
 
 The pinned manager offers two read-only checks: `python3 .agents/bmforge/manage.py verify --project .` confirms **local hashes only, without Git or network**, while `... check --project .` also uses Git to compare against a separately refreshed local BMForge cache. Neither changes pins or application files.
 
-New projects pin seven core skills for project structure, constants,
+Native projects pin seven skills for project structure, constants,
 localization, installation, [credentials]({{ site.baseurl }}{% link pages/component-credentials.md %}),
 [Unified Process Documentation]({{ site.baseurl }}{% link pages/component-up-docs.md %})
 and [checkpoints]({{ site.baseurl }}{% link pages/component-checkpoint.md %}).
-They include an empty `credentials.json` and `scripts/credentials.sh`.
+For container-only projects select `--components bmforge-containerization`
+to replace the native installation skill. Select
+`--components bmforge-installation,bmforge-containerization` for both.
+All three choices include an empty `credentials.json` and `scripts/credentials.sh`.
 An existing project can select `bmforge-installation,bmforge-credentials`
 explicitly. Attachment leaves existing scripts and infrastructure untouched.
 
@@ -77,10 +80,11 @@ The skill needs no `bmforge-git` pin and installs no software or hooks.
 
 ## 4. Review a scenario
 
-Every project skill carries **USDP for agents** in `references/usdp.md`.
-Its links take you to a workflow or glossary entry inside the project.
-Even a single optional skill supplies the guide. Try asking, “Using the
-local guide, explain what this failure tells us and what remains unproven.”
+The generated `AGENTS.md` introduces **our Unified Process**. Every
+skill carries the same orientation in `references/usdp.md`, with linked
+explanations and illustrations. Even a single optional skill works offline.
+An existing project keeps its own instructions. Try asking, “What other
+goals would this design change affect, and why?”
 
 Open `docs/up/README.md` and choose a goal. Try asking Codex, “Use
 `$bmforge-up-docs` to trace a rejected edit back to the use case. Show
@@ -150,8 +154,8 @@ It installs no daemons and changes no network settings.
 
 Select [`bmforge-containerization`]({{ site.baseurl }}{% link pages/component-containerization.md %})
 independently for Podman builds and BMConHub publication. It bundles the
-publisher and resource provisioning helper. The standard `scripts/uninstall.sh`
-erases owned data. Use `--decommission` only to retire credentials too.
+publisher, `scripts/provision-container.sh` and `scripts/deprovision-container.sh`.
+Use `--decommission` on deprovisioning only to retire credentials too.
 Attaching the skill leaves application files and infrastructure untouched.
 
 For a producer-only integration, select **`bmforge-security-events`** alone. It pins the [security-event producer]({{ site.baseurl }}{% link pages/component-security-events.md %}) and its small Python template: application code emits a named event, while the trusted request ingress and systemd journal handle address attribution and delivery. It does not select ZMQ, Fail2ban, nftables or a new logging service. The blocking project separately selects Fail2ban and its required ZMQ skill.
