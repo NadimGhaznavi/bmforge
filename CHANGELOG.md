@@ -9,6 +9,8 @@ permalink: /CHANGELOG/
 
 ## [Unreleased]
 
+## [0.36.0] - 2026-12-22 @ 06:25
+
 ### Summary
 
 The BMSMTP workspace prototype brings a text conversation and four
