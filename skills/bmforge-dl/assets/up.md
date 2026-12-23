@@ -6,8 +6,8 @@
 
 ## Use case
 
-A maintainer asks an agent to fix a defect and later authorizes a commit
-and push. The agent tracks the work without a separate reminder.
+A maintainer requests verification or asks for `dl publish`. The agent
+tracks the work and prepares the release without repeated approval.
 
 ## Analysis
 
@@ -17,7 +17,12 @@ Git owns the history and the project owns the release procedure.
 ## Design
 
 Run `dl start` before every new or resumed task. Wait for success.
-Check the scope of every changed file.
+Finish verification alone with `dl close`. A publish request covers each
+required candidate commit and push. Check every path and destination.
+Skip clean trees and stop for unrelated changes. After each `dl commit`,
+run `dl start` before reviewing the new clean commit. Record the passing
+checkpoint, confirm publication, verify refs and tag recording, then
+run `dl close`.
 Use the [skill](../../../.agents/skills/bmforge-dl/SKILL.md) for the
 approved operation. If recording fails after Git succeeds, preserve the
 commit and identify it by its full ID.
@@ -34,4 +39,5 @@ review, skill installation and resumed edits. Fail the start and verify
 the agent stops before work begins. Check a commit
 and push, a local merge and a release separately. Include an unrelated
 edit and verify it stays out of history. Interrupt recording and confirm
-that recovery produces no duplicate commit or release.
+that recovery produces no duplicate commit or release. Compare clean and
+dirty candidates. Verify retained time and unchanged Git state on close.
