@@ -67,8 +67,13 @@ installing dependencies, running migrations or otherwise changing state.
 A direct request to implement, fix or rewrite something authorizes that
 scope. Ask if intent is unclear. Once authorized, complete the work, tests
 and changelog without per-edit prompts. Pause for new dependencies or
-material changes in scope, design or technology. Commits, pushes, releases
-and deployments each need separate authorization.
+material changes in scope, design or technology. An explicit `dl publish` request
+authorizes the candidate `dl commit` and push for the agreed scope, the
+clean-commit checkpoint record after verification and the requested release.
+Review every path first because `dl commit` stages all changes. Stop if
+unrelated work would be included. Keep the release script's interactive
+confirmation. Standalone commits, pushes, releases outside this scope and
+deployments require separate authorization.
 
 **Stay in BMForge.** Develop and review its specifications, templates, skills
 and tests here. Inspect consumers such as Ax3l, BMCyber and DevLog read-only.

@@ -162,7 +162,7 @@ It installs no daemons and changes no network settings.
 
 Select [`bmforge-containerization`]({{ site.baseurl }}{% link pages/component-containerization.md %})
 independently for Podman builds and BMConHub publication. It bundles the
-publisher, `scripts/provision-container.sh` and `scripts/deprovision-container.sh`.
+publisher, `scripts/provision-container.sh`, `scripts/verify-container.sh` and `scripts/deprovision-container.sh`.
 Use `--decommission` on deprovisioning only to retire credentials too.
 Attaching the skill leaves application files and infrastructure untouched.
 

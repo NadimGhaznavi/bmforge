@@ -9,6 +9,29 @@ permalink: /CHANGELOG/
 
 ## [Unreleased]
 
+### Summary
+
+Operators can verify container resources and credential delivery without
+DBA access or changes to existing settings. One explicit BMForge publication
+request also covers the candidate commit and push. The test guide explains
+how to restore GIF test discovery when the local
+environment lacks Pillow.
+
+### Added
+
+- Added `scripts/verify-container.sh` to Containerization 0.6.0 for #43.
+  Updated the skill, runbook, scenario, project generator and release checks.
+  Added tests for ownership, delivery and unchanged resources across all recipes.
+
+### Changed
+
+- Clarified BMForge release authorization and documented the Dahlia review.
+
+### Fixed
+
+- Documented the missing `PIL` import and the focused check for all three
+  GIF cases using the existing Pillow pin in `requirements-test.txt`.
+
 ## [0.36.2] - 2026-12-23 @ 02:37
 
 ### Summary

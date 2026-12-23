@@ -121,7 +121,7 @@ class DatabaseBundleTests(unittest.TestCase):
         for component, version, asset in (
             ("db-server", "0.6.0", "DbMgr.py"),
             ("credentials", "0.2.0", "scripts/credentials.py"),
-            ("containerization", "0.5.0", "scripts/container_tool.py"),
+            ("containerization", "0.6.0", "scripts/container_tool.py"),
         ):
             name = "bmforge-" + component
             with self.subTest(skill=name):
@@ -1585,7 +1585,7 @@ class SkillBootstrapTests(unittest.TestCase):
         self.assertEqual(recipe["project"], "__OWNER__/acmeapp")
         scenario = (self.project / "docs/up/components/containerization.md").read_text()
         self.assertFalse((self.project / "docs/up/components/installation.md").exists())
-        for name in ("publish-container.sh", "provision-container.sh", "deprovision-container.sh"):
+        for name in ("publish-container.sh", "provision-container.sh", "verify-container.sh", "deprovision-container.sh"):
             script = self.project / "scripts" / name
             self.assertTrue(os.access(script, os.X_OK))
             self.assertEqual(script.read_bytes(), (ROOT / "components/templates/containerization/scripts" / name).read_bytes())
@@ -1598,7 +1598,7 @@ class SkillBootstrapTests(unittest.TestCase):
         scripts = self.project / "scripts"
         self.assertIn('readonly distribution="both"', (scripts / "new-release.sh").read_text())
         for name in ("install.sh", "upgrade.sh", "uninstall.sh", "publish-container.sh",
-                     "provision-container.sh", "deprovision-container.sh", "credentials.sh"):
+                     "provision-container.sh", "verify-container.sh", "deprovision-container.sh", "credentials.sh"):
             self.assertTrue(os.access(scripts / name, os.X_OK), name)
         self.assertNotIn("container_tool", (scripts / "install.py").read_text())
         self.assertNotIn("CONTAINER_RESOURCES", (scripts / "install.py").read_text())
@@ -1610,7 +1610,7 @@ class SkillBootstrapTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         lock = json.loads((self.project / module.LOCK).read_text())
         self.assertEqual(set(lock["skills"]), {"bmforge-containerization"})
-        self.assertEqual(lock["skills"]["bmforge-containerization"]["spec_version"], "0.5.0")
+        self.assertEqual(lock["skills"]["bmforge-containerization"]["spec_version"], "0.6.0")
         self.assertEqual(agents.read_text(), "Keep my workspace rules")
         self.assertFalse((self.project / "scripts").exists())
         folder = self.project / ".agents/skills/bmforge-containerization"
@@ -1618,7 +1618,7 @@ class SkillBootstrapTests(unittest.TestCase):
             self.assertEqual((folder / destination).read_bytes(), (ROOT / original).read_bytes())
         self.assertEqual(self.run_manager("verify").returncode, 0)
         self.assertFalse((folder / "assets/scripts/remove.sh").exists())
-        (folder / "assets/scripts/provision-container.sh").write_text("drift")
+        (folder / "assets/scripts/verify-container.sh").write_text("drift")
         self.assertEqual(self.run_manager("verify").returncode, 1)
 
     def test_containerization_add_and_check_leave_recipe_unchanged(self):
