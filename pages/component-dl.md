@@ -5,7 +5,7 @@ locale: en-US
 language_name: English
 translation_key: bmforge-component-dl
 component_id: "bmforge.dl"
-spec_version: "0.1.0"
+spec_version: "0.2.0"
 spec_status: "draft"
 ---
 
@@ -17,11 +17,12 @@ may be committed, merged, pushed or released.
 ## Start work
 
 Check the checkout root, branch, GitHub `origin` and working changes.
-Use the configured `dl` from that root. Issue `dl start` at the beginning
-of each authorized task, including resumed work and standalone requests
-to commit, merge or release. Require a successful start before proceeding.
-DevLog decides whether to create or resume the task. Leave read-only
-discussion and installation of the pin alone.
+Run `dl start` before every new or resumed task and wait for success.
+All work counts, including discussion, read-only review, skill installation
+and standalone requests to commit, merge or release. Start before installing
+`bmforge-dl` itself when the owner selects it. The agent runs the client.
+The skill manager leaves tracking to the agent. DevLog selects or resumes
+the task.
 
 ## Perform the approved operation
 
@@ -70,12 +71,14 @@ outside skill setup.
 
 ## Acceptance checks
 
-- Install the skill alone and verify the offline instructions. Existing
-  files, refs and task state must survive setup. An unselected project
-  keeps its ordinary workflow.
-- Request a fix without mentioning DevLog. Observe `dl start` before the
-  first change. Withhold the client or fail the start and verify no edit
-  or closing operation occurs.
+- Ask separately for a discussion, read-only review, skill installation
+  and a resumed fix without mentioning the timer. Observe a successful
+  `dl start` before each task, including the first installation of this
+  skill. Withhold the client or fail the start and verify work stops.
+- Install the skill alone and verify the offline instructions. Check that
+  the manager issues no additional tracking commands and preserves existing
+  files and refs. An unselected project keeps its ordinary workflow.
+
 - In disposable checkouts, authorize each operation separately. Verify
   one recorded commit and push, a two-parent merge with unchanged remote
   refs, and one confirmed release with the original arguments and tag.

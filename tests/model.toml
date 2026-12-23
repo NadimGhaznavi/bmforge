@@ -339,12 +339,12 @@ checks = [
 goal = "bmforge.dl"
 level = "integration"
 given = "An established project with its own instructions and release script selects DevLog alone."
-expect = "The pin supplies the start, commit, merge and release commands. Setup and checks leave DevLog, tracked files, refs and documentation untouched."
+expect = "The agent must start tracking before all work including initial installation, discussion and review. The manager preserves tracked files, refs and documentation without calling DevLog itself."
 via = ["attach-dl"]
 
 [procedures.attach-dl]
 steps = "Put a recording dl on PATH. Attach, verify and check locally. Inspect the command mapping, compare refs and files and check the invocation log."
-checks = ["test_skill_bootstrap.SkillBootstrapTests.test_dl_attaches_alone_without_starting_a_task_or_changing_project_files"]
+checks = ["test_skill_bootstrap.SkillBootstrapTests.test_dl_agent_tracks_all_work_and_manager_preserves_project_files"]
 
 [cases.TC-DL-02]
 goal = "bmforge.dl"

@@ -347,7 +347,7 @@ class SkillBootstrapTests(unittest.TestCase):
             self.assertIn("`scripts/services` supporting `start` and `stop`", guidance)
             self.assertIn("no dependency awareness is required", guidance)
 
-    def test_dl_attaches_alone_without_starting_a_task_or_changing_project_files(self):
+    def test_dl_agent_tracks_all_work_and_manager_preserves_project_files(self):
         (self.project / "scripts").mkdir()
         (self.project / "scripts/new-release.sh").write_text("owner release process\n")
         (self.project / "AGENTS.md").write_text("owner instructions\n")
@@ -366,12 +366,17 @@ class SkillBootstrapTests(unittest.TestCase):
         self.assertFalse((self.project / "docs").exists())
         pins = json.loads((self.project / module.LOCK).read_text())["skills"]
         self.assertEqual(set(pins), {"bmforge-dl"})
-        self.assertEqual(pins["bmforge-dl"]["spec_version"], "0.1.0")
+        self.assertEqual(pins["bmforge-dl"]["spec_version"], "0.2.0")
         pin = self.project / ".agents/skills/bmforge-dl"
         self.assertEqual((pin / "references/specification.md").read_bytes(),
                          (ROOT / "pages/component-dl.md").read_bytes())
         guide = (pin / "SKILL.md").read_text()
-        self.assertIn("`dl start`", guide)
+        self.assertIn("`dl start` at the repository root before every new or resumed task", guide)
+        self.assertIn("Wait for success before proceeding", guide)
+        self.assertIn("All work counts, including discussion, read-only review, skill installation",
+                      " ".join(guide.split()))
+        setup = (ROOT / "skills/bmforge/references/setup.md").read_text()
+        self.assertIn("`dl start` at the project root before installing it", " ".join(setup.split()))
         for operation, wrapper in (
             ("git commit", 'dl commit "$message"'),
             ("git merge", 'dl merge "$branch" "$message"'),
@@ -399,7 +404,10 @@ class SkillBootstrapTests(unittest.TestCase):
         self.assertEqual(pins.pop("bmforge-dl")["source_commit"], git(self.source, "rev-parse", "HEAD"))
         self.assertEqual(pins, baseline)
         self.assertEqual((instructions.read_text(), release.read_bytes()), before)
-        self.assertIn("0.1.0", page.read_text())
+        self.assertIn("0.2.0", page.read_text())
+        for text in (before[0], page.read_text()):
+            self.assertIn("discussion, read-only review", " ".join(text.split()))
+            self.assertIn("skill installation", text)
         self.assertEqual(self.run_manager("verify").returncode, 0)
 
     def test_checkpoint_attach_is_independent_and_preserves_existing_release_tooling(self):

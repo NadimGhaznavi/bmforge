@@ -1,15 +1,15 @@
 ---
 name: bmforge-dl
-description: Use DevLog automatically when starting or resuming authorized project work, before editing, and for commit, merge and release requests even when the user does not mention dl.
+description: Use DevLog automatically for every new or resumed project task, including discussion, read-only review, skill installation, commits, merges and releases.
 ---
 
 # Track work with DevLog
 
 Apply [our Unified Process](references/usdp.md).
-Run `dl start` at the repository root when beginning or resuming an
-authorized task. Wait for success before editing or running a standalone
-commit, merge or release. Let DevLog handle resumption. Keep discussion,
-read-only review and skill installation free of tracking commands.
+Run `dl start` at the repository root before every new or resumed task.
+Wait for success before proceeding. All work counts, including discussion,
+read-only review, skill installation and standalone commit, merge or release
+requests. Let DevLog handle resumption. Tracking grants no permission to edit.
 
 Use the installed client. If the shell lacks `dl` on `PATH`, use the
 native executable at `/opt/prod/devlog/bin/dl` when installed.

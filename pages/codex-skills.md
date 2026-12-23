@@ -78,8 +78,9 @@ explicitly. Attachment leaves existing scripts and infrastructure untouched.
 ### Let Codex manage DevLog
 
 Ask `$bmforge` to add [`bmforge-dl`]({{ site.baseurl }}{% link pages/component-dl.md %})
-to a project that uses DevLog. From then on, ask for work as usual.
-Codex runs `dl start` when work begins and uses `dl commit`, `dl merge`
+to a project that uses DevLog. Codex runs `dl start` before installing it
+and before every new or resumed task, including discussion, read-only
+review and skill installation. Codex uses `dl commit`, `dl merge`
 or `dl publish` when you authorize the operation. A commit stages all
 changes and pushes, so both actions need approval. A merge stays local.
 Publication runs your existing release script and leaves the timer unchanged.

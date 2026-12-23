@@ -485,9 +485,9 @@ or material scope expansion. Permission to implement does not authorize
 commits, pushes, releases or deployments.
 
 If this project pins `bmforge-dl`, follow `.agents/skills/bmforge-dl/SKILL.md`
-automatically. In that case run `dl start` when authorized work begins or
-resumes, before editing, and use DevLog for approved commits, merges and
-releases.
+automatically. Run `dl start` before every new or resumed task in that
+project, including discussion, read-only review and skill installation.
+Wait for success. Use DevLog for approved commits, merges and releases.
 
 For EVERY completed logical change, including small code, tests, documentation,
 configuration and maintenance work, update `CHANGELOG.md` under the single

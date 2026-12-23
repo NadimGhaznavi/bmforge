@@ -304,7 +304,7 @@ exact names and prerequisites. Select only what the scenario requires.
 
 | Need | Selection and boundary |
 | --- | --- |
-| Agent-managed DevLog tracking | Select [`bmforge-dl`](pages/component-dl.md) independently. In an opted-in project, issue `dl start` when authorized work begins and use `dl commit`, `dl merge` or `dl publish` for approved operations. A commit also pushes. |
+| Agent-managed DevLog tracking | Select [`bmforge-dl`](pages/component-dl.md) independently. In an opted-in project, issue `dl start` before every new or resumed task, including discussion, read-only review and skill installation. Use `dl commit`, `dl merge` or `dl publish` for approved operations. A commit also pushes. |
 | Human-facing HTML | Follow [HTTP presentation and time checks](pages/component-http.md) and the pinned [BMDynIP reference](components/reference/bmdynip/bmdynip/server/static/). Choose saturated primary accents on dark surfaces, strong contrast and keyboard/mobile access. Avoid pastels, DNS features and GUIs for API-only services. |
 | Human-facing timestamps | Render `yyyy-mm-dd hh:mm:ss` with zero padding, 24-hour time and no fractions. Use the same application timezone on server and client, defaulting to server local time. Keep machine timestamps unambiguous. |
 | Interactive displays | Select only the [pinned libraries](pages/component-visualization.md) needed. Use Plotly.js for charts, Leaflet for maps and Cytoscape.js for relationships. [Timeline editing](pages/component-timeline.md) requires HTTP and pinned vis-timeline. |
