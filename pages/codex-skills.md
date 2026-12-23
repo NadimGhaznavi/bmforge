@@ -57,6 +57,13 @@ The owner approves the application change separately.
 
 The pinned manager offers two read-only checks: `python3 .agents/bmforge/manage.py verify --project .` confirms **local hashes only, without Git or network**, while `... check --project .` also uses Git to compare against a separately refreshed local BMForge cache. Neither changes pins or application files.
 
+When a template moves, an older manager can stop before reporting its
+own update. Follow the [offline recovery procedure](https://github.com/NadimGhaznavi/bmforge/blob/main/skills/bmforge/references/setup.md#project-checks)
+to run a trusted checkout’s manager against the project. A missing input
+leaves the affected skill unresolved. The checker reports other skills
+and the manager, then exits with status 2. Installation still requires
+every selected input.
+
 Native projects pin seven skills for project structure, constants,
 localization, installation, [credentials]({{ site.baseurl }}{% link pages/component-credentials.md %}),
 [Unified Process Documentation]({{ site.baseurl }}{% link pages/component-up-docs.md %})

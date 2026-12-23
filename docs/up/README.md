@@ -1,6 +1,6 @@
 # BMForge project guide
 
-[Amber review](candidate.md) · [Zaffre review](review-0.35.0.md) · [Wisteria review](review-0.33.0.md) · [Plum review](review-0.32.0.md) · [Test guide](testing.md) ·
+[Begonia review](review-0.36.1.md) · [Amber review](candidate.md) · [Zaffre review](review-0.35.0.md) · [Wisteria review](review-0.33.0.md) · [Plum review](review-0.32.0.md) · [Test guide](testing.md) ·
 [Next-step proposals](next-steps.md) · [Decision record](../../DECISIONS.md)
 
 Follow a goal to the design, implementation and tests that realize it.
@@ -15,8 +15,8 @@ to discuss what a decision means across the affected views.
 | [UC-002 · Review a relay change](UC-002.md) | Can the architect and agent reason about the same selected artifact? | [Sandbox checks](UC-002.md#acceptance) |
 | [SK-01 · Change a skill](SK-01.md) | Which requirements and packages does the change affect? | [Impact and test review](candidate.md#package-impact) |
 | [SK-02 · Check a user installation](SK-02.md) | Does an installed entry point match the requested release? | [Earlier release comparisons](review-2026-12-20.md#installation-evidence) |
-| [SK-03 · Adopt a skill in a project](SK-03.md) | Which files may change and what stays with the owner? | [Offline adoption](candidate.md#package-impact) |
-| [SK-04 · Check completed work](SK-04.md) | Has the whole release candidate been reviewed and verified? | [Release decision](candidate.md#release-decision) |
+| [SK-03 · Adopt a skill in a project](SK-03.md) | Which files may change and what stays with the owner? | [Offline adoption](review-0.36.1.md) |
+| [SK-04 · Check completed work](SK-04.md) | Has the whole release candidate been reviewed and verified? | [Release decision](review-0.36.1.md) |
 | [SK-05 · Use USDP offline](SK-05.md) | Can an agent reason about an unfamiliar scenario using only its project? | [Offline trial](SK-05.md#evaluation) and [diagram checks](testing.md#bmuml-adoption) |
 | [TF-01–08 · Test a build](testing.md) | What would expose a wrong result, and which cases have evidence? | [Test evaluation](testing.md#evaluation) |
 | [UP-01 · Find missing evidence](UP-01.md) | Which agreed outcomes still need an observation, and who can supply it? | [Review of required evidence](UP-01.md#evaluation) |

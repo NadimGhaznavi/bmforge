@@ -9,6 +9,14 @@ permalink: /decisions/
 
 # BMForge decision record
 
+## 2026-12-23 — Keep offline comparisons independent
+
+[SK-03](docs/up/SK-03.md) uses the running manager’s bundle definitions.
+A renamed input can invalidate one comparison while other updates remain
+observable. Report partial results with exit 2 and keep installation strict.
+A trusted source manager can read an older project’s lock without replacing
+its checker or guessing how to translate paths.
+
 ## 2026-12-22 — Review BMSMTP through a shared desktop workspace
 
 The architect selected a [single-project prototype](docs/up/UC-002.md).

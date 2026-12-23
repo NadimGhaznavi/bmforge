@@ -14,6 +14,21 @@ files with the lock and looks for changes against a clean local BMForge
 local checkout. A recorded local source or `~/.cache/bmforge-upstream` may
 also be used. Record the reported snapshot. The check never fetches.
 
+If a required input is missing, report the skill and path. Exit 2 means
+the comparison is incomplete even if other pins have results. An older
+manager may stop at the first renamed file. From the project root, use
+the manager in a trusted, clean BMForge main checkout to compare against
+that same checkout. For the default cache run
+
+```sh
+source_dir="$HOME/.cache/bmforge-upstream"
+python3 -B "$source_dir/skills/bmforge/scripts/manage.py" check --project . --source "$source_dir"
+```
+
+This reads the project's existing lock and leaves its manager and pins
+intact. If the checkout itself lacks a required input, report the gap
+to BMForge. Leave upgrades to the owner.
+
 If Git is prohibited, use `python3 .agents/bmforge/manage.py verify --project .`.
 It checks local pin and manager hashes without Git, network or writes.
 Report modifications separately from available updates and unavailable
