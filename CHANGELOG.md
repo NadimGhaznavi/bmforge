@@ -9,6 +9,8 @@ permalink: /CHANGELOG/
 
 ## [Unreleased]
 
+## [0.36.2] - 2026-12-23 @ 02:37
+
 ### Summary
 
 DevLog now counts time spent discussing a project, reviewing it and
