@@ -86,6 +86,10 @@ elif tool == "curl":
 elif tool == "podman":
     if args[0] == "build":
         assert not Path("test-output").exists()
+        if Path("sample").exists():
+            paths = ["..", ".", "sample", "sample/__init__.py", "sample/static.txt", "sample/run"]
+            modes = {name: Path(name).stat().st_mode & 0o777 for name in paths}
+            (home / "modes").write_text(json.dumps(modes))
         Path(option("--iidfile")).write_text("b"*64)
     if args[0] == "run":
         assert args[1:] == ["--rm", "--read-only", "--network", "none", "b"*64, "--help"]
@@ -232,6 +236,28 @@ class ContainerizationTests(unittest.TestCase):
         self.config.write_text(json.dumps(self.cfg))
         self.declare({"db": {"type": "mariadb", "vault": "example-db", **self.cfg["database"]}})
         return "--dba-file", self.dba
+
+    def test_private_workspace_and_readable_build_context(self):
+        package = self.app / "sample"
+        package.mkdir()
+        (package / "__init__.py").write_text("value = 42\n")
+        (package / "static.txt").write_text("asset")
+        executable = package / "run"
+        executable.write_text("#!/bin/sh\necho ready\n")
+        executable.chmod(0o755)
+        self.env["TMPDIR"] = str(self.home)
+        self.assertNotIn("system.posix_acl_default", os.listxattr(self.home))
+        self.release()
+        self.invoke("publish-container", TAG)
+        self.assertEqual(json.loads((self.home / "modes").read_text()), {
+            "..": 0o700, ".": 0o755, "sample": 0o755, "sample/__init__.py": 0o644,
+            "sample/static.txt": 0o644, "sample/run": 0o755,
+        })
+        receipt = self.home / ".local/state/bmconhub/publications/example" / TAG
+        self.assertEqual(receipt.stat().st_mode & 0o777, 0o700)
+        for name in ("publish.lock", "build-inputs", "podman-version.txt", "digest"):
+            self.assertEqual((receipt / name).stat().st_mode & 0o777, 0o600, name)
+        self.assertEqual(self.dba.stat().st_mode & 0o777, 0o600)
 
     def test_publish_resumes_recording_from_receipt(self):
         self.release()

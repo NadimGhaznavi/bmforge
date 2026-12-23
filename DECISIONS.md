@@ -9,6 +9,17 @@ permalink: /decisions/
 
 # BMForge decision record
 
+## 2026-12-23 — Keep the publisher private and its image payload readable
+
+[Issue #44](https://github.com/NadimGhaznavi/bmforge/issues/44) exposed
+a gap in [container publication](pages/component-containerization.md#publish-on-sally).
+The publisher's 0077 mask also applied to Git. Plain copies carried
+owner-only files into the image, where the runtime user could not read them.
+Use 0022 only for the clone inside the 0700 workspace. Git preserves the
+tracked executable distinction. This avoids recursive permission changes,
+host ACL setup and wider access to publication records. [SK-01](docs/up/SK-01.md#container-publication)
+records the evidence and adoption boundary.
+
 ## 2026-12-23 — Close completed tasks and prepare publication in DevLog projects
 
 The architect extends [BMForge's publication decision](#2026-12-23--one-approval-for-bmforge-publication)

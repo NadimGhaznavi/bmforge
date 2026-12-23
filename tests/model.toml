@@ -513,12 +513,13 @@ checks = ["test_skill_bootstrap.DatabaseBundleTests.test_transaction_contract_an
 goal = "bmforge.containerization"
 level = "integration"
 given = "Publish a tagged image, interrupt recording, or fail provenance or smoke checks."
-expect = "A receipt supports resumption. Invalid inputs or failed smoke checks prevent publication."
+expect = "A private workspace contains a checkout readable and executable as tracked by a non-root image user. Receipts and locks stay private. A receipt supports resumption. Invalid inputs or failed smoke checks prevent publication."
 via = ["publish-image"]
 
 [procedures.publish-image]
-steps = "Use isolated command substitutes and inspect the receipt, calls and destination."
+steps = "Inspect modes at the build command after a real tagged clone without a default ACL. Use isolated command substitutes and inspect the receipt, calls and destination."
 checks = [
+  "test_containerization.ContainerizationTests.test_private_workspace_and_readable_build_context",
   "test_containerization.ContainerizationTests.test_publish_resumes_recording_from_receipt",
   "test_containerization.ContainerizationTests.test_refuses_unverified_tag_or_registry",
   "test_containerization.ContainerizationTests.test_failed_smoke_never_pushes",
