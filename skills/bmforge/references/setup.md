@@ -6,9 +6,16 @@ Confirm the selected components and destination before any writes.
 The owner need not know the manager syntax.
 
 When the owner selects `bmforge-dl`, run `dl start` at the project root
-before installing it. Wait for success. In opted-in projects do the same
-before every task, including read-only checks and skill installation. Finish installation with `dl close`
-when the task ends without a commit or merge.
+before installing it. Wait for success. In opted-in projects start before
+every task, including read-only checks and skill installation.
+
+When installation ends without a commit or merge, finish with
+`dl close "$description"`. If the client lacks description support
+(as in DevLog 2.1.0), pause when work stops and report the pending task.
+
+Keep tests under the owning project's timer. Never run live DevLog
+commands from a disposable fixture. Use a substitute or isolated service
+for tracking tests. Return to the owning checkout for live commands.
 
 ## Project checks
 

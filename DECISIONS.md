@@ -9,6 +9,27 @@ permalink: /decisions/
 
 # BMForge decision record
 
+## 2026-12-23 — Describe tracked outcomes and isolate test repositories
+
+The architect counts the entire task, including conversation, analysis,
+planning, implementation and testing. Replies and directory changes do
+not end it. The agent judges when to finish one entry and start another
+for an independent issue, even within a single conversation.
+
+The architect identified two problems in the daily report. “Completed”
+hid the result of a review. A disposable repository appeared as a project.
+[DevLog guidance](pages/component-dl.md) keeps live time on the project
+that owns the work and requires isolated tracking for tests. A GitHub
+origin alone cannot distinguish a fixture from a real assignment.
+
+The architect requires a description on every completed task. Use the
+commit or merge subject or supply the outcome directly on close. A chat
+summary alone is insufficient. DevLog 2.1.0 cannot store a description
+on close. Pause at the end of work pending support to avoid recording
+idle time or losing the opportunity to describe the task. Adding a task description to the client,
+service and report belongs to DevLog. [SK-01](docs/up/SK-01.md#devlog-task-tracking)
+separates the guidance checks from that application decision.
+
 ## 2026-12-23 — Keep the publisher private and its image payload readable
 
 [Issue #44](https://github.com/NadimGhaznavi/bmforge/issues/44) exposed

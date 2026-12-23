@@ -366,7 +366,7 @@ class SkillBootstrapTests(unittest.TestCase):
         self.assertFalse((self.project / "docs").exists())
         pins = json.loads((self.project / module.LOCK).read_text())["skills"]
         self.assertEqual(set(pins), {"bmforge-dl"})
-        self.assertEqual(pins["bmforge-dl"]["spec_version"], "0.3.0")
+        self.assertEqual(pins["bmforge-dl"]["spec_version"], "0.4.0")
         pin = self.project / ".agents/skills/bmforge-dl"
         self.assertEqual((pin / "references/specification.md").read_bytes(),
                          (ROOT / "pages/component-dl.md").read_bytes())
@@ -378,13 +378,30 @@ class SkillBootstrapTests(unittest.TestCase):
         setup = (ROOT / "skills/bmforge/references/setup.md").read_text()
         self.assertIn("`dl start` at the project root before installing it", " ".join(setup.split()))
         instructions = " ".join(guide.split())
-        self.assertIn("without a commit or merge, run `dl close` once", instructions)
+        self.assertIn("one timer running through the conversation, analysis, planning, "
+                      "implementation and testing", instructions)
+        self.assertIn("One conversation can cover several issues", instructions)
+        self.assertIn("finish the current task and run `dl start` for the next", instructions)
+        self.assertIn("Never send fixture activity to live DevLog", instructions)
+        self.assertIn("recording substitute or an isolated test service", instructions)
+        self.assertIn("Never run live DevLog commands from a disposable fixture", " ".join(setup.split()))
+        example = guide.split("## Example", 1)[1].split("## ", 1)[0]
+        self.assertIn('(cd "$fixture" && scripts/test)', guide)
+        self.assertIn("return there before the next live DevLog operation", instructions)
+        commands = re.findall(r"`(dl [^`]+)`", example)
+        self.assertEqual([cmd.split()[1] for cmd in commands], ["start", "commit", "start", "close"])
+        self.assertRegex(commands[1], r'^dl commit ".+non-root.+#44.+"$')
+        self.assertRegex(commands[-1], r'^dl close "Verified UID 65532 .+offline .+"$')
+        self.assertNotIn("`dl close`", guide)
+        self.assertIn("Every completed task requires a description in DevLog", instructions)
+        self.assertIn("Leave completion pending", instructions)
+        self.assertIn('without a commit or merge, run `dl close "$description"` once', instructions)
         self.assertIn("explicit `dl publish` request authorizes the required candidate commits "
                       "and pushes within the agreed release scope", instructions)
         self.assertIn("Stop for unrelated changes", instructions)
         self.assertIn("Skip the commit on a clean tree", instructions)
         self.assertIn("After each successful commit, run `dl start` before verification", instructions)
-        self.assertIn("Verify published refs and DevLog tag recording, then run `dl close`", instructions)
+        self.assertIn('Verify published refs and DevLog tag recording, then run `dl close "$description"`', instructions)
         for operation, wrapper in (
             ("git commit", 'dl commit "$message"'),
             ("git merge", 'dl merge "$branch" "$message"'),
@@ -412,8 +429,11 @@ class SkillBootstrapTests(unittest.TestCase):
         self.assertEqual(pins.pop("bmforge-dl")["source_commit"], git(self.source, "rev-parse", "HEAD"))
         self.assertEqual(pins, baseline)
         self.assertEqual((instructions.read_text(), release.read_bytes()), before)
-        self.assertIn("0.3.0", page.read_text())
-        self.assertIn("`dl close`", page.read_text())
+        self.assertIn("0.4.0", page.read_text())
+        self.assertIn("task ID", page.read_text())
+        self.assertIn("no fixture appears in the daily report", page.read_text())
+        self.assertIn("Every completed task requires a description in the daily report", page.read_text())
+        self.assertIn('`dl close "$description"`', page.read_text())
         self.assertIn("After each `dl commit`, run `dl start`", " ".join(page.read_text().split()))
         for text in (before[0], page.read_text()):
             self.assertIn("discussion, read-only review", " ".join(text.split()))
