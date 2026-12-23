@@ -237,7 +237,7 @@ checks = [
 goal = "bmforge.dl"
 level = "integration"
 given = "An established project with its own instructions and release script selects DevLog alone."
-expect = "The agent must start tracking before all work including initial installation, discussion and review. Installed guidance closes completed work without Git and covers scoped commits, resumed verification and closure for one publish request. The manager preserves tracked files, refs and documentation without calling DevLog itself."
+expect = "The agent must start tracking before all work including initial installation, discussion and review. One timer covers conversation, analysis, planning, implementation and testing for one goal. An independent issue starts a separate entry. Installed guidance keeps fixture activity off live DevLog, requires a descriptive Git subject or a recorded outcome on close, closes completed work without Git and covers scoped commits, resumed verification and closure for one publish request. The manager preserves tracked files, refs and documentation without calling DevLog itself."
 via = ["attach-dl"]
 
 [procedures.attach-dl]
@@ -248,7 +248,7 @@ checks = ["test_skill_bootstrap.SkillBootstrapTests.test_dl_agent_tracks_all_wor
 goal = "bmforge.dl"
 level = "integration"
 given = "A new project starts with the seven core pins and adds DevLog later."
-expect = "The existing instructions route opted-in work to the new pin. The editable scenario appears and existing pins, instructions and release tooling stay unchanged."
+expect = "The existing instructions route opted-in work to the new pin. The editable scenario explains fixture isolation and mandatory descriptions in the daily report. Existing pins, instructions and release tooling stay unchanged."
 via = ["add-dl"]
 
 [procedures.add-dl]
