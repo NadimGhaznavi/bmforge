@@ -9,6 +9,8 @@ permalink: /CHANGELOG/
 
 ## [Unreleased]
 
+## [0.37.1] - 2026-12-23 @ 03:40
+
 ### Summary
 
 Agents can finish verification and publication in DevLog without making
