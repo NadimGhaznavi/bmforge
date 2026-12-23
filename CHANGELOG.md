@@ -9,6 +9,8 @@ permalink: /CHANGELOG/
 
 ## [Unreleased]
 
+## [0.36.1] - 2026-12-23 @ 02:25
+
 ### Summary
 
 A missing template no longer hides other skill updates or the manager
