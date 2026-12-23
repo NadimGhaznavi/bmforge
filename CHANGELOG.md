@@ -9,6 +9,20 @@ permalink: /CHANGELOG/
 
 ## [Unreleased]
 
+## [0.36.1] - 2026-12-23 @ 02:25
+
+### Summary
+
+A missing template no longer hides other skill updates or the manager
+update. Owners can check older projects from a trusted BMForge checkout
+while keeping their installed files intact.
+
+### Fixed
+
+- Report the affected skill and missing input, finish the offline comparison
+  and exit with status 2 for incomplete results. Document recovery and test
+  renamed and missing templates, local edits and installation refusal (#42).
+
 ## [0.36.0] - 2026-12-22 @ 06:25
 
 ### Summary

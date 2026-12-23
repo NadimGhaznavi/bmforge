@@ -944,8 +944,15 @@ def report_skill_updates(source, revision, pins, intact):
     """Group file differences by source so a shared change is reviewed once."""
     available = []
     affected = {}
+    incomplete = False
     for name, installed in sorted(pins.items()):
-        new = bundle(source, name)
+        try:
+            new = bundle(source, name)
+            version = spec_version(source, name)
+        except (SetupError, OSError) as error:
+            print(f"UPDATE CHECK UNAVAILABLE {name}: {error}", file=sys.stderr)
+            incomplete = True
+            continue
         if fingerprint(new) == installed["sha256"]:
             if name in intact:
                 print(f"CURRENT {name}: {installed['spec_version']}")
@@ -953,7 +960,7 @@ def report_skill_updates(source, revision, pins, intact):
 
         available.append(name)
         print(f"UPDATE AVAILABLE {name}: installed {installed['spec_version']}, "
-              f"available {spec_version(source, name)} ({revision[:12]})")
+              f"available {version} ({revision[:12]})")
         if name not in intact:
             print(f"  File comparison unavailable for modified pin {name}")
             continue
@@ -967,7 +974,7 @@ def report_skill_updates(source, revision, pins, intact):
 
     for path, names in sorted(affected.items()):
         print(f"CHANGED INPUT {path}: {', '.join(names)}")
-    return available
+    return available, incomplete
 
 
 def start_check(args):
@@ -979,7 +986,7 @@ def start_check(args):
         local_source = local_update_source(args.source, lock.get("repository"))
         with source_checkout(local_source) as (source, revision):
             print(f"LOCAL SOURCE {revision[:12]} ({source}); no network request. Refresh separately to check newer upstream changes.")
-            available = report_skill_updates(source, revision, lock["skills"], intact)
+            available, incomplete = report_skill_updates(source, revision, lock["skills"], intact)
             script = (source / "skills/bmforge/scripts/manage.py").read_bytes()
             if sha256(script).hexdigest() != lock["manager_sha256"]:
                 available.append("manager")
@@ -989,7 +996,11 @@ def start_check(args):
         return 2
     if available:
         print("User approval required for any upgrade. No updates were applied.")
-    elif not modified and not manager_changed:
+    if incomplete:
+        print("Incomplete update check. Retry with the manager from a trusted BMForge checkout. "
+              "No files were changed.", file=sys.stderr)
+        return 2
+    if not available and not modified and not manager_changed:
         print("All pinned BMForge skills are current against the local source snapshot. No files were changed.")
     return 1 if modified or manager_changed else 0
 

@@ -737,6 +737,60 @@ class SkillBootstrapTests(unittest.TestCase):
         self.assertIn("UPDATE CHECK UNAVAILABLE", result.stderr)
         self.assertIn("Locally edited architecture", architecture.read_text())
 
+    def test_check_continues_after_renamed_or_missing_input(self):
+        # Pin a manager with the pre-0.36 provisioning path in a disposable project.
+        script = self.entry / "scripts/manage.py"
+        current = script.read_text()
+        path = self.source / "components/templates/containerization/scripts/provision-container.sh"
+        old = path.with_name("provision.sh")
+        path.rename(old)
+        script.write_text(current.replace("scripts/provision-container.sh", "scripts/provision.sh"))
+        self.commit_source()
+        result = command("python3", script, "attach", "--project", self.project,
+                         "--source", self.source, "--components", "bmforge-containerization,bmforge-http")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        old.rename(path)
+        script.write_text(current)
+        http = self.source / "skills/bmforge-http/SKILL.md"
+        http.write_text(http.read_text() + "New guidance")
+        self.commit_source()
+        self.initial_commit()
+
+        def check_incomplete(manager, missing):
+            result = command("python3", manager, "check", "--project", self.project,
+                             "--source", self.source)
+            self.assertEqual(result.returncode, 2, result.stderr)
+            self.assertIn("UPDATE CHECK UNAVAILABLE bmforge-containerization", result.stderr)
+            self.assertIn(str(missing.relative_to(self.source)), result.stderr)
+            self.assertIn("UPDATE AVAILABLE bmforge-http", result.stdout)
+            self.assertIn("UPDATE AVAILABLE manager", result.stdout)
+            self.assertNotIn("CURRENT bmforge-containerization", result.stdout)
+            self.assertNotIn("all pinned", result.stdout.lower())
+            return result.stdout
+
+        check_incomplete(self.project / module.MANAGER, old)
+        recovery = self.run_manager("check")
+        self.assertEqual(recovery.returncode, 0, recovery.stderr)
+        self.assertIn("UPDATE AVAILABLE bmforge-containerization", recovery.stdout)
+        self.assertIn("REMOVED FROM BUNDLE bmforge-containerization: assets/scripts/provision.sh",
+                      recovery.stdout)
+        self.assertEqual(self.run_manager("verify").returncode, 0)
+        self.assertEqual(git(self.project, "status", "--porcelain"), "")
+
+        path.unlink()
+        self.commit_source()
+        (self.project / module.MANAGER).write_text("local edit")
+        report = check_incomplete(MANAGER, path)
+        self.assertIn("LOCALLY MODIFIED manager", report)
+        self.assertEqual((self.project / module.MANAGER).read_text(), "local edit")
+        fresh = self.project.parent / "fresh"
+        git(self.project, "init", "-q", str(fresh))
+        refused = command("python3", MANAGER, "attach", "--project", fresh,
+                          "--source", self.source, "--components", "bmforge-containerization")
+        self.assertEqual(refused.returncode, 2)
+        self.assertIn(path.name, refused.stderr)
+        self.assertFalse((fresh / ".agents").exists())
+
     def test_check_rejects_dirty_or_non_main_source(self):
         self.bootstrap("")
         skill = self.source / "skills/bmforge-http/SKILL.md"

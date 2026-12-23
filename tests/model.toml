@@ -1356,7 +1356,7 @@ checks = [
 goal = "SK-03"
 level = "system"
 given = "Compare pins via an explicit or cached checkout or an unavailable, dirty or non-main source."
-expect = "Repeated checks are read-only and offline. Unavailable currency remains distinct from local edits."
+expect = "Repeated checks are read-only and offline. A missing input leaves that skill unresolved with exit 2. Other skills, the manager and local edits remain visible. A trusted checker can compare renamed inputs. Installation still requires complete sources."
 via = ["locate-source"]
 
 [procedures.locate-source]
@@ -1367,6 +1367,7 @@ checks = [
   "test_skill_bootstrap.SkillBootstrapTests.test_check_with_remote_lock_and_no_cache_is_unavailable_offline",
   "test_skill_bootstrap.SkillBootstrapTests.test_check_can_use_explicit_local_source_environment",
   "test_skill_bootstrap.SkillBootstrapTests.test_unavailable_upstream_does_not_hide_local_modifications",
+  "test_skill_bootstrap.SkillBootstrapTests.test_check_continues_after_renamed_or_missing_input",
   "test_skill_bootstrap.SkillBootstrapTests.test_check_rejects_dirty_or_non_main_source",
 ]
 
