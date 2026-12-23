@@ -34,10 +34,8 @@ Open only the related topics in the guide.
   Each application owns its source, tests, configuration and deployment.
   Never add BMForge or a reference application as a runtime dependency.
   Independent applications communicate through documented public APIs.
-- **A desktop browser for the architect.** The aim is to let a human explore
-  reusable engineering knowledge alongside the views of a particular project.
-  BMForge is the first project it models. The SQL browser displays the
-  use-case view. The separate relay prototype links four views. Keep project facts out of the reusable library.
+- **A project model.** BMForge owns its draft use cases. BMUml owns
+  the read-only PySide6 application that displays them.
 
 The [project overview](index.md) illustrates this [development lifecycle](pages/images/bmforge-sdlc.en.svg).
 For example, SnakeLab and Ax3l used different MariaDB collations. A join
@@ -138,34 +136,14 @@ commit book text, publish it or include it in skill bundles.
 
 ## Know which project you are changing
 
-### Desktop browser
+### UC-001 · Browse use cases
 
-Follow the [browser specification](pages/bmforge-browser.md). The human
-owns the use cases and analysis. Codex produces the authorized design,
-implementation, deployment and test artifacts. Author the model in VS Code.
-Trust it. Keep the SQL browser read-only, with no editor, model validator,
-HTTP listener or background refresh. Further views and generation of skills
-from the model require separately selected increments.
-
-**UC-001 · Browse use cases.** In the [draft model](model/bmforge.sql), the
-Human selects a use case to understand its intended behaviour. The model
-must remain unchanged. At [startup](bmforge/__main__.py),
-[UseCaseDb.load](bmforge/interface/UseCaseDb.py) reads one MariaDB snapshot
-with a SELECT-only account. The connection closes before the Qt event loop.
-[UseCasePage](bmforge/interface/UseCasePage.py) supplies the dark HTML view
-in PySide6 Qt WebEngine. Use the PyPI package `bmuml==1.2.0` in the
-application's virtual environment for the overview and BMUml JSON for editable UML in guides and templates. Keep diagram
-syntax out of the model. Report rendering defects to BMUml with a minimal
-example and fix them in that project. Keep workarounds out of BMForge.
-The [navigation test](tests/test_browser_gui.py)
-checks that the Human can inspect the selected use case. The
-[database test](tests/test_browser.py) checks that MariaDB refuses writes.
-
-**UC-002 · Review a relay change.** The architect selected a separate
-[BMSMTP workspace](docs/up/UC-002.md) for four linked views, Codex chat
-and explicit human file edits. Keep the SQL browser read-only. Develop
-and verify this feature using disposable relay fixtures. Never open a
-consumer project in the workspace without its owner's direction.
+The Human owns [the SQL model](model/bmforge.sql). Keep it separate from
+the engineering library. [BMUml](pages/bmforge-browser.md) owns the executable,
+SQL browser, configuration and installation. Exercise the canonical database
+manager against the isolated model here. Keep Qt confined to guide rendering
+tests. The architect retired the relay workspace. Do not create a launcher
+or edit operator files as part of model work.
 
 ### BMForge Skills
 

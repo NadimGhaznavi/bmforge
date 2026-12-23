@@ -6,7 +6,7 @@ from typing import Final
 class DBMForge:
     VERSION: Final[str] = "0.36.4"
     CMDB_TYPE: Final[str] = "Application"
-    CMDB_SUBTYPE: Final[str] = "Engineering Library Browser"
+    CMDB_SUBTYPE: Final[str] = "Engineering Library"
     CMDB_SUPPLIER: Final[str] = "Nadim-Daniel"
     CMDB_CODENAME: Final[str] = "Dahlia"
     CMDB_COMPONENTS = ()

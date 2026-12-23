@@ -33,7 +33,7 @@ done
 The separate [desktop capture](../pages/images/bmforge-uc-001.png) shows
 UC-001 in the English Qt view at 1200 × 1060. It uses the
 [draft model](../model/bmforge.sql) at v0.33.0 with the
-[offscreen navigation fixture](../tests/test_browser_gui.py).
+[offscreen navigation fixture](https://github.com/NadimGhaznavi/bmforge/blob/v0.36.4/tests/test_browser_gui.py).
 Review both homepages at phone and desktop widths. Open each visual at
 full size and check its labels, links and alternative text.
 

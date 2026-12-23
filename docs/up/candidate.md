@@ -9,7 +9,7 @@ deployment, pin change or real relay session is part of this release.
 
 ## Package impact
 
-- [Relay workspace](UC-002.md) adds a separate desktop mode. A draft
+- [Relay workspace](https://github.com/NadimGhaznavi/bmforge/blob/v0.36.4/docs/up/UC-002.md) adds a separate desktop mode. A draft
   map for five goals links analysis responsibilities, design interactions
   and source paths. The human owns saves and decisions. A CLI answer
   can point to a view. The existing SQL browser and model stay read-only.
