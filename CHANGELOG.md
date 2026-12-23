@@ -9,6 +9,16 @@ permalink: /CHANGELOG/
 
 ## [Unreleased]
 
+### Summary
+
+The test guide explains how to restore GIF test discovery when the local
+environment lacks Pillow.
+
+### Fixed
+
+- Documented the missing `PIL` import and the focused check for all three
+  GIF cases using the existing Pillow pin in `requirements-test.txt`.
+
 ## [0.36.2] - 2026-12-23 @ 02:37
 
 ### Summary

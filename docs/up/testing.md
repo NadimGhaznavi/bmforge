@@ -24,6 +24,11 @@ with the host interpreter used by the installer.
 .venv/bin/python -m pip install -r requirements-test.txt
 ```
 
+If discovery reports `No module named 'PIL'`, the GIF tests cannot load.
+The test requirements above include Pillow. After installing them, run
+`scripts/test --use-case bmforge.gif-animation` to verify all three GIF
+cases before repeating full discovery.
+
 | Question | Command |
 | --- | --- |
 | What would establish correct selection? | `scripts/test --case TC-UC-001-02 --list` |
@@ -46,8 +51,7 @@ For UC-001, supply `BMFORGE_TEST_CONFIG` for a disposable model with a SELECT-on
 login and its password via the configured environment variable. Set
 `BMFORGE_GUI_TEST=1` for Qt and `BMFORGE_TEST_WHEELS` to the offline
 wheel directory for [the pinned requirements](../../requirements.txt).
-The GUI can run offscreen with `QT_QPA_PLATFORM=offscreen`. Full discovery
-also needs the [GIF component's Pillow version](../../pages/component-gif-animation.md).
+The GUI can run offscreen with `QT_QPA_PLATFORM=offscreen`.
 Keep the database, passwords and temporary installation paths outside the
 repository. Run only on the isolated model. The launcher never provisions
 a database or chooses an installation for you.
