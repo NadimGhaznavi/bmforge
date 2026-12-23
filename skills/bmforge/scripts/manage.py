@@ -150,7 +150,8 @@ CREDENTIAL_FILES = {
 CONTAINER_FILES = {
     "assets/" + path: "components/templates/containerization/" + path for path in (
         "container.json", "docs/container.md", "scripts/container_tool.py",
-        "scripts/publish-container.sh", "scripts/provision-container.sh", "scripts/deprovision-container.sh",
+        "scripts/publish-container.sh", "scripts/provision-container.sh", "scripts/verify-container.sh",
+        "scripts/deprovision-container.sh",
     )
 }
 CONTAINER_FILES["agents/openai.yaml"] = "skills/bmforge-containerization/agents/openai.yaml"
@@ -389,7 +390,8 @@ def root_agents(bundles):
                          "with `bmforge-installation`. Record the last successful version under BASE_DIR.")
     if "bmforge-containerization" in bundles:
         lifecycle.append("Follow `bmforge-containerization`. Configure container.json and the image build. "
-                         "Use scripts/publish-container.sh for images, scripts/provision-container.sh "
+                         "Use scripts/publish-container.sh for images, scripts/provision-container.sh, "
+                         "scripts/verify-container.sh "
                          "and scripts/deprovision-container.sh for resources. Roll out workloads separately.")
     return """# Project engineering instructions
 

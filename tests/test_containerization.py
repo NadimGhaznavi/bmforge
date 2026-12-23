@@ -287,7 +287,9 @@ class ContainerizationTests(unittest.TestCase):
         delivered = secret.read_bytes()
         self.assertFalse(self.state.exists())
         self.invoke("credentials", "verify")
+        self.verify_resources()
         vault.write_text("changed")
+        self.verify_resources("Missing or inconsistent delivery")
         failure = self.invoke("credentials", "verify", success=False)
         self.assertIn("Missing or inconsistent delivery", failure.stderr)
         self.assertEqual(secret.read_bytes(), delivered)
@@ -316,6 +318,7 @@ class ContainerizationTests(unittest.TestCase):
         self.state.mkdir(parents=True)
         unrelated = self.state / "unrelated"
         unrelated.write_text("keep")
+        self.verify_resources()
         self.invoke("deprovision-container")
         self.assertEqual(unrelated.read_text(), "keep")
         self.assertIn("--dba-file", self.invoke("provision-container", "--dba-file", self.dba, success=False).stderr)
@@ -323,6 +326,60 @@ class ContainerizationTests(unittest.TestCase):
         failure = self.invoke("provision-container", *args, success=False)
         self.assertIn("database", failure.stderr)
         self.assertEqual(self.log(), "")
+
+    def verify_resources(self, error=None):
+        def snapshot():
+            return {path: (path.lstat().st_mode, path.lstat().st_ctime_ns)
+                    for path in self.home.rglob("*") if path != self.home / "calls"}
+
+        before, log = snapshot(), self.log()
+        result = self.invoke("verify-container", success=error is None)
+        if error:
+            self.assertIn(error, result.stderr)
+        self.assertEqual(snapshot(), before)
+        calls = self.log()[len(log):].splitlines()
+        for call in calls:
+            self.assertTrue(call.startswith(("ipa vault-find ", "ipa vault-retrieve ",
+                                             "kubectl --namespace tools get ")), call)
+        return calls
+
+    def test_verify_database_tree_without_dba_or_mutation(self):
+        (self.home / "no-login").touch()
+        self.invoke("provision-container", *self.database())
+        self.dba.unlink()
+        (self.state / "conf/example.json").write_text('{"edited":true}')
+        (self.state / "data/row").write_text("keep")
+        self.assertTrue(self.verify_resources())
+        self.declare({})
+        self.verify_resources("exact container database")
+        self.database()
+        (self.home / "example-db").write_text("changed")
+        self.verify_resources("Missing or inconsistent delivery")
+        (self.home / "ipa-offline").touch()
+        self.verify_resources("ipa operation failed")
+
+    def test_verify_requires_existing_owned_paths(self):
+        self.verify_resources("Missing or invalid resource directory")
+        self.invoke("provision-container")
+        self.verify_resources()
+        saved = self.home / "saved"
+        for path, missing, redirected in (
+            (self.state / "conf/example.json", "configuration", "symlink"),
+            (self.state / "conf", "configuration", "symlink"),
+            (self.state / "data", "configuration", "symlink"),
+            (self.state / ".bmforge-owner", "Unowned", "Unowned"),
+            (self.state, "Missing or invalid resource directory", "redirected"),
+        ):
+            with self.subTest(path=path):
+                path.rename(saved)
+                self.verify_resources(missing)
+                path.symlink_to(saved)
+                self.verify_resources(redirected)
+                path.unlink()
+                saved.rename(path)
+        self.cfg["project"] = "Other/example"
+        self.config.write_text(json.dumps(self.cfg))
+        self.verify_resources("Unowned")
 
     def test_database_and_files_round_trip(self):
         args = self.database()

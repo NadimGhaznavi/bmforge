@@ -79,7 +79,7 @@ the dependency in the adoption plan and obtain approval before editing it.
 | `bmforge-git` | Application Git commits and managed-file publishing | |
 | `bmforge-dl` | Agent runs `dl start` and wraps commits, merges and releases through DevLog | |
 | `bmforge-github-pages` | Static documentation with bmtheme | |
-| `bmforge-containerization` | Image publication, resource provisioning and deprovisioning | |
+| `bmforge-containerization` | Image publication, resource provisioning, verification and deprovisioning | |
 | `bmforge-bmcyber` | Inactive application registration for HTTPS routes or journal protection | |
 | `bmforge-haproxy` | Gateway TLS and routing policy | |
 | `bmforge-keepalived` | Floating IP ownership and failover | |

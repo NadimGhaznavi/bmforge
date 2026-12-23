@@ -25,14 +25,17 @@ with the original publication evidence. Report failures without secrets.
 
 ## Resource troubleshooting
 
-Run `scripts/provision-container.sh --check` as the resource owner.
+Run `scripts/verify-container.sh` as the resource owner without a DBA file.
+Check the ownership marker, configuration and data paths and credential
+delivery. Investigate failures before provisioning. This check preserves
+local settings and does not inspect live schemas, logins or grants.
 If `config` and `database` are both `null` in `container.json`, expect
 only credential delivery. An empty config object selects storage.
 Use `scripts/credentials.sh verify` to check delivery. The orchestrator
 rolls out the image independently.
 
 For a database, supply `--dba-file` with the private MariaDB client
-options file for both resource commands. Verify the CA, TLS 1.3, host
+options file for provisioning and removal, including `--check`. Verify the CA, TLS 1.3, host
 identity, matching account sources and ownership markers.
 
 Stop writers and unmount separately. Review the removal plan with

@@ -9,6 +9,21 @@ permalink: /decisions/
 
 # BMForge decision record
 
+## 2026-12-23 — Verify existing resources without DBA access
+
+[Issue #43](https://github.com/NadimGhaznavi/bmforge/issues/43) exposed a gap
+for DevLog operators. Provisioning previews allow missing paths and require
+DBA access for database recipes. [Containerization 0.6.0](pages/component-containerization.md#verify-existing-resources)
+requires existing owned paths and delegates delivery checks to Credentials.
+Live grants and workload upgrades remain separate operator responsibilities.
+
+## 2026-12-23 — One approval for BMForge publication
+
+The architect's explicit `dl publish` request covers the required candidate
+commit and push within the agreed scope. Repeating the approval adds no
+decision. [Project instructions](AGENTS.md) retain path review, the full
+checkpoint and interactive confirmation. This decision applies only here.
+
 ## 2026-12-23 — Count all project work in DevLog
 
 The architect requires every task in a project that selects [DevLog](pages/component-dl.md)
