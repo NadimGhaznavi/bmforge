@@ -9,6 +9,8 @@ permalink: /CHANGELOG/
 
 ## [Unreleased]
 
+## [0.37.3] - 2026-12-23 @ 04:04
+
 ### Summary
 
 Non-root containers can read application files and run tracked commands
