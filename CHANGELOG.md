@@ -9,6 +9,8 @@ permalink: /CHANGELOG/
 
 ## [Unreleased]
 
+## [0.38.0] - 2026-12-23 @ 04:17
+
 ### Summary
 
 One DevLog timer covers discussion, analysis and implementation through
