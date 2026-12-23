@@ -9,6 +9,20 @@ permalink: /CHANGELOG/
 
 ## [Unreleased]
 
+## [0.37.3] - 2026-12-23 @ 04:04
+
+### Summary
+
+Non-root containers can read application files and run tracked commands
+copied from the release checkout without special host permissions.
+
+### Fixed
+
+- Limited the build context permission change to Git in
+  `bmforge.containerization` 0.7.0. Documented the modes, added regression
+  checks for private publication files and readable payloads, and verified
+  the fix in an offline Podman image ([#44](https://github.com/NadimGhaznavi/bmforge/issues/44)).
+
 ## [0.37.1] - 2026-12-23 @ 03:40
 
 ### Summary
