@@ -85,8 +85,10 @@ or `dl publish` when you authorize the operation. A commit stages all
 changes and pushes. A merge stays local. An explicit `dl publish` request
 covers the required commits and pushes for the agreed release. Codex
 restarts tracking after each commit, keeps the checkpoint and interactive
-confirmation, and runs `dl close` after verifying publication. It also
-closes completed tasks such as read-only reviews without changing Git.
+confirmation, and runs `dl close "$description"` after verifying publication.
+Read-only reviews also need a description. If the client cannot record one,
+Codex pauses when work stops and reports the pending task. Keep temporary
+test repositories off the live tracker.
 The skill needs no `bmforge-git` pin and installs no software or hooks.
 
 ## 4. Review a scenario

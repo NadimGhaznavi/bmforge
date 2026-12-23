@@ -25,7 +25,7 @@ Use the local orientation in the selected project pin when available.
 | Inspect the global installation or review a change to BMForge skills | [Skill maintenance](references/maintenance.md) |
 | Plan or evaluate tests | Use the project's `bmforge-testing` skill where selected. Link the observations to the affected goals. |
 | Check completed work or prepare a release | Use `bmforge-checkpoint` for optional iteration cleanup and the mandatory release checkpoint. Follow the project's release review and approval rules. |
-| Track work with DevLog | When the owner selects `bmforge-dl`, run `dl start` before installing it and before every new or resumed task, including discussion, read-only review and skill installation. Finish work without a commit or merge with `dl close`. An explicit `dl publish` includes required in-scope commits and pushes. |
+| Track work with DevLog | When the owner selects `bmforge-dl`, run `dl start` before installing it and before every new or resumed task, including discussion, read-only review and skill installation. Descriptive closure requires DevLog support beyond 2.1.0. If unavailable, pause when work stops and report the pending task. Finish work without a commit or merge with `dl close "$description"`. An explicit `dl publish` includes required in-scope commits and pushes. |
 | Change application behaviour | Follow project instructions and the relevant local skills. If present, use `bmforge-up-docs` to trace the scenario in both directions. |
 
 Use the existing local checkout at `/opt/dev/<repo>` directly. Respect the
@@ -78,7 +78,7 @@ the dependency in the adoption plan and obtain approval before editing it.
 | `bmforge-zmq` | ZeroMQ request and reply over TCP or local IPC | |
 | `bmforge-db-server` | MariaDB and application data access | |
 | `bmforge-git` | Application Git commits and managed-file publishing | |
-| `bmforge-dl` | Agent tracks tasks with `dl start` and `dl close` and wraps commits, merges and releases through DevLog | |
+| `bmforge-dl` | Agent tracks tasks with `dl start` and `dl close "$description"` and wraps commits, merges and releases through DevLog | |
 | `bmforge-github-pages` | Static documentation with bmtheme | |
 | `bmforge-containerization` | Image publication, resource provisioning, verification and deprovisioning | |
 | `bmforge-bmcyber` | Inactive application registration for HTTPS routes or journal protection | |

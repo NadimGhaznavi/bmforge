@@ -62,7 +62,9 @@ If the project pins [`bmforge-dl`]({{ site.baseurl }}{% link pages/component-dl.
 the agent uses `dl publish` in place of `scripts/new-release.sh` for
 publication below. Keep the same arguments, checkpoint and interactive
 confirmation. Run the release only once. Verify published refs and DevLog
-tag recording before finishing the task with `dl close`.
+tag recording. Describe the result with `dl close "$description"`.
+If the client cannot record a description, preserve the release, pause
+when work stops and report the pending task.
 
 From an interactive terminal:
 

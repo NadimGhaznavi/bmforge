@@ -9,6 +9,21 @@ permalink: /CHANGELOG/
 
 ## [Unreleased]
 
+## [0.38.0] - 2026-12-23 @ 04:17
+
+### Summary
+
+One DevLog timer covers discussion, analysis and implementation through
+testing for each issue. Agents keep temporary repositories out of live reports and
+describe the outcome even when work ends without Git.
+
+### Changed
+
+- Updated `bmforge.dl` to 0.4.0 with a worked example, fixture isolation
+  rules and installation checks. Require a description in the daily report
+  for every completed task. Adoption requires DevLog support for descriptive
+  closure, which 2.1.0 lacks.
+
 ## [0.37.3] - 2026-12-23 @ 04:04
 
 ### Summary
