@@ -686,6 +686,20 @@ checks = [
   "test_containerization.ContainerizationTests.test_stateless_container_leaves_existing_files_alone_and_refuses_database",
 ]
 
+[cases.TC-CON-06]
+goal = "bmforge.containerization"
+level = "integration"
+given = "A resource owner has no DBA file and needs to check an existing filesystem or database-backed tree."
+expect = "Only owned, complete paths and matching credential delivery pass. Success and failure preserve settings, data and credentials without contacting MariaDB or running workloads."
+via = ["verify-container"]
+
+[procedures.verify-container]
+steps = "Remove DBA access, edit settings, vary paths, declarations and delivery, then compare filesystem metadata and provider calls around each verification."
+checks = [
+  "test_containerization.ContainerizationTests.test_verify_database_tree_without_dba_or_mutation",
+  "test_containerization.ContainerizationTests.test_verify_requires_existing_owned_paths",
+]
+
 [cases.TC-CRED-01]
 goal = "bmforge.credentials"
 level = "integration"

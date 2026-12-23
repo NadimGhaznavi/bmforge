@@ -11,7 +11,7 @@ import subprocess
 import sys
 import tempfile
 
-BMFORGE_COMPONENT = {"id": "bmforge.containerization", "spec_version": "0.5.0"}
+BMFORGE_COMPONENT = {"id": "bmforge.containerization", "spec_version": "0.6.0"}
 ROOT = Path(__file__).resolve().parent.parent
 REGISTRY = "registry.lab.osoyalce.com"
 RUNBOOK = "docs/container.md"
@@ -231,7 +231,8 @@ def resources(cfg, action, dba_file, *, check):
         require(not dba_file.absolute().is_relative_to(root)
                 and not dba_file.resolve().is_relative_to(root),
                 "Credentials must live outside the provisioned tree")
-    if root.exists():
+    if root.exists() or action == "verify":
+        require(root.is_dir(), f"Missing or invalid resource directory {root}")
         require(marker.is_file() and not marker.is_symlink() and marker.read_text() == identity,
                 f"Unowned resource directory {root}")
         if remove:
@@ -244,6 +245,10 @@ def resources(cfg, action, dba_file, *, check):
         else:
             for path in (conf, data, settings):
                 require(not path.is_symlink(), f"Refusing symlink {path}")
+            if action == "verify":
+                require(conf.is_dir() and data.is_dir() and settings.is_file(),
+                        f"Missing or invalid configuration or data path under {root}")
+                return
             require(all(not path.exists() or path.is_dir() for path in (conf, data)) and
                     (not settings.exists() or settings.is_file()), "Invalid configuration or data path")
     if db:
@@ -283,6 +288,11 @@ def manage_resources(cfg, args):
     import credentials
 
     require(cfg["repository"] == credentials.PROJECT, "Container repository and credential project differ")
+    if args.action == "verify":
+        resources(cfg, "verify", None, check=True)
+        credentials.prepare("verify", expected_database=cfg["database"])
+        print("Verified declared credential delivery and local container resources")
+        return
     provision = args.action == "provision"
     mode = "provision" if provision else "retain"
     if args.decommission:
@@ -307,6 +317,7 @@ def main():
     actions = parser.add_subparsers(dest="action", required=True)
     publisher = actions.add_parser("publish", help="Build and publish an existing GitHub release")
     publisher.add_argument("tag")
+    actions.add_parser("verify", help="Check existing resources and credential delivery without DBA access")
     provision = actions.add_parser("provision", allow_abbrev=False)
     provision.set_defaults(decommission=False)
     deprovision = actions.add_parser("deprovision", allow_abbrev=False)

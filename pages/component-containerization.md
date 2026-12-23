@@ -4,7 +4,7 @@ lang: en
 locale: en-US
 language_name: English
 component_id: "bmforge.containerization"
-spec_version: "0.5.0"
+spec_version: "0.6.0"
 spec_status: "draft"
 translation_key: bmforge-component-containerization
 ---
@@ -20,7 +20,7 @@ alone needs no resource operation. Container projects need no native installer.
 ## Project files
 
 The pinned bundle contains the files in `components/templates/containerization/`.
-Copy all four scripts unchanged. Make the three shell scripts executable. The
+Copy all five scripts unchanged. Make the four shell scripts executable. The
 project owns the following inputs and supplies its own Containerfile.
 
 | Project file | Purpose |
@@ -31,6 +31,7 @@ project owns the following inputs and supplies its own Containerfile.
 | `scripts/container_tool.py` | Standard implementation and literal component marker |
 | `scripts/publish-container.sh` | Build and publish an image |
 | `scripts/provision-container.sh` | Deliver credentials and prepare declared resources |
+| `scripts/verify-container.sh` | Check existing local resources and credential delivery without DBA access |
 | `scripts/deprovision-container.sh` | Remove owned resources and optionally retire credentials |
 | `credentials.json` and `scripts/credentials.py` | Shared project credential declarations and implementation for resource operations |
 
@@ -41,7 +42,7 @@ test setup in the project's ordinary test command. Keep the runbook for
 diagnosis. An operator should never have to replay its internal steps.
 
 For skill upgrades, compare the project's scripts with the prior pinned files,
-resolve any drift, then replace all four from the approved pin and test.
+resolve any drift, then replace all five from the approved pin and test.
 Project-owned inputs stay separate. No dependency on an installed BMForge
 package, per-project forks or automatic upgrades.
 
@@ -95,7 +96,7 @@ resources the application owns in `container.json`.
 Replace `__OWNER__` in the generated recipe with the GitHub owner and
 review the repository, platform, test and smoke commands.
 Use the project's [credentials helper]({{ site.baseurl }}{% link pages/component-credentials.md %})
-for both resource commands, even with an empty manifest. Match the repository
+for all resource commands, even with an empty manifest. Match the repository
 to the credential project. Preview with `--check` before making changes.
 The helper checks ownership before mutation. A provider failure stops the
 operation. Report the failed step without revealing secret values.
@@ -166,6 +167,26 @@ Never remove shared schemas or unowned paths. Investigate mismatched markers
 or partial failures before retrying. No publication or workload command
 may trigger removal.
 
+## Verify existing resources
+
+Run `scripts/verify-container.sh` as the resource owner. It accepts no
+options for DBA access or changes. It requires neither native installation
+scripts nor a running workload. Use `provision-container.sh --check` only
+to preview provisioning, which can include creating missing resources.
+
+Every recipe must match the credential project. Verify delivery of every
+declared credential against its source. A stateless recipe stops there
+and ignores any local tree. For filesystem and database recipes, require
+the existing tree, its exact ownership marker, real `conf/` and `data/`
+directories and a regular `conf/REPOSITORY.json` file. Reject symlink
+redirection. Leave operator settings intact regardless of recipe defaults.
+
+For a database, also match the schema name, server and source set against
+the credential declaration. Verification never contacts MariaDB. Live
+schema, login and grant checks require separate DBA inspection.
+Exit nonzero on any failed check. Never repair files, change credentials,
+provision resources or operate workloads on either outcome.
+
 ## Approved runtime modules
 
 The scripts use Python 3.10+ on Linux with `argparse`, `fcntl`, `ipaddress`, `json`,
@@ -196,6 +217,11 @@ Ask before extending the inventory.
 7. With both fields null, verify the credential lifecycle without creating
    or removing a tree. Reject a database declaration with null `config`
    and refuse `--dba-file` without a database before changing anything.
-8. Exercise both commands without native scripts. Stop on a failed
+8. Exercise provisioning and removal without native scripts. Stop on a failed
    credential lookup before creating resources. Failed cleanup must leave
    credentials intact. Keep publication independent of credentials for the workload.
+9. Verify all three recipe types without DBA credentials. Exercise missing,
+   redirected and unowned paths, inconsistent declarations and failed
+   delivery. Compare files and provider calls before and after each run.
+   Require unchanged settings and data, only credential reads and no
+   database or workload operations.
