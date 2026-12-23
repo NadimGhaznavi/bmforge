@@ -20,7 +20,7 @@ translation_key: bmforge-home
 
 ## Настільний переглядач
 
-Переглядайте варіанти використання самого BMForge у [режимі лише для читання (EN)]({{ site.baseurl }}{% link pages/bmforge-browser.md %}).
+Переглядайте варіанти використання проєкту BMForge у BMUml у [режимі лише для читання (EN)]({{ site.baseurl }}{% link pages/bmforge-browser.md %}).
 
 [![У BMForge вибрано UC-001. Діаграма показує, хто переглядає варіанти використання. Нижче наведено мету, чотири кроки й результат. Модель залишається без змін.]({{ '/pages/images/bmforge-uc-001.png' | relative_url }})]({{ '/pages/images/bmforge-uc-001.png' | relative_url }})
 

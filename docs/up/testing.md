@@ -16,9 +16,7 @@ scripts/test --plan framework
 ```
 
 For full verification install the [test requirements](../../requirements-test.txt)
-in that environment. Provide the [browser prerequisites](../../pages/bmforge-browser.md#run-from-a-checkout)
-on a dedicated test instance. The wheel directory must also be usable
-with the host interpreter used by the installer.
+in that environment. Use disposable MariaDB schemas for the model and transaction checks.
 
 ```sh
 .venv/bin/python -m pip install -r requirements-test.txt
@@ -31,30 +29,27 @@ cases before repeating full discovery.
 
 | Question | Command |
 | --- | --- |
-| What would establish correct selection? | `scripts/test --case TC-UC-001-02 --list` |
+| What establishes model transaction completion? | `scripts/test --case TC-UC-001-08 --list` |
 | Who can supply each required observation? | `scripts/test --coverage --list` |
 | Can an agent find USDP guidance in a project offline? | `scripts/test --coverage USDP-LOCAL` |
 | Does this build demonstrate a successful transaction? | `scripts/test --coverage DB-COMMIT` |
 | Which declared obligations still lack evidence? | `scripts/test --coverage` |
 | Does the test framework work in disposable projects? | `scripts/test --plan framework` |
 | Can an operator compare a user installation safely? | `scripts/test --use-case SK-02` |
-| What does the browser demonstrate? | `scripts/test --use-case UC-001` |
+| Which model checks run here? | `scripts/test --use-case UC-001` |
 | Which earlier outcomes might break? | `scripts/test --regression` |
 | Did this iteration meet its automated goals? | `scripts/test --plan iteration` |
 | Do all cases pass with no additional tests? | `scripts/test` |
 
-For the desktop and guide rendering test, install the pinned requirements
-in the checkout venv, including the PyPI package `bmuml==1.2.0`. Run `scripts/test --case TC-SK-05-03`
-with `BMFORGE_GUI_TEST=1` to render the examples without a database.
+For the [guide rendering test](../../tests/test_guide_diagrams.py), set
+`BMFORGE_GUI_TEST=1` and use `QT_QPA_PLATFORM=offscreen` on a headless host.
+The Qt and BMUml packages are test dependencies only. The desktop suite
+runs separately in [BMUml](../../pages/bmforge-browser.md).
 
-For UC-001, supply `BMFORGE_TEST_CONFIG` for a disposable model with a SELECT-only
-login and its password via the configured environment variable. Set
-`BMFORGE_GUI_TEST=1` for Qt and `BMFORGE_TEST_WHEELS` to the offline
-wheel directory for [the pinned requirements](../../requirements.txt).
-The GUI can run offscreen with `QT_QPA_PLATFORM=offscreen`.
-Keep the database, passwords and temporary installation paths outside the
-repository. Run only on the isolated model. The launcher never provisions
-a database or chooses an installation for you.
+Provide `BMFORGE_TEST_CONFIG` for a SELECT-only account on the disposable
+[model](../../model/bmforge.sql). Use the socket format below with database
+`bmforge`, its reader and a separate password variable. TC-UC-001-08
+reads the draft and checks the transaction boundary.
 
 ### Transaction fixture
 
@@ -77,7 +72,7 @@ and supply the password in `BMFORGE_TEST_WRITER`.
 ```
 
 Grant the fixture user SELECT, INSERT, CREATE and DROP only in that schema.
-Keep the desktop account SELECT-only. Each test creates an InnoDB table
+Keep the model reader SELECT-only. Each test creates an InnoDB table
 named `transaction_probe`, compares two sessions and drops the table it
 created. A name collision stops setup. Run these checks serially. Missing
 fixture settings leave the corresponding observations BLOCKED.
@@ -97,8 +92,7 @@ zero missing or additional methods. Other projects decide their own scope.
 
 | Goal for `--use-case` | Intent and boundary |
 | --- | --- |
-| `UC-001` | [Desktop draft](../../model/bmforge.sql) and [browser](../../pages/bmforge-browser.md). Includes startup, selection, permissions and the installed command. |
-| `UC-002` | [Relay workspace](UC-002.md) uses only disposable files and a simulated Codex CLI in the suite. A live synthetic question is recorded separately in the [release review](candidate.md). |
+| `UC-001` | [Draft model](../../model/bmforge.sql) and [read-only transaction](../../tests/test_db_transactions.py). |
 | `SK-01` to `SK-05` | [Project scenarios](README.md) cover package maintenance, inspection, adoption, release review and offline USDP guidance. |
 | `TF-02` to `TF-08` | The command and skill are themselves under test. TF-01 is a separate design review. |
 | `UP-01` | [Missing observations](UP-01.md) in disposable projects. Use `--coverage TEST-GAP` to include the offline skill. |
@@ -114,7 +108,7 @@ in the model leads to the `transaction` procedure, case `TC-DB-03` and
 Follow it forward with `scripts/test --case TC-DB-03 --list`. Run the case
 without `--list`. The fake driver establishes which calls and exceptions
 reach the caller. Follow [the three obligations](UP-01.md#trace-a-transaction-change)
-for the effect of real writes and the desktop snapshot.
+for the effect of real writes and the model snapshot.
 
 ## Use cases
 
@@ -242,9 +236,7 @@ outcomes with the plan and identifies the first discrepancy to retest.
   `read_model` and `select` resolve the scope. `Observations` records positive
   successes. `execute` reconciles the run. The [command tests](../../tests/test_testing.py)
   use independent disposable models, method logs and process exits.
-- [Test model](../../tests/model.toml) names the exact methods. UC-001 crosses
-  [UseCaseDb.load](../../bmforge/interface/UseCaseDb.py), [selection](../../bmforge/ui/app.js)
-  and the [offline lifecycle](../../tests/test_browser_lifecycle.py). SK-02
+- [Test model](../../tests/model.toml) names the exact methods. SK-02
   crosses [start_check_entry](../../skills/bmforge/scripts/manage.py).
 - [Skill](../../skills/bmforge-testing/SKILL.md) and [manager](../../skills/bmforge/scripts/manage.py)
   deliver the reusable assets. [SK-01](SK-01.md) covers package changes,
@@ -254,12 +246,11 @@ outcomes with the plan and identifies the first discrepancy to retest.
 
 ## Acceptance
 
-For the BMUml iteration use the [desktop criteria](../../pages/bmforge-browser.md#verification-of-this-increment)
-and [SK-05 criteria](SK-05.md#acceptance).
+For the guide use [SK-05 criteria](SK-05.md#acceptance).
 Run the named plan, check regressions and reconcile the full run with
 the model. Record manual challenges independently.
 
-### Initial design review
+### Initial design review (historical)
 
 The greatest risk is getting a reassuring answer from incomplete evidence.
 The initial iteration required the original 14 cases, full
@@ -288,13 +279,13 @@ MariaDB 11.8.9 instance over a private socket with networking disabled.
 
 | Scope | Observation |
 | --- | --- |
-| [UC-001](../../tests/test_browser_gui.py) | Sidebar and diagram selection updated the same case. Escape cleared the highlight and preserved the record. SELECT-only access left the model unchanged. |
-| [Installation](../../tests/test_browser_lifecycle.py) | With the checkout unavailable the deployed command read the model and the deployed interpreter resolved BMUml's stylesheet and scripts within its venv. Failed upgrade preserved the success marker. Successful upgrade removed retired assets. Uninstall preserved the external model and source configuration. |
+| [UC-001](https://github.com/NadimGhaznavi/bmforge/blob/v0.36.4/tests/test_browser_gui.py) | Sidebar and diagram selection updated the same case. Escape cleared the highlight and preserved the record. SELECT-only access left the model unchanged. |
+| [Installation](https://github.com/NadimGhaznavi/bmforge/blob/v0.36.4/tests/test_browser_lifecycle.py) | With the checkout unavailable the deployed command read the model and the deployed interpreter resolved BMUml's stylesheet and scripts within its venv. Failed upgrade preserved the success marker. Successful upgrade removed retired assets. Uninstall preserved the external model and source configuration. |
 | [SK-05](SK-05.md#acceptance) | Qt rendered 13 sequences and one activity from nine documents. Enter and ArrowDown selected the shared request, both guarded replies and the repeated lookup and report in order. Execution and totals remained outside the loop. This closes [UP-06](next-steps.md#up-06--show-alternatives-and-repetitions-in-a-single-sequence). |
 
 **Earlier observations.** On the earlier two-case fixture, clicking a goal
 updated its description and sidebar selection. Clicking the shared actor
-retained that case. The [TC-TF-01 challenge](#initial-design-review) detected
+retained that case. The [TC-TF-01 challenge](#initial-design-review-historical) detected
 the stale postcondition alone in a disposable UI copy. The original passed.
 
 See the [Wisteria review](review-0.33.0.md#verification) for the package and

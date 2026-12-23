@@ -9,6 +9,25 @@ permalink: /CHANGELOG/
 
 ## [Unreleased]
 
+### Summary
+
+BMUml 1.3.0 now runs the read-only desktop browser. BMForge retains the
+project model and installs the engineering library without Qt, a database
+login or a desktop command. The architect retired the relay workspace.
+
+### Changed
+
+- Moved the launcher, settings example, UI and desktop tests to BMUml.
+  Updated the project guide, lifecycle checks, CMDB description and
+  release review. The library installer refuses existing desktop manifests.
+- Tested the model transaction directly with the canonical database manager
+  and kept offline guide rendering in the test environment.
+
+### Removed
+
+- Retired the BMSMTP review workspace, editor, chat integration and fixtures.
+  Existing operator files and review history are untouched.
+
 ## [0.36.4] - 2026-12-23 @ 02:53
 
 ### Summary

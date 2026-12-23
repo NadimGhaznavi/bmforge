@@ -11,10 +11,10 @@ owner = "BMForge"
 kind = "real"
 context = "Two independent connections to a disposable MariaDB schema"
 
-[targets.browser]
-owner = "BMForge desktop"
+[targets.model]
+owner = "BMForge"
 kind = "real"
-context = "UseCaseDb.load on the SELECT-only model connection"
+context = "Canonical manager reading the disposable project model through a SELECT-only account"
 
 [targets.db-pin]
 owner = "BMForge"
@@ -59,8 +59,8 @@ context = "Isolated application with one optional skill and no source checkout"
 [obligations.DB-COMMIT]
 source = "bmforge.db-server 0.6.0 · pages/component-db-server.md#required-contract and acceptance 3"
 scenarios = ["UC-DB-SERVER", "UC-001"]
-expect = "Successful work commits once. Two writes become visible together. The browser completes its read-only transaction."
-requires = ["driver", "rows", "browser"]
+expect = "Successful work commits once. Two writes become visible together. A read-only model transaction closes after one commit."
+requires = ["driver", "rows", "model"]
 
 [obligations.DB-ABORT]
 source = "bmforge.db-server 0.6.0 · pages/component-db-server.md#acceptance-checks 3"
@@ -70,7 +70,7 @@ requires = ["driver", "rows", "application-write"]
 
 [obligations.DB-ROLLBACK]
 source = "bmforge.db-server 0.6.0 · pages/component-db-server.md#required-contract"
-scenarios = ["UC-DB-SERVER", "UC-001", "SK-01"]
+scenarios = ["UC-DB-SERVER", "SK-01"]
 expect = "Even a second error during rollback must preserve the original exception."
 requires = ["db-pin", "driver"]
 
