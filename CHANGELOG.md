@@ -9,6 +9,8 @@ permalink: /CHANGELOG/
 
 ## [Unreleased]
 
+## [0.37.0] - 2026-12-23 @ 03:09
+
 ### Summary
 
 BMUml 1.3.0 now runs the read-only desktop browser. BMForge retains the
