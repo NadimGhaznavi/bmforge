@@ -9,6 +9,21 @@ permalink: /CHANGELOG/
 
 ## [Unreleased]
 
+## [0.37.1] - 2026-12-23 @ 03:40
+
+### Summary
+
+Agents can finish verification and publication in DevLog without making
+an extra commit. One explicit `dl publish` request covers the commits
+and pushes needed to prepare the agreed release.
+
+### Changed
+
+- Updated `bmforge.dl` to 0.3.0, its starter, project and release guidance,
+  installation tests and Hyacinth release review. Agents review every path, restart tracking after
+  each candidate commit, verify the final clean commit and run `dl close`
+  after publication checks or other work that finishes without a commit.
+
 ## [0.37.0] - 2026-12-23 @ 03:09
 
 ### Summary

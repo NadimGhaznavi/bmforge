@@ -7,7 +7,8 @@ The owner need not know the manager syntax.
 
 When the owner selects `bmforge-dl`, run `dl start` at the project root
 before installing it. Wait for success. In opted-in projects do the same
-before every task, including read-only checks and skill installation.
+before every task, including read-only checks and skill installation. Finish installation with `dl close`
+when the task ends without a commit or merge.
 
 ## Project checks
 

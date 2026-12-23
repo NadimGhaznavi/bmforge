@@ -66,7 +66,7 @@ A direct request to implement, fix or rewrite something authorizes that
 scope. Ask if intent is unclear. Once authorized, complete the work, tests
 and changelog without per-edit prompts. Pause for new dependencies or
 material changes in scope, design or technology. An explicit `dl publish` request
-authorizes the candidate `dl commit` and push for the agreed scope, the
+authorizes each required candidate `dl commit` and push for the agreed scope, the
 clean-commit checkpoint record after verification and the requested release.
 Review every path first because `dl commit` stages all changes. Stop if
 unrelated work would be included. Keep the release script's interactive
@@ -287,7 +287,7 @@ exact names and prerequisites. Select only what the scenario requires.
 
 | Need | Selection and boundary |
 | --- | --- |
-| Agent-managed DevLog tracking | Select [`bmforge-dl`](pages/component-dl.md) independently. In an opted-in project, issue `dl start` before every new or resumed task, including discussion, read-only review and skill installation. Use `dl commit`, `dl merge` or `dl publish` for approved operations. A commit also pushes. |
+| Agent-managed DevLog tracking | Select [`bmforge-dl`](pages/component-dl.md) independently. In an opted-in project, issue `dl start` before every new or resumed task, including discussion, read-only review and skill installation. Use `dl commit`, `dl merge` or `dl publish` for approved operations. A commit also pushes. Run `dl start` again before further work after a commit or merge. Finish tasks without a commit or merge with `dl close`, including after publication verification. |
 | Human-facing HTML | Follow [HTTP presentation and time checks](pages/component-http.md) and the pinned [BMDynIP reference](components/reference/bmdynip/bmdynip/server/static/). Choose saturated primary accents on dark surfaces, strong contrast and keyboard/mobile access. Avoid pastels, DNS features and GUIs for API-only services. |
 | Human-facing timestamps | Render `yyyy-mm-dd hh:mm:ss` with zero padding, 24-hour time and no fractions. Use the same application timezone on server and client, defaulting to server local time. Keep machine timestamps unambiguous. |
 | Interactive displays | Select only the [pinned libraries](pages/component-visualization.md) needed. Use Plotly.js for charts, Leaflet for maps and Cytoscape.js for relationships. [Timeline editing](pages/component-timeline.md) requires HTTP and pinned vis-timeline. |
