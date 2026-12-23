@@ -9,6 +9,14 @@ permalink: /decisions/
 
 # BMForge decision record
 
+## 2026-12-23 — Count all project work in DevLog
+
+The architect requires every task in a project that selects [DevLog](pages/component-dl.md)
+to count. Waiting for an edit loses time spent on discussion, read-only review
+and skill installation. The agent starts tracking before work, including the
+first installation of the skill. The manager stays independent of DevLog.
+Tracking grants no permission to change project files or publish.
+
 ## 2026-12-23 — Keep offline comparisons independent
 
 [SK-03](docs/up/SK-03.md) uses the running manager’s bundle definitions.

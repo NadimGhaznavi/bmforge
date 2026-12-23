@@ -25,7 +25,7 @@ Use the local orientation in the selected project pin when available.
 | Inspect the global installation or review a change to BMForge skills | [Skill maintenance](references/maintenance.md) |
 | Plan or evaluate tests | Use the project's `bmforge-testing` skill where selected. Link the observations to the affected goals. |
 | Check completed work or prepare a release | Use `bmforge-checkpoint` for optional iteration cleanup and the mandatory release checkpoint. Follow the project's release review and approval rules. |
-| Track work with DevLog | When the project pins `bmforge-dl`, use it automatically at task start and for approved commits, merges and releases. |
+| Track work with DevLog | When the owner selects `bmforge-dl`, run `dl start` before installing it and before every new or resumed task, including discussion, read-only review and skill installation. Use DevLog for approved commits, merges and releases. |
 | Change application behaviour | Follow project instructions and the relevant local skills. If present, use `bmforge-up-docs` to trace the scenario in both directions. |
 
 Use the existing local checkout at `/opt/dev/<repo>` directly. Respect the
