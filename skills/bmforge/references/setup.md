@@ -5,6 +5,10 @@ Run subsequent commands from the project root with its own manager.
 Confirm the selected components and destination before any writes.
 The owner need not know the manager syntax.
 
+When the owner selects `bmforge-dl`, run `dl start` at the project root
+before installing it. Wait for success. In opted-in projects do the same
+before every task, including read-only checks and skill installation.
+
 ## Project checks
 
 Before the first BMForge-derived edit of a managed project in a session,

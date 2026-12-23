@@ -16,7 +16,8 @@ Git owns the history and the project owns the release procedure.
 
 ## Design
 
-Start tracking before editing. Check the scope of every changed file.
+Run `dl start` before every new or resumed task. Wait for success.
+Check the scope of every changed file.
 Use the [skill](../../../.agents/skills/bmforge-dl/SKILL.md) for the
 approved operation. If recording fails after Git succeeds, preserve the
 commit and identify it by its full ID.
@@ -28,7 +29,9 @@ Record the client version and the observed task, commit or release tag.
 
 ## Acceptance
 
-In a disposable project, verify the start precedes work. Check a commit
+In a disposable project, verify tracking precedes discussion, read-only
+review, skill installation and resumed edits. Fail the start and verify
+the agent stops before work begins. Check a commit
 and push, a local merge and a release separately. Include an unrelated
 edit and verify it stays out of history. Interrupt recording and confirm
 that recovery produces no duplicate commit or release.
