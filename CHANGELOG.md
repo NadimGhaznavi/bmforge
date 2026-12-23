@@ -9,6 +9,8 @@ permalink: /CHANGELOG/
 
 ## [Unreleased]
 
+## [0.36.4] - 2026-12-23 @ 02:53
+
 ### Summary
 
 Operators can verify container resources and credential delivery without
