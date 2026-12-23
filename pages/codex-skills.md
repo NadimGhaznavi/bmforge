@@ -82,8 +82,11 @@ to a project that uses DevLog. Codex runs `dl start` before installing it
 and before every new or resumed task, including discussion, read-only
 review and skill installation. Codex uses `dl commit`, `dl merge`
 or `dl publish` when you authorize the operation. A commit stages all
-changes and pushes, so both actions need approval. A merge stays local.
-Publication runs your existing release script and leaves the timer unchanged.
+changes and pushes. A merge stays local. An explicit `dl publish` request
+covers the required commits and pushes for the agreed release. Codex
+restarts tracking after each commit, keeps the checkpoint and interactive
+confirmation, and runs `dl close` after verifying publication. It also
+closes completed tasks such as read-only reviews without changing Git.
 The skill needs no `bmforge-git` pin and installs no software or hooks.
 
 ## 4. Review a scenario

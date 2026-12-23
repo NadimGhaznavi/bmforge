@@ -9,6 +9,18 @@ permalink: /decisions/
 
 # BMForge decision record
 
+## 2026-12-23 — Close completed tasks and prepare publication in DevLog projects
+
+The architect extends [BMForge's publication decision](#2026-12-23--one-approval-for-bmforge-publication)
+to projects adopting [bmforge.dl 0.3.0](pages/component-dl.md). One explicit
+`dl publish` request covers each required candidate commit and push, including
+in-scope review corrections. Each commit ends tracking, so restart before
+checking the new candidate. Keep path review, the exact-commit checkpoint
+and interactive confirmation. A checkpoint request alone grants no Git authority.
+
+Verification and publication can finish without a Git operation that closes
+the task. Use `dl close` to retain that time without manufacturing a commit.
+
 ## 2026-12-23 — Move the desktop to BMUml and retire the relay workspace
 
 The architect assigned the read-only PySide6 application to BMUml so the

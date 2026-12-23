@@ -366,7 +366,7 @@ class SkillBootstrapTests(unittest.TestCase):
         self.assertFalse((self.project / "docs").exists())
         pins = json.loads((self.project / module.LOCK).read_text())["skills"]
         self.assertEqual(set(pins), {"bmforge-dl"})
-        self.assertEqual(pins["bmforge-dl"]["spec_version"], "0.2.0")
+        self.assertEqual(pins["bmforge-dl"]["spec_version"], "0.3.0")
         pin = self.project / ".agents/skills/bmforge-dl"
         self.assertEqual((pin / "references/specification.md").read_bytes(),
                          (ROOT / "pages/component-dl.md").read_bytes())
@@ -377,6 +377,14 @@ class SkillBootstrapTests(unittest.TestCase):
                       " ".join(guide.split()))
         setup = (ROOT / "skills/bmforge/references/setup.md").read_text()
         self.assertIn("`dl start` at the project root before installing it", " ".join(setup.split()))
+        instructions = " ".join(guide.split())
+        self.assertIn("without a commit or merge, run `dl close` once", instructions)
+        self.assertIn("explicit `dl publish` request authorizes the required candidate commits "
+                      "and pushes within the agreed release scope", instructions)
+        self.assertIn("Stop for unrelated changes", instructions)
+        self.assertIn("Skip the commit on a clean tree", instructions)
+        self.assertIn("After each successful commit, run `dl start` before verification", instructions)
+        self.assertIn("Verify published refs and DevLog tag recording, then run `dl close`", instructions)
         for operation, wrapper in (
             ("git commit", 'dl commit "$message"'),
             ("git merge", 'dl merge "$branch" "$message"'),
@@ -404,7 +412,9 @@ class SkillBootstrapTests(unittest.TestCase):
         self.assertEqual(pins.pop("bmforge-dl")["source_commit"], git(self.source, "rev-parse", "HEAD"))
         self.assertEqual(pins, baseline)
         self.assertEqual((instructions.read_text(), release.read_bytes()), before)
-        self.assertIn("0.2.0", page.read_text())
+        self.assertIn("0.3.0", page.read_text())
+        self.assertIn("`dl close`", page.read_text())
+        self.assertIn("After each `dl commit`, run `dl start`", " ".join(page.read_text().split()))
         for text in (before[0], page.read_text()):
             self.assertIn("discussion, read-only review", " ".join(text.split()))
             self.assertIn("skill installation", text)

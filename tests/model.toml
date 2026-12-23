@@ -237,7 +237,7 @@ checks = [
 goal = "bmforge.dl"
 level = "integration"
 given = "An established project with its own instructions and release script selects DevLog alone."
-expect = "The agent must start tracking before all work including initial installation, discussion and review. The manager preserves tracked files, refs and documentation without calling DevLog itself."
+expect = "The agent must start tracking before all work including initial installation, discussion and review. Installed guidance closes completed work without Git and covers scoped commits, resumed verification and closure for one publish request. The manager preserves tracked files, refs and documentation without calling DevLog itself."
 via = ["attach-dl"]
 
 [procedures.attach-dl]
