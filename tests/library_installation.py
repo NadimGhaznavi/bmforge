@@ -1,4 +1,4 @@
-"""Source fixture for the browser installer and offline lifecycle."""
+"""Source fixture for the library installer and offline lifecycle."""
 
 import importlib.util
 from pathlib import Path
@@ -23,7 +23,7 @@ def copy_checkout(checkout):
     for name in (*installer.COPY_TREES, 'scripts'):
         shutil.copytree(ROOT / name, checkout / name,
                         ignore=shutil.ignore_patterns('__pycache__', '*.pyc'))
-    for name in (*installer.COPY_FILES, 'requirements.txt'):
+    for name in installer.COPY_FILES:
         if not name.startswith('scripts/'):
             (checkout / name).parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(ROOT / name, checkout / name)

@@ -9,6 +9,16 @@ permalink: /decisions/
 
 # BMForge decision record
 
+## 2026-12-23 — Move the desktop to BMUml and retire the relay workspace
+
+The architect assigned the read-only PySide6 application to BMUml so the
+browser and its renderer can be maintained together. BMForge retains
+[the project model](model/bmforge.sql), reusable engineering knowledge and
+guide checks. [UC-002](docs/up/UC-002.md) is retired. Neither project
+ships relay editing or agent chat. Keep earlier installations and operator
+data untouched until their owners choose to remove them. The
+[Edelweiss review](docs/up/review-0.37.0.md) traces the checks in both projects.
+
 ## 2026-12-23 — Verify existing resources without DBA access
 
 [Issue #43](https://github.com/NadimGhaznavi/bmforge/issues/43) exposed a gap

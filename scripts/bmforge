@@ -1,6 +1,0 @@
-#!/usr/bin/env bash
-set -euo pipefail
-bmforge_launcher="$(readlink -f -- "${BASH_SOURCE[0]}")"
-bmforge_root="$(cd -- "$(dirname -- "$bmforge_launcher")/.." && pwd)"
-cd -- "$bmforge_root"
-exec "$bmforge_root/.venv/bin/python" -B -m bmforge "$@"

@@ -2,81 +2,34 @@
 # Run scripts/test without a selector for the whole project.
 [plans]
 iteration = [
-  "TC-UC-002-01", "TC-UC-002-02",
   "TC-DL-01", "TC-DL-02",
   "TC-SK-05-01", "TC-SK-05-02", "TC-SK-05-03", "TC-SK-03-21", "TC-SK-03-22",
-  "TC-UP-01-01", "TC-UP-01-02", "TC-UP-01-03", "TC-UC-001-08",
-  "TC-DB-04", "TC-DB-05", "TC-DB-06", "TC-ZMQ-01",
-  "TC-UC-001-02", "TC-UC-001-03", "TC-UC-001-05", "TC-UC-001-06", "TC-UC-001-09", "TC-DB-03",
+  "TC-UP-01-01", "TC-UP-01-02", "TC-UP-01-03",
+  "TC-UC-001-08", "TC-DB-04", "TC-DB-05", "TC-DB-06", "TC-ZMQ-01",
+  "TC-DB-03", "TC-INS-01", "TC-INS-02",
   "TC-SK-01-01", "TC-SK-02-01", "TC-SK-02-02", "TC-SK-03-04",
   "TC-INS-06", "TC-META-02", "TC-SK-04-02", "TC-SK-04-03",
   "TC-TF-02", "TC-TF-03", "TC-TF-04", "TC-TF-05", "TC-TF-06", "TC-TF-07", "TC-TF-08",
 ]
 regression = [
-  "TC-UC-001-02", "TC-UC-001-03", "TC-SK-02-01", "TC-SK-02-02",
+  "TC-UC-001-08", "TC-INS-02",
+  "TC-SK-02-01", "TC-SK-02-02",
   "TC-TF-04", "TC-TF-05", "TC-DB-03", "TC-SK-03-04", "TC-INS-06", "TC-SK-04-02",
 ]
 framework = ["TC-UP-01-01", "TC-UP-01-02", "TC-UP-01-03", "TC-TF-02", "TC-TF-03", "TC-TF-04", "TC-TF-05", "TC-TF-06", "TC-TF-07", "TC-TF-08"]
 
-# Desktop draft, model/bmforge.sql. The application model remains human-owned.
-[cases.TC-UC-001-01]
-goal = "UC-001"
-level = "unit"
-given = "Load three cases with ordered steps for the first and last only."
-expect = "Steps stay in order and belong to their own case. The middle flow stays empty."
-via = ["group-steps"]
-
-[cases.TC-UC-001-02]
-goal = "UC-001"
-level = "system"
-given = "Select a second case by keyboard in the sidebar, then the first in BMUml. Two cases share an actor and one actor ID matches a case ID."
-expect = "The overview shows one occurrence per actor and the correct associations. Selection, title, actor, goal, precondition, ordered flow and postcondition follow the case. Markup stays inert."
-via = ["navigate"]
-
-[cases.TC-UC-001-03]
+[cases.TC-UC-001-08]
 goal = "UC-001"
 level = "integration"
-given = "Read the disposable project with its browser login, attempt an update, then reload."
-expect = "MariaDB denies table access for the update. The same model remains readable and unchanged."
-via = ["load", "refuse-write"]
+given = "The canonical database manager opens a SELECT-only connection to the disposable BMForge model."
+expect = "The draft use case is available and the read transaction commits once with no transaction left active."
+via = ["finish-snapshot"]
+target = "model"
+obligations = ["DB-COMMIT"]
 
-[cases.TC-UC-001-04]
-goal = "UC-001"
-level = "integration"
-given = "Look up an absent project with SQL-like text, then request the real project."
-expect = "Lookup fails visibly. No substitute data is shown and the real project is still available."
-via = ["load", "missing-project"]
-
-[cases.TC-UC-001-05]
-goal = "UC-001"
-level = "acceptance"
-given = "Install the pinned wheels offline twice with old managed assets. Upgrade with a bad database then a valid one, run without the checkout and uninstall twice."
-expect = "The installed interpreter finds BMUml and all its assets inside its own venv. A failed upgrade keeps the marker. Success removes retired files. Uninstall preserves the external project and settings."
-via = ["lifecycle"]
-
-[procedures.group-steps]
-steps = "Supply controlled query rows and inspect each resulting flow."
-checks = ["test_browser.BrowserBoundaryTests.test_flow_steps_stay_ordered_and_belong_to_their_use_case"]
-
-[procedures.navigate]
-steps = "Enable BMFORGE_GUI_TEST=1 in Qt. Inspect the real diagram. Add two in-memory cases, press Space in the sidebar, inspect fields, resize, select with Left and Enter in the diagram and clear with Escape."
-checks = ["test_browser_gui.BrowserGuiTests.test_local_diagram_and_read_only_use_case_navigation"]
-
-[procedures.load]
-steps = "Use BMFORGE_TEST_CONFIG for a disposable model. Inspect the snapshot, connection and collation. Close the connection."
-checks = ["test_browser.BrowserDatabaseTests.test_real_model_load_and_database_charset"]
-
-[procedures.refuse-write]
-steps = "On the isolated account compare reads around a no-op UPDATE and inspect the server error code."
-checks = ["test_browser.BrowserDatabaseTests.test_browser_account_cannot_update_model"]
-
-[procedures.missing-project]
-steps = "Use the same isolated model to request two project IDs through the domain interface."
-checks = ["test_browser.BrowserDatabaseTests.test_missing_project_and_sql_like_ids_are_not_disguised"]
-
-[procedures.lifecycle]
-steps = "Provide BMFORGE_TEST_CONFIG and BMFORGE_TEST_WHEELS. Rehearse the installed command and inspect ownership in temporary directories."
-checks = ["test_browser_lifecycle.BrowserLifecycleTests.test_real_install_upgrade_failure_and_uninstall_preserve_model"]
+[procedures.finish-snapshot]
+steps = "Read the model IDs, compare session commit counts and inspect transaction state. BMUml tests the desktop separately."
+checks = ["test_db_transactions.ModelTests.test_read_only_model_transaction"]
 
 # Skills project, docs/up/SK-02.md.
 [cases.TC-SK-02-01]
@@ -225,61 +178,6 @@ obligations = ["TEST-GAP"]
 steps = "Change the disposable implementation, available methods and pending procedure. Check the report and process exit."
 checks = ["test_testing.TestCommandTests.test_observations_need_actual_results"]
 
-# Browser startup and presentation
-
-[cases.TC-UC-001-06]
-goal = "UC-001"
-level = "unit"
-given = "Render Unicode and markup. Read the application dependency pin and the package’s asset paths."
-expect = "The page preserves inert data, supplies every English message and uses the pinned stylesheet and scripts in package order before the app script."
-via = ["render-text"]
-
-[procedures.render-text]
-steps = "Decode the embedded model, compare message keys and inspect file URLs against the PyPI package API."
-checks = [
-  "test_browser.BrowserBoundaryTests.test_application_data_is_inert_and_unicode_round_trips",
-  "test_browser.BrowserBoundaryTests.test_english_catalogue_matches_message_keys",
-  "test_browser.BrowserBoundaryTests.test_page_uses_packaged_bmuml_assets_in_order",
-]
-
-[cases.TC-UC-001-07]
-goal = "UC-001"
-level = "integration"
-given = "Open a project with missing credentials or inconsistent connection settings."
-expect = "The browser rejects invalid settings and accepts an explicit configuration with the canonical database and localization interfaces."
-via = ["configure-browser"]
-
-[procedures.configure-browser]
-steps = "Vary a temporary configuration and environment. Compare the browser modules with their templates."
-checks = [
-  "test_browser.BrowserBoundaryTests.test_required_template_copies_are_unchanged",
-  "test_browser.BrowserBoundaryTests.test_configuration_requires_explicit_secrets_and_valid_external_values",
-]
-
-[cases.TC-UC-001-08]
-goal = "UC-001"
-level = "integration"
-given = "Load a snapshot with the desktop reader on an isolated MariaDB session."
-expect = "The requested project is returned, the server counts one commit and no transaction remains active."
-via = ["finish-snapshot"]
-target = "browser"
-obligations = ["DB-COMMIT"]
-
-[procedures.finish-snapshot]
-steps = "Compare the session commit counter before and after UseCaseDb.load and query the transaction state."
-checks = ["test_browser.BrowserDatabaseTests.test_snapshot_completes_one_transaction"]
-
-[cases.TC-UC-001-09]
-goal = "UC-001"
-level = "system"
-given = "Open an empty snapshot, then a case with an unnamed actor."
-expect = "The empty snapshot shows the empty state. The renderer identifies the unnamed actor in the visible error and log, with no substitute diagram."
-via = ["diagram-errors"]
-
-[procedures.diagram-errors]
-steps = "Use Qt WebEngine with BMFORGE_GUI_TEST=1. Inspect the alert, diagnostic log and diagram state."
-checks = ["test_browser_gui.BrowserGuiTests.test_empty_model_and_renderer_error_are_distinct"]
-
 # Maintaining the catalogue and its packaged contracts
 
 [cases.TC-SK-05-01]
@@ -317,7 +215,7 @@ via = ["render-guides"]
 
 [procedures.render-guides]
 steps = "Enable BMFORGE_GUI_TEST=1. Parse the marked JSON examples, render them in Qt WebEngine and compare titles. Select each item in a combined sequence with Enter and ArrowDown."
-checks = ["test_browser_gui.BrowserGuiTests.test_bmuml_documentation_diagrams_render_offline"]
+checks = ["test_guide_diagrams.GuideDiagramTests.test_bmuml_documentation_diagrams_render_offline"]
 
 [cases.TC-SK-01-01]
 goal = "SK-01"
@@ -518,7 +416,7 @@ checks = [
 ]
 
 
-# Database mechanics, separate from the browser's live MariaDB observations
+# Database mechanics, with disposable MariaDB observations
 
 [cases.TC-DB-01]
 goal = "bmforge.db-server"
@@ -987,7 +885,6 @@ via = ["preflight"]
 steps = "Run the entry points and vary the target, host executables and interpreter in isolated directories."
 checks = [
   "test_installation.InstallationTests.test_checks_do_not_create_installation",
-  "test_installation.InstallationTests.test_missing_readlink_is_a_read_only_preflight_failure",
   "test_installation.InstallationTests.test_upgrade_without_install_and_foreign_directory_are_rejected",
   "test_installation.InstallationTests.test_starter_stops_before_modifying_the_host",
   "test_installation.InstallationTests.test_missing_venv_support_fails_check_before_changes",
@@ -998,27 +895,23 @@ checks = [
 [cases.TC-INS-02]
 goal = "bmforge.installation"
 level = "integration"
-given = "Manage a command through reinstall and removal, then encounter a broken link or a replacement."
-expect = "The owned command is reused and removed. Existing or replaced commands survive and a conflict blocks destructive work."
-via = ["command-owner"]
+given = "An operator installs the engineering library or encounters an existing desktop installation."
+expect = "No desktop runtime is installed. A desktop manifest stops all three operations before any changes."
+via = ["library-boundary"]
 
-[procedures.command-owner]
-steps = "Compare targets and payloads for owned links, unowned entries and replacements."
-checks = [
-  "test_installation.InstallationTests.test_command_is_owned_reused_and_removed_during_lifecycle",
-  "test_installation.InstallationTests.test_unowned_commands_and_broken_links_are_preserved",
-  "test_installation.InstallationTests.test_replaced_owned_command_stops_uninstall_before_deleting_payload",
-]
+[procedures.library-boundary]
+steps = "Check the payload, then supply a desktop command record and compare the manifest and version."
+checks = ["test_installation.InstallationTests.test_library_excludes_desktop_and_refuses_foreign_lifecycle"]
 
 [cases.TC-INS-03]
 goal = "bmforge.installation"
 level = "integration"
-given = "Install and upgrade a browser or minimal library with retained data."
+given = "Install and upgrade the engineering library or a minimal library with retained data."
 expect = "The owner can read the current identity and version. Obsolete owned files disappear, data survives and development tools stay out of the payload."
 via = ["install-payload"]
 
 [procedures.install-payload]
-steps = "Read installed metadata, manifest, launcher and files after first setup, reinstall and upgrade."
+steps = "Read installed metadata, manifest and files after first setup, reinstall and upgrade."
 checks = [
   "test_installation.InstallationTests.test_install_and_reinstall_publish_readable_cmdb_metadata",
   "test_installation.InstallationTests.test_upgrade_removes_obsolete_managed_files_and_preserves_data",
@@ -1055,7 +948,6 @@ via = ["remove"]
 steps = "Rehearse native cleanup in a temporary tree and compare state across a second invocation."
 checks = [
   "test_installation.InstallationTests.test_uninstall_preserves_unowned_files_and_allows_repeat",
-  "test_installation.InstallationTests.test_browser_removes_only_owned_connection_settings",
   "test_installation.InstallationTests.test_native_preflight_and_confirmation_precede_data_and_credential_removal",
   "test_installation.InstallationTests.test_complete_removal_is_repeatable",
 ]
@@ -1601,34 +1493,4 @@ checks = [
   "test_skill_bootstrap.SkillBootstrapTests.test_up_missing_template_or_collision_prevents_partial_setup",
   "test_skill_bootstrap.SkillBootstrapTests.test_up_add_collision_and_failed_lock_write_preserve_project",
   "test_skill_bootstrap.SkillBootstrapTests.test_up_docs_refuse_symlinked_parent",
-]
-
-[cases.TC-UC-002-01]
-goal = "UC-002"
-level = "integration"
-given = "A synthetic relay has an external edit, an unlinked file and conflicting writers."
-expect = "Changes lead back to affected goals. Editing preserves other work and stays inside the project."
-via = ["relay-files"]
-
-[procedures.relay-files]
-steps = "Reopen a disposable checkout, compare review snapshots and attempt stale, binary, symlink and out-of-project edits."
-checks = [
-  "test_relay_workspace.ProjectTests.test_review_external_changes",
-  "test_relay_workspace.ProjectTests.test_protect_files",
-  "test_relay_workspace.ProjectTests.test_review_conflict",
-]
-
-[cases.TC-UC-002-02]
-goal = "UC-002"
-level = "system"
-given = "An architect discusses a design, follows the reply into analysis and records a decision in the Qt workspace."
-expect = "The client gets the selection and read-only constraint. Decisions survive reopening. Only human saves modify a file. Failed turns leave work intact."
-via = ["relay-workspace"]
-
-[procedures.relay-workspace]
-steps = "Enable BMFORGE_GUI_TEST=1 for a disposable checkout and synthetic CLI. Exercise view navigation, review, file edits, cancellation and errors."
-checks = [
-  "test_relay_workspace.WorkspaceTests.test_selection_chat_and_handoff",
-  "test_relay_workspace.WorkspaceTests.test_edit_and_rescan",
-  "test_relay_workspace.WorkspaceTests.test_chat_failure_and_stop",
 ]

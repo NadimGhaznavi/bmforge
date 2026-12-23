@@ -11,28 +11,11 @@ See how the architect and agent reason about a late schedule change,
 and [what one decision affects](skills/bmforge/references/usdp/traces.svg).
 Each project skill carries the orientation and linked topics offline.
 
-## Open the relay workspace
+## Browse the project model
 
-With the [desktop environment](pages/bmforge-browser.md#run-from-a-checkout)
-installed, run `scripts/bmforge --project /absolute/path/to/checkout`
-from BMForge. The [BMSMTP prototype](docs/up/UC-002.md) needs a local
-relay checkout. The default browser still reads its MariaDB model.
-
-Choose a goal and follow it through **Use case**, **Analysis**, **Design**
-and **Implementation**. Open a linked source file or use **New file** to
-add a text file. **Rescan** compares file contents to your last review.
-It shows affected goals and leaves unlinked changes visible.
-
-**Send** invokes a signed-in `codex` CLI from your PATH in read-only mode.
-Use it only on a checkout you want Codex to inspect. The question, selected
-scenario, file path when selected, recent turns and recorded decisions
-form the context. Keep secrets out of the conversation. A response can
-suggest another view. **Record decision** lets you edit and accept a
-proposal. Only an explicit file save writes into the checkout.
-
-The bundled model is a draft. The prototype keeps conversations and
-decisions in the desktop user's local data directory, separately for each
-checkout. It has no voice mode or automatic code editing.
+Open the [BMForge use cases](pages/bmforge-browser.md) in BMUml 1.3.0 or
+later. Run `scripts/bmuml --config conf/bmforge.json` in the BMUml checkout.
+The engineering library runs without a desktop installation.
 
 ## Follow a change
 
@@ -55,7 +38,7 @@ scripts/test --case TC-SK-03-04
 
 - [Use the engineering library](https://bmforge.osoyalce.com) or [select a skill](skills/bmforge/SKILL.md).
 - [Trace a scenario](docs/up/README.md) through design, implementation and tests.
-- [Run the full suite](docs/up/testing.md) with the browser, database and offline installation fixtures.
+- [Run the full suite](docs/up/testing.md) with the guide rendering, database and offline installation fixtures.
 - [Find missing evidence](docs/up/UP-01.md) with `scripts/test --coverage --list`, even when the suite passes.
 - [Browse BMForge's use cases](pages/bmforge-browser.md) in the read-only desktop application.
-- [Review the candidate](docs/up/candidate.md), [proposed USDP features](docs/up/next-steps.md) and [changelog](CHANGELOG.md).
+- [Review the candidate](docs/up/review-0.37.0.md), [proposed USDP features](docs/up/next-steps.md) and [changelog](CHANGELOG.md).
