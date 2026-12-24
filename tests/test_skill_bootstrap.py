@@ -34,6 +34,11 @@ class SkillCatalogueTests(unittest.TestCase):
         guide = {path: data for path, data in module.installed_bundle(entry).items()
                  if path == root or path.startswith("references/usdp/")}
         self.assertIn("stop before a local workaround", " ".join(guide[root].decode().split()))
+        boundary = "usdp/requirements.md#which-interactions-belong"
+        self.assertIn(f"({boundary})", guide[root].decode())
+        requirements = guide["references/usdp/requirements.md"].decode()
+        self.assertLess(requirements.index("Does our system participate?"),
+                        requirements.index("Is the result useful on its own?"))
         contract = (ROOT / "pages/engineering-contract.md").read_bytes()
         self.assertIn(b"## Check upstream ownership", contract)
         rule = " ".join(contract.decode().split())
@@ -610,6 +615,8 @@ class SkillBootstrapTests(unittest.TestCase):
 
     def test_check_explains_shared_inputs_without_attributing_local_edits_to_upstream(self):
         self.bootstrap("bmforge-http")
+        scenario = self.project / "docs/up/UC-01.md"
+        scenario.write_text("Approved application scope")
         local = self.project / ".agents/skills/bmforge-http/SKILL.md"
         local.write_text("Local edits")
         (self.source / "pages/component-blueprints.md").write_text("New catalogue")
@@ -622,6 +629,7 @@ class SkillBootstrapTests(unittest.TestCase):
         self.assertIn("LOCALLY MODIFIED bmforge-http", result.stdout)
         self.assertIn("UPDATE AVAILABLE bmforge-http", result.stdout)
         self.assertIn("File comparison unavailable for modified pin bmforge-http", result.stdout)
+        self.assertEqual(scenario.read_text(), "Approved application scope")
         self.assertEqual([line for line in result.stdout.splitlines() if line.startswith("CHANGED INPUT")],
                          ["CHANGED INPUT pages/component-blueprints.md: " +
                           ", ".join(sorted(module.BASE_SKILLS)),
@@ -1785,6 +1793,9 @@ class SkillBootstrapTests(unittest.TestCase):
             self.assertIn("bmuml==1.2.0", (skill / path).read_text())
         self.assertIn("inferred", (skill / "SKILL.md").read_text())
         self.assertIn("UC-07", (skill / "references/example.md").read_text())
+        for path in (docs / "README.md", skill / "assets/scenario.md"):
+            link, = re.findall(r"\]\(([^)]+)#which-interactions-belong\)", path.read_text())
+            self.assertEqual((docs / link).resolve(strict=True), skill / "references/usdp/requirements.md")
         guide = skill / "references/usdp.md"
         for path in (self.project / "AGENTS.md", docs / "README.md", docs / "components/up-docs.md"):
             link, = re.findall(r"\]\(([^)]*?/usdp\.md)\)", path.read_text())
@@ -1908,10 +1919,13 @@ class SkillBootstrapTests(unittest.TestCase):
         for page in docs.rglob("*.md"):
             body = page.read_text()
             for target in re.findall(r"\]\(([^)]+)\)", body):
-                if target.startswith("#"):
-                    self.assertIn("## " + target[1:].capitalize(), body)
-                else:
-                    self.assertTrue((page.parent / target).exists(), (page, target))
+                path, _, fragment = target.partition("#")
+                destination = page.parent / path if path else page
+                self.assertTrue(destination.exists(), (page, target))
+                if fragment:
+                    headings = re.findall(r"^## (.+)$", destination.read_text(), re.M)
+                    self.assertIn(fragment, [h.lower().replace(" ", "-") for h in headings],
+                                  (page, target))
 
 
 if __name__ == "__main__":

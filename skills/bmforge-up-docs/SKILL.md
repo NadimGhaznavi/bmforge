@@ -33,6 +33,9 @@ with affected scenarios and shared dependencies.
 - Discuss proposals read-only until authorized. Documentation permission
   covers documentation alone. Leave implementation, publication and
   deployment under the project's own authorization rules.
+- [Check the boundary](references/usdp/requirements.md#which-interactions-belong)
+  before creating a scenario. Exclude work entirely outside the system.
+  Keep a response within its existing flow unless it serves a separate goal.
 - Reuse existing IDs and pages. For a new goal adapt `assets/scenario.md`
   under `docs/up/<stable-id>.md` and link it from the index. Link component
   pages where they contribute to the goal. Preserve the pinned originals.

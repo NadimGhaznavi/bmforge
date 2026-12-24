@@ -25,6 +25,9 @@ Describe the interaction in prose and keep the editable BMUml JSON alongside it.
 
 ## Acceptance
 
+Check that the system participates in each proposed interaction. Exclude
+work entirely outside it. Explain why a read-only result stands alone or
+belongs in another flow.
 Follow a requirement to a check and a changed file back to the requirement.
 Check diagram IDs, endpoints and guard scope against the named path.
 If the application displays diagrams, check keyboard order and guards
