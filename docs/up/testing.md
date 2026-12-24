@@ -31,6 +31,7 @@ cases before repeating full discovery.
 | --- | --- |
 | What establishes model transaction completion? | `scripts/test --case TC-UC-001-08 --list` |
 | Who can supply each required observation? | `scripts/test --coverage --list` |
+| Does each skill tell the agent when to pause for an upstream fix? | `scripts/test --coverage UPSTREAM-OWNER` |
 | Can an agent find USDP guidance in a project offline? | `scripts/test --coverage USDP-LOCAL` |
 | Does this build demonstrate a successful transaction? | `scripts/test --coverage DB-COMMIT` |
 | Which declared obligations still lack evidence? | `scripts/test --coverage` |

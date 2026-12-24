@@ -9,6 +9,15 @@ permalink: /decisions/
 
 # BMForge decision record
 
+## 2026-12-24 — Resolve shared defects and gaps at their source
+
+The architect observed that a workable local solution can hide a missing
+capability in a project we own. A second consumer then faces the same
+problem. [Check ownership](pages/engineering-contract.md#check-upstream-ownership)
+during design and diagnosis. Pause for the architect to decide on an
+upstream issue and repair. Keep adoption and verification with the consumer.
+[SK-05](docs/up/SK-05.md) carries this decision into offline work.
+
 ## 2026-12-24 — Review test ownership before each release
 
 The architect extended [SK-04](docs/up/SK-04.md) to the entire test

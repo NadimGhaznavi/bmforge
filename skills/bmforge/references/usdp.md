@@ -62,6 +62,20 @@ in a scenario, a sketch, a source file and a test are all **artifacts**
 we can point to together. Preserve the reasoning that would be lost with
 the conversation. The code already tells us how it runs.
 
+## Who owns the behaviour?
+
+Suppose a reader follows a language link and lands on the wrong page.
+Does the site supply the wrong translation URL? Correct that local input
+within scope. Does BMTheme generate a bad link from a valid URL? The
+shared layout belongs to BMTheme. The same question applies if the layout
+lacks a capability the reader needs, even when nothing has failed.
+
+For a defect or gap in any upstream project we own, or unclear ownership,
+stop before a local workaround. Tell the architect which goal is blocked,
+who likely owns it and what evidence distinguishes the two paths. Wait
+for authorization before filing a GitHub issue or changing upstream.
+After the upstream fix and approved adoption, repeat the reader's check.
+
 ## Glossary
 
 Each link opens a short, independent explanation inside this skill.
