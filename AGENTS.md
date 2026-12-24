@@ -258,9 +258,9 @@ before adding layers, workers, queues, retries or optional behaviour.
   supply application configuration and inject it into domain `*Db` interfaces.
   Use `db.lab.osoyalce.com:3306` for the cluster and pin PyMySQL 1.2.0 or
   later. All TCP connections, including provisioning, require TLS 1.3 or
-  later, trusted CA and server identity verification. Match `account_hosts`
-  across credentials and resources. Use one application password and a
-  dedicated `REQUIRE SSL` login per source. Set `utf8mb4` and
+  later, trusted CA and server identity verification. Use [BMOps](pages/component-bmops.md)
+  for dev catalog and TLS-required accounts. Operators deliver credentials
+  and execute reviewed migrations separately from runtime access. Set `utf8mb4` and
   `utf8mb4_unicode_ci` on databases, tables, ordinary text columns and
   connections. Preserve the JSON exception. Existing schemas need explicit
   reviewed migration. Avoid server defaults and query-level collation fixes.
@@ -277,10 +277,10 @@ before adding layers, workers, queues, retries or optional behaviour.
   last verified version under `BASE_DIR`, including library-only installs.
   Keep [container publication](pages/component-containerization.md) scripts
   unchanged and workload control independent. Use `scripts/uninstall.sh` for native
-  removal. Containers use `scripts/provision-container.sh` and
-  `scripts/deprovision-container.sh` for credentials and persistent resources.
-  Preserve external resources. Only confirmed `--decommission` also retires
-  owned [credentials](pages/component-credentials.md).
+  removal. Keep infrastructure allocations, grants, credentials and volumes
+  across removal. Only confirmed native `--decommission` retires
+  declared non-database credentials. For containers check consumers
+  before explicit single-key revocation.
 - **Git operations in applications.** Follow the [Git contract](pages/component-git.md)
   and copy [Git.py](components/templates/git/Git.py) into the application's
   namespace. Keep the prescribed commands and approved modules. Treat
@@ -294,6 +294,7 @@ exact names and prerequisites. Select only what the scenario requires.
 
 | Need | Selection and boundary |
 | --- | --- |
+| Dev infrastructure | Select [BMOps](pages/component-bmops.md) independently. Pin the v0.1.2 example, separate live inspection from application access and preserve resources on reinstall. |
 | Agent-managed DevLog tracking | Select [`bmforge-dl`](pages/component-dl.md) independently. In an opted-in project, follow the [source guidance](skills/bmforge-dl/SKILL.md). Keep live tracking on the owning project and isolate fixture commands. Every completed task requires a description in DevLog. If descriptive closure is unavailable, pause when work stops and report the pending task. Issue `dl start` before every new or resumed task, including discussion, read-only review and skill installation. Use `dl commit`, `dl merge` or `dl publish` for approved operations. A commit also pushes. Run `dl start` again before further work after a commit or merge. Finish tasks without a commit or merge with `dl close "$description"`, including after publication verification. |
 | Human-facing HTML | Follow [HTTP presentation and time checks](pages/component-http.md) and the pinned [BMDynIP reference](components/reference/bmdynip/bmdynip/server/static/). Choose saturated primary accents on dark surfaces, strong contrast and keyboard/mobile access. Avoid pastels, DNS features and GUIs for API-only services. |
 | Human-facing timestamps | Render `yyyy-mm-dd hh:mm:ss` with zero padding, 24-hour time and no fractions. Use the same application timezone on server and client, defaulting to server local time. Keep machine timestamps unambiguous. |

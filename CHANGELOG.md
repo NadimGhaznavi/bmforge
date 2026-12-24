@@ -9,6 +9,26 @@ permalink: /CHANGELOG/
 
 ## [Unreleased]
 
+### Summary
+
+Native and K3s dev projects can request a database through BMOps and
+reuse it after reinstall. Application scripts no longer need DBA access.
+Operators verify delivery and migrations before checking workload health.
+
+### Added
+
+- Added the optional bmforge-bmops skill, a BMOps v0.1.2 request example,
+  an editable scenario and checks for offline adoption and preservation.
+
+### Changed
+
+- Updated DB Server 0.7.0, Installation 0.6.0, Credentials 0.3.0 and
+  Containerization 0.8.0 to keep database administration with infrastructure.
+  Retained non-database secret management and image publication.
+- Removed application resource scripts and their release requirements.
+  Test rejection of infrastructure inputs, issuer ownership and each
+  distribution in isolated projects.
+
 ## [0.39.1] - 2026-12-24 @ 16:08
 
 ### Summary

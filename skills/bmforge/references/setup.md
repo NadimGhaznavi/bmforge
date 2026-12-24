@@ -67,7 +67,7 @@ python3 ~/.agents/skills/bmforge/scripts/manage.py init --project . --name AcmeA
 This installs the seven native baseline skills. For containers use
 `--components bmforge-containerization`. For both distributions use
 `--components bmforge-installation,bmforge-containerization`. Each receives
-the shared credential helper. Configure the GitHub owner in `container.json`
+the shared non-database credential helper. Select `bmforge-bmops` explicitly for native or K3s dev infrastructure. Adapt its example only after agreeing the scope. Configure the GitHub owner in `container.json`
 and supply the image build inputs before using the container scripts.
 The release script checks the selected distribution.
 

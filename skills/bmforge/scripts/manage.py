@@ -44,6 +44,7 @@ SKILLS = {
         "components/reference/devlog/tests/test_deployment.py",
         "components/reference/devlog/docs/architecture.md",
     )),
+    "bmforge-bmops": ("pages/component-bmops.md", ()),
     "bmforge-credentials": ("pages/component-credentials.md", ()),
     "bmforge-up-docs": ("pages/component-up-docs.md", ()),
     "bmforge-checkpoint": ("pages/component-checkpoint.md", ()),
@@ -150,8 +151,7 @@ CREDENTIAL_FILES = {
 CONTAINER_FILES = {
     "assets/" + path: "components/templates/containerization/" + path for path in (
         "container.json", "docs/container.md", "scripts/container_tool.py",
-        "scripts/publish-container.sh", "scripts/provision-container.sh", "scripts/verify-container.sh",
-        "scripts/deprovision-container.sh",
+        "scripts/publish-container.sh",
     )
 }
 CONTAINER_FILES["agents/openai.yaml"] = "skills/bmforge-containerization/agents/openai.yaml"
@@ -194,6 +194,7 @@ SKILL_FILES = {
         "assets/" + dest: "templates/project/" + dest
         for dest in ("requirements.txt", "scripts/check-cmdb.py", *NATIVE_SCRIPTS)
     },
+    "bmforge-bmops": {"assets/bmops.json": "skills/bmforge-bmops/assets/bmops.json"},
     "bmforge-credentials": CREDENTIAL_FILES,
     "bmforge-up-docs": UP_FILES,
     "bmforge-checkpoint": {"agents/openai.yaml": "skills/bmforge-checkpoint/agents/openai.yaml"},
@@ -389,9 +390,10 @@ def root_agents(bundles):
                          "with `bmforge-installation`. Record the last successful version under BASE_DIR.")
     if "bmforge-containerization" in bundles:
         lifecycle.append("Follow `bmforge-containerization`. Configure container.json and the image build. "
-                         "Use scripts/publish-container.sh for images, scripts/provision-container.sh, "
-                         "scripts/verify-container.sh "
-                         "and scripts/deprovision-container.sh for resources. Roll out workloads separately.")
+                         "Use scripts/publish-container.sh for images. Roll out workloads separately.")
+    if "bmforge-bmops" in bundles:
+        lifecycle.append("Use bmforge-bmops for dev enrollment, operator delivery and inspection. "
+                         "Verify workload access separately. Preserve infrastructure on removal.")
     return """# Project engineering instructions
 
 ## Use the process
@@ -463,9 +465,10 @@ under `docs/up/`, never the pins. A starter is unverified.
 Always centralize programmatic identifiers, prepare
 English localization keys from its first user-facing feature, and implement
 each selected lifecycle before the first release.
-Declare credentials in credentials.json without values. Use scripts/credentials.sh
-to verify delivery. Removal destroys owned data and configuration. Only --decommission
-also revokes owned credentials after confirmation. Preview with --check.
+Declare only non-database secrets in credentials.json without values.
+Use scripts/credentials.sh to verify them. Keep database provisioning,
+grants, delivery and retirement with infrastructure operators. Never
+remove infrastructure resources or their credentials during uninstall.
 Add translations only when requested, never by guessing. Invoke other
 components as needed.
 Follow each selected skill's local

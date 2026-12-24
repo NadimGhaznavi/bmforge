@@ -131,7 +131,7 @@ class InstallationTests(unittest.TestCase):
         credentials = Mock(PROJECT="bmforge")
         credentials.prepare.return_value = [Mock()]
         revoke = credentials.prepare.return_value[0]
-        args = SimpleNamespace(action="uninstall", decommission=True, check=True, dba_file=None)
+        args = SimpleNamespace(action="uninstall", decommission=True, check=True)
         with patch.multiple(starter, PROJECT_NAME="BMForge", DEPLOYMENT_READY=True,
                             REQUIREMENTS_FILE=None, COPY_TREES=(), COPY_FILES=("bmforge/constants/DBMForge.py",)):
             native = starter.Installation(self.checkout, destination=self.destination)
@@ -551,7 +551,7 @@ class InstallationTests(unittest.TestCase):
 
     def test_starter_declares_installation_component_marker(self):
         self.assertEqual(starter.BMFORGE_COMPONENT,
-                         {"id": "bmforge.installation", "spec_version": "0.5.0"})
+                         {"id": "bmforge.installation", "spec_version": "0.6.0"})
 
     def test_entry_point_help_works_from_another_directory(self):
         for name in ['install.sh', 'upgrade.sh', 'uninstall.sh']:

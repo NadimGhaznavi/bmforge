@@ -57,19 +57,19 @@ kind = "real"
 context = "Isolated application with one optional skill and no source checkout"
 
 [obligations.DB-COMMIT]
-source = "bmforge.db-server 0.6.0 · pages/component-db-server.md#required-contract and acceptance 3"
+source = "bmforge.db-server 0.7.0 · pages/component-db-server.md#required-contract and acceptance 3"
 scenarios = ["UC-DB-SERVER", "UC-001"]
 expect = "Successful work commits once. Two writes become visible together. A read-only model transaction closes after one commit."
 requires = ["driver", "rows", "model"]
 
 [obligations.DB-ABORT]
-source = "bmforge.db-server 0.6.0 · pages/component-db-server.md#acceptance-checks 3"
+source = "bmforge.db-server 0.7.0 · pages/component-db-server.md#acceptance-checks 3"
 scenarios = ["UC-DB-SERVER"]
 expect = "A failed write propagates the original error and leaves no partial domain change."
 requires = ["driver", "rows", "application-write"]
 
 [obligations.DB-ROLLBACK]
-source = "bmforge.db-server 0.6.0 · pages/component-db-server.md#required-contract"
+source = "bmforge.db-server 0.7.0 · pages/component-db-server.md#required-contract"
 scenarios = ["UC-DB-SERVER", "SK-01"]
 expect = "Even a second error during rollback must preserve the original exception."
 requires = ["db-pin", "driver"]
@@ -97,3 +97,14 @@ source = "pages/engineering-contract.md#check-upstream-ownership"
 scenarios = ["SK-01", "SK-05"]
 expect = "Every offline guide carries the instruction to stop before a workaround. Each project pin supplies the rule for reporting, authorization and retesting."
 requires = ["guide"]
+
+[targets.bmops-project]
+owner = "BMForge"
+kind = "inspection"
+context = "Generated native and K3s project and independent attachment in disposable Git repositories"
+
+[obligations.BMOPS-PIN]
+source = "bmforge.bmops 0.1.0 · pages/component-bmops.md#acceptance-checks 1"
+scenarios = ["SK-01", "SK-03"]
+expect = "BMOps adoption delivers the dev request offline without enabling an allocated scope or installing administrator tools."
+requires = ["bmops-project"]
