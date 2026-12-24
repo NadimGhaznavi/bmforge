@@ -67,7 +67,7 @@ the dependency in the adoption plan and obtain approval before editing it.
 | `bmforge-constants` | Domain identifiers |
 | `bmforge-localization` | Runtime message keys and translations |
 | `bmforge-installation` | Native install, upgrade, uninstall and decommission |
-| `bmforge-credentials` | Credential ownership, delivery and rotation |
+| `bmforge-credentials` | Non-database credential ownership, delivery and rotation |
 | `bmforge-up-docs` | Scenario review, test design and release evidence |
 | `bmforge-checkpoint` | Simplify, clean up and verify work before release or after an iteration |
 
@@ -83,7 +83,8 @@ the dependency in the adoption plan and obtain approval before editing it.
 | `bmforge-git` | Application Git commits and managed-file publishing | |
 | `bmforge-dl` | Agent tracks tasks with `dl start` and `dl close "$description"` and wraps commits, merges and releases through DevLog | |
 | `bmforge-github-pages` | Static documentation with bmtheme | |
-| `bmforge-containerization` | Image publication, resource provisioning, verification and deprovisioning | |
+| `bmforge-containerization` | Release image publication to BMConHub | |
+| `bmforge-bmops` | BMOps v0.1.2 dev infrastructure requests, delivery, migration and reuse | |
 | `bmforge-bmcyber` | Inactive application registration for HTTPS routes or journal protection | |
 | `bmforge-haproxy` | Gateway TLS and routing policy | |
 | `bmforge-keepalived` | Floating IP ownership and failover | |

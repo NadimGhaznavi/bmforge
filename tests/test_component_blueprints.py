@@ -11,7 +11,7 @@ COMPONENTS = {
     "zmq-contract": "bmforge.zmq-server",
     "db-server": "bmforge.db-server",
 }
-VERSIONS = {"http": "0.6.0", "zmq-contract": "0.4.0", "db-server": "0.6.0"}
+VERSIONS = {"http": "0.6.0", "zmq-contract": "0.4.0", "db-server": "0.7.0"}
 
 
 class ComponentBlueprintTests(unittest.TestCase):
@@ -152,7 +152,7 @@ class ComponentBlueprintTests(unittest.TestCase):
             elif isinstance(node, ast.ImportFrom):
                 imports.add(node.module)
         self.assertEqual(imports, {"contextlib", "ssl", "pymysql", "pymysql.cursors"})
-        self.assertIn('BMFORGE_COMPONENT = {"id": "bmforge.db-server", "spec_version": "0.6.0"}', code)
+        self.assertIn('BMFORGE_COMPONENT = {"id": "bmforge.db-server", "spec_version": "0.7.0"}', code)
         self.assertNotIn("from bmgeoip", code)
         self.assertNotIn("from mycount", code)
         spec = (ROOT / "pages/component-db-server.md").read_text()

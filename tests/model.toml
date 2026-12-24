@@ -529,89 +529,42 @@ checks = [
 [cases.TC-CON-02]
 goal = "bmforge.containerization"
 level = "integration"
-given = "Provision files and a database for several accounts with matching or conflicting declarations."
-expect = "Matching resources round trip. Invalid sources, ownership, TLS or account drift prevent unsafe grants or changes."
-via = ["provision"]
-
-[procedures.provision]
-steps = "Compare simulated grants, schema state and files before and after provisioning and teardown."
-checks = [
-  "test_containerization.ContainerizationTests.test_database_and_files_round_trip",
-  "test_containerization.ContainerizationTests.test_source_validation_and_manifest_agreement_before_changes",
-  "test_containerization.ContainerizationTests.test_missing_ca_and_insecure_second_account_stop_grants",
-  "test_containerization.ContainerizationTests.test_rejects_second_account_drift_before_mutation",
-  "test_containerization.ContainerizationTests.test_refuses_unknown_login_or_database_owner",
-]
-
-[cases.TC-CON-03]
-goal = "bmforge.containerization"
-level = "integration"
-given = "A resource tree, login or credential location is unowned or redirected."
-expect = "The operation refuses ambiguous ownership before losing data or exposing credentials in the managed tree."
+given = "Application inputs attempt to manage a database, administrator credentials or filesystem configuration."
+expect = "Publication and credential tools refuse infrastructure inputs before reaching any provider."
 via = ["isolate-resources"]
 
 [procedures.isolate-resources]
-steps = "Substitute foreign files and account metadata and inspect retained state."
+steps = "Submit invalid recipes and declarations and inspect the command log."
 checks = [
-  "test_containerization.ContainerizationTests.test_refuses_unowned_tree_or_redirected_files",
-  "test_containerization.ContainerizationTests.test_rejects_unsafe_database_and_in_tree_credentials",
-  "test_containerization.ContainerizationTests.test_refuses_unowned_or_mismatched_credentials_before_data_loss",
+  "test_containerization.ContainerizationTests.test_rejects_infrastructure_operations_before_external_access",
 ]
 
-[cases.TC-CON-04]
-goal = "bmforge.containerization"
+[cases.TC-BMOPS-01]
+goal = "bmforge.bmops"
 level = "integration"
-given = "The owner requests decommission after removal or encounters a schema cleanup failure."
-expect = "Credential removal requires confirmation and matching ownership. Failed cleanup preserves the credentials."
-via = ["retire-resources"]
+given = "A maintainer selects BMOps for a new combined project or attaches it to an existing application."
+expect = "The offline contract and example are pinned without adopting sandbox identities, shipping privileged scripts or replacing application inputs."
+via = ["bmops-pin"]
+target = "bmops-project"
+obligations = ["BMOPS-PIN"]
 
-[procedures.retire-resources]
-steps = "Inspect provider calls around repeated removal, confirmation and injected database failure."
+[procedures.bmops-pin]
+steps = "Inspect generated files, verify integrity and compare the existing manifest after attachment."
 checks = [
-  "test_containerization.ContainerizationTests.test_decommission_after_deprovision_checks_both_owners_and_confirmation",
-  "test_containerization.ContainerizationTests.test_failed_schema_cleanup_never_revokes_credentials",
-]
-
-[cases.TC-CON-05]
-goal = "bmforge.containerization"
-level = "integration"
-given = "A container declares null config and database and receives an externally issued credential."
-expect = "Only the delivery changes. Verification detects drift, deprovisioning retains it and confirmed decommission removes it. Files and the issuer's vault survive. A conflicting database declaration fails before provisioning."
-via = ["stateless-container"]
-
-[procedures.stateless-container]
-steps = "Run the project wrappers with substitute vault and cluster commands. Inspect the Secret, issuer, resource path and provider calls."
-checks = [
-  "test_containerization.ContainerizationTests.test_stateless_container_manages_only_credential_delivery",
-  "test_containerization.ContainerizationTests.test_stateless_container_leaves_existing_files_alone_and_refuses_database",
-]
-
-[cases.TC-CON-06]
-goal = "bmforge.containerization"
-level = "integration"
-given = "A resource owner has no DBA file and needs to check an existing filesystem or database-backed tree."
-expect = "Only owned, complete paths and matching credential delivery pass. Success and failure preserve settings, data and credentials without contacting MariaDB or running workloads."
-via = ["verify-container"]
-
-[procedures.verify-container]
-steps = "Remove DBA access, edit settings, vary paths, declarations and delivery, then compare filesystem metadata and provider calls around each verification."
-checks = [
-  "test_containerization.ContainerizationTests.test_verify_database_tree_without_dba_or_mutation",
-  "test_containerization.ContainerizationTests.test_verify_requires_existing_owned_paths",
+  "test_skill_bootstrap.SkillBootstrapTests.test_bmops_offline_contract_and_distribution_boundary",
+  "test_skill_bootstrap.SkillBootstrapTests.test_bmops_attach_preserves_manifest",
 ]
 
 [cases.TC-CRED-01]
 goal = "bmforge.credentials"
 level = "integration"
-given = "Rotate a credential across accounts, interrupt the operation and later revoke one key."
-expect = "The application retains a recoverable login and revocation is limited to the selected key or account."
+given = "Preview, cancel and confirm rotation of a dedicated application secret."
+expect = "Only confirmed rotation changes the secret. Revoking one key removes that delivery and source."
 via = ["rotate"]
 
 [procedures.rotate]
-steps = "Inject partial provider and database operations and check remaining credentials and access."
+steps = "Compare private delivery with the simulated provider and verify redaction."
 checks = [
-  "test_containerization.ContainerizationTests.test_split_rotation_recovery_and_partial_revocation",
-  "test_containerization.ContainerizationTests.test_interrupted_rotation_keeps_a_recoverable_login",
   "test_containerization.ContainerizationTests.test_explicit_rotation_and_single_key_revocation",
 ]
 
@@ -625,7 +578,8 @@ via = ["deliver-secret"]
 [procedures.deliver-secret]
 steps = "Compare provider and cluster substitutes before and after delivery attempts."
 checks = [
-  "test_containerization.ContainerizationTests.test_failed_provider_stops_container_provisioning",
+  "test_containerization.ContainerizationTests.test_native_non_database_delivery_refuses_drift_and_foreign_ownership",
+  "test_containerization.ContainerizationTests.test_failed_provider_stops_delivery",
   "test_containerization.ContainerizationTests.test_external_vault_k3s_delivery_keeps_provider_and_rejects_foreign_secret",
   "test_containerization.ContainerizationTests.test_rejects_literal_values_and_duplicate_keys",
 ]

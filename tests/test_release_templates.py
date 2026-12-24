@@ -406,10 +406,9 @@ class ReleaseTests(unittest.TestCase):
         script = 'scripts/new-release.sh'
         self.write(script, (self.repo / script).read_text().replace(
             'readonly distribution="native"', f'readonly distribution="{distribution}"'))
-        for name in ('publish-container', 'provision-container', 'verify-container', 'deprovision-container'):
-            path = f'scripts/{name}.sh'
-            self.write(path, '#!/bin/sh\nexit 99\n')
-            (self.repo / path).chmod(0o755)
+        path = 'scripts/publish-container.sh'
+        self.write(path, '#!/bin/sh\nexit 99\n')
+        (self.repo / path).chmod(0o755)
 
     def test_container_release_checks_scripts_without_native_installation(self):
         self.configure_distribution('container')
@@ -422,7 +421,7 @@ class ReleaseTests(unittest.TestCase):
 
     def test_distribution_requires_each_selected_entry_point(self):
         self.configure_distribution('both')
-        for name in ('publish-container', 'provision-container', 'verify-container', 'deprovision-container', 'install'):
+        for name in ('publish-container', 'install'):
             path = f'scripts/{name}.sh'
             (self.repo / path).chmod(0o644)
             self.commit('Make ' + name + ' non-executable')
