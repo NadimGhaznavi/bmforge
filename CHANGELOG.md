@@ -9,6 +9,8 @@ permalink: /CHANGELOG/
 
 ## [Unreleased]
 
+## [0.38.1] - 2026-12-24 @ 03:03
+
 ### Summary
 
 Existing projects can pin all seven native skills without generating
