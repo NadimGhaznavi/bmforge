@@ -9,6 +9,19 @@ permalink: /decisions/
 
 # BMForge decision record
 
+## 2026-12-24 — Check participation before naming a use case
+
+In [issue #46](https://github.com/NadimGhaznavi/bmforge/issues/46) the
+architect identified an interaction entirely between an operator and
+another system. Giving it an application use-case ID would put the
+operator’s investigation in the application’s scope. Exclude it entirely.
+For interactions the application participates in, ask whether its response
+has independent value. A separate inquiry can qualify even without a write.
+
+[SK-05](docs/up/SK-05.md#scope-trial) exercises both decisions in a single
+optional pin. The shared guide teaches the distinction before the UP
+documentation skill prompts an author to create a scenario.
+
 ## 2026-12-24 — Resolve shared defects and gaps at their source
 
 The architect observed that a workable local solution can hide a missing

@@ -9,6 +9,19 @@ permalink: /CHANGELOG/
 
 ## [Unreleased]
 
+### Summary
+
+Agents can now check whether the application participates before creating
+a use case. This keeps outside work out of the model while preserving
+useful read-only inquiries.
+
+### Changed
+
+- Updated the shared offline guide and UP documentation 0.9.0 starters
+  to distinguish outside work, a standalone inquiry and a response within
+  another flow. Added delivery and preservation checks and a separate
+  offline reading trial for [#46](https://github.com/NadimGhaznavi/bmforge/issues/46).
+
 ## [0.39.0] - 2026-12-24 @ 04:31
 
 ### Summary

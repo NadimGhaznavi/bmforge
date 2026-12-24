@@ -113,7 +113,7 @@ class BMForgeReleaseTests(unittest.TestCase):
         self.assertFalse((project / 'scripts/test').exists())
         pin = lock['skills']['bmforge-up-docs']
         self.assertEqual(pin['source_commit'], tip)
-        self.assertEqual(pin['spec_version'], '0.8.0')
+        self.assertEqual(pin['spec_version'], '0.9.0')
         for name in lock['skills']:
             self.assertEqual((project / '.agents/skills' / name / 'references/usdp.md').read_bytes(),
                              (ROOT / 'skills/bmforge/references/usdp.md').read_bytes())
