@@ -11,8 +11,15 @@ permalink: /CHANGELOG/
 
 ### Summary
 
-Task descriptions now focus on the work and its outcome so readers
-can scan the daily report without repeated reminders about tracking.
+Agents now pause when a defect or missing capability belongs to another
+project we own. The architect can arrange one upstream fix before consumers
+build separate workarounds. DevLog descriptions focus on the work and result.
+
+### Added
+
+- Added the ownership check to the engineering contract, offline guide,
+  BMForge instructions, new project instructions and RCA workflow. Documented
+  the handoff and tested delivery through the skill packages.
 
 ### Changed
 
