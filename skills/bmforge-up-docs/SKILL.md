@@ -38,6 +38,8 @@ with affected scenarios and shared dependencies.
   pages where they contribute to the goal. Preserve the pinned originals.
 - Write editable diagrams as BMUml JSON in `json bmuml` fences. Give each
   view a title. Use `alt` for guarded replies and `loop` for repetition.
+  Check IDs, endpoints, message order and guards against the named paths.
+  Keep renderer tests with BMUml and viewer integration tests in the app.
   Explain the outcome in prose for offline readers. Python applications
   include `bmuml==1.2.0` from PyPI. Follow **Editable diagrams** in the
   specification for the asset API. Report defects to the library owner.

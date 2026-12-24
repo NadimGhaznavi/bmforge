@@ -359,6 +359,21 @@ manual = "Inspect receipt"
         self.assertEqual(self.model.read_text(), MODEL)
         self.assertTrue(cache.exists())
 
+    def test_review_names_passing_extras_and_unused_procedures(self):
+        self.payment.write_text(PAYMENT + "    def test_old(self): self.assertFalse(Account().withdraw(1))\n")
+        self.model.write_text(MODEL + """
+[procedures.retired]
+manual = "Check the retired screen"
+""")
+        self.assertNotIn("REVIEW", self.check_command("--case", "TC-1"))
+        report = self.check_command()
+        self.assertIn("REVIEW  Unmapped method test_payment.Payment.test_old", report)
+        self.assertIn("REVIEW  Unused procedure retired", report)
+        self.assertNotIn("Unused procedure read", report)
+        self.payment.write_text(PAYMENT)
+        self.model.write_text(MODEL)
+        self.assertNotIn("REVIEW", self.check_command())
+
     def test_full_discovery_keeps_unmapped_tests(self):
         self.payment.write_text(PAYMENT + "    def test_existing(self): self.fail('regression')")
         self.assertIn("2 PASS", self.check_command("--plan", "iteration"))

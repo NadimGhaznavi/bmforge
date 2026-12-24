@@ -5,7 +5,7 @@ locale: en-US
 language_name: English
 translation_key: bmforge-component-up-docs
 component_id: "bmforge.up-docs"
-spec_version: "0.7.0"
+spec_version: "0.8.0"
 spec_status: "draft"
 ---
 
@@ -78,7 +78,9 @@ The guide also uses an activity to trace a rule to evidence.
 Use `alt` for different outcomes of a single request and `loop` for a
 repeated exchange. Keep messages in display order. Each operand names
 its `guard` without brackets and lists consecutive `messageIds`. Leave
-one-time work outside the loop. Check each guard through keyboard selection.
+one-time work outside the loop. Authors check the definitions against
+the scenario. BMUml owns rendering and keyboard navigation. Applications
+that display diagrams check the integration in their own environment.
 
 Python applications include `bmuml==1.2.0` from PyPI in their own
 `requirements.txt`. Install with `python -m pip install -r requirements.txt`
@@ -217,9 +219,10 @@ skill revision in the lock and the package version in application requirements.
 - Follow the workflow and glossary links in every delivered skill. Check
   the guide after attaching a single optional skill and disconnecting the
   source. Local verification must detect edits to that copy.
-- Render the shared guide, worked example and starter with the PyPI package.
-  Check message order and guards by keyboard. Check
-  that the diagrams agree with the named paths and that a reader without
+- Parse the shared guide, worked example and starter. Check titles, unique
+  IDs, endpoints, ordered message references and guards against the named
+  paths. In a viewer application also check keyboard selection and guard
+  announcements in the integrated view. Confirm that a reader without
   a viewer can recover the decision and the exception from the prose.
 - Give a reviewer a new scenario using only the project and its pin.
   Recover the agreed outcome, explain a design consequence and identify

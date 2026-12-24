@@ -104,8 +104,8 @@ link and verify the review identifies the referring skill and destination.
 **Resolved through [BMUml #1](https://github.com/NadimGhaznavi/bmuml/issues/1).**
 The [dispatch example](../../skills/bmforge-up-docs/references/example.md)
 and starter use guarded replies. The [coverage review](UP-01.md#design)
-groups the lookup and report for each observation. [TC-SK-05-03](testing.md#bmuml-adoption)
-exercises both operators through the PyPI package.
+groups the lookup and report for each observation. [TC-SK-05-03](testing.md#diagram-definitions)
+checks both definitions. BMUml tests rendering and keyboard navigation.
 
 **Acceptance.** In BMUml, show the accepted and refused replies under
 separate guards in an `alt` fragment. Show the lookup and report inside

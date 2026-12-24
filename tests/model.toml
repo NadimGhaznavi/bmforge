@@ -93,8 +93,8 @@ via = ["trace"]
 [cases.TC-TF-07]
 goal = "TF-07"
 level = "system"
-given = "An existing failing method has no case in the current plan."
-expect = "Full discovery includes the additional method and fails. The report distinguishes it from modeled cases."
+given = "A passing or failing method has no case. A retired manual procedure survives in the model."
+expect = "Full discovery names unmapped methods and unused procedures. A failing extra still fails the run. Focused selections avoid false findings."
 via = ["discover"]
 
 [cases.TC-TF-08]
@@ -129,7 +129,8 @@ checks = ["test_testing.TestCommandTests.test_failure_and_repair"]
 
 [procedures.discover]
 steps = "Compare a focused plan and full discovery against identical files."
-checks = ["test_testing.TestCommandTests.test_full_discovery_keeps_unmapped_tests"]
+checks = ["test_testing.TestCommandTests.test_full_discovery_keeps_unmapped_tests",
+          "test_testing.TestCommandTests.test_review_names_passing_extras_and_unused_procedures"]
 
 [procedures.attach]
 steps = "Attach from temporary history, copy the runner, inventory and model, and check the manual target before and after unlinking it. Verify the intact pin, then edit the pin and repeat."
@@ -210,12 +211,12 @@ checks = ["test_skill_bootstrap.SkillBootstrapTests.test_usdp_works_with_one_opt
 goal = "SK-05"
 level = "integration"
 given = "Read the shared guide, worked example and scenario starter from the UP package, then the project scenarios."
-expect = "Each diagram has its accessible title. Keyboard selection follows message order and announces the correct guards for alternatives and loops."
-via = ["render-guides"]
+expect = "Each diagram has a title, unique IDs and valid endpoints. Guards reference consecutive messages in order. Only lookup and reporting repeat in UP-01."
+via = ["check-guides"]
 
-[procedures.render-guides]
-steps = "Enable BMFORGE_GUI_TEST=1. Parse the marked JSON examples, render them in Qt WebEngine and compare titles. Select each item in a combined sequence with Enter and ArrowDown."
-checks = ["test_guide_diagrams.GuideDiagramTests.test_bmuml_documentation_diagrams_render_offline"]
+[procedures.check-guides]
+steps = "Parse the marked JSON in the packaged guides and project pages. Check types, references, guards and loop scope."
+checks = ["test_guide_diagrams.GuideDiagramTests.test_guide_diagram_definitions"]
 
 [cases.TC-SK-01-01]
 goal = "SK-01"
@@ -1203,7 +1204,7 @@ checks = [
 [cases.TC-SK-03-04]
 goal = "SK-03"
 level = "acceptance"
-given = "Attach a selected skill to an established repository with work in progress, then add another pin."
+given = "Attach and extend a selection in an established repository. Exercise both a single skill and all seven core skills with graphics, DevLog and HTTP."
 expect = "Only requested pins and management files arrive. Report the PyPI dependency and preserve requirements, source edits, policy, release scripts, third-party skills, existing pins and Git refs."
 via = ["preserve-project"]
 
@@ -1211,7 +1212,8 @@ via = ["preserve-project"]
 steps = "Compare the owner diff, refs, lock and installed files across attach, add and check. Reject implicit selection."
 checks = [
   "test_skill_bootstrap.SkillBootstrapTests.test_attach_preserves_established_project_and_supports_add_check",
-  "test_skill_bootstrap.SkillBootstrapTests.test_attach_requires_explicit_optional_skills",
+  "test_skill_bootstrap.SkillBootstrapTests.test_attach_requires_explicit_skills",
+  "test_skill_bootstrap.SkillBootstrapTests.test_explicit_core_skills_on_attach_and_add",
   "test_skill_bootstrap.SkillBootstrapTests.test_add_selective_skill_does_not_replace_older_skill",
 ]
 

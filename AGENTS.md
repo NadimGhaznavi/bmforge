@@ -141,9 +141,10 @@ commit book text, publish it or include it in skill bundles.
 The Human owns [the SQL model](model/bmforge.sql). Keep it separate from
 the engineering library. [BMUml](pages/bmforge-browser.md) owns the executable,
 SQL browser, configuration and installation. Exercise the canonical database
-manager against the isolated model here. Keep Qt confined to guide rendering
-tests. The architect retired the relay workspace. Do not create a launcher
-or edit operator files as part of model work.
+manager against the isolated model and check editable diagram definitions
+here. BMUml owns rendering and keyboard tests. The architect retired the
+relay workspace. Do not create a launcher or edit operator files as part
+of model work.
 
 ### BMForge Skills
 
@@ -319,7 +320,9 @@ in [the template](components/templates/testing/test.py).
 
 Use `bmforge-checkpoint` for a lightweight cleanup pass when requested
 after an iteration. **Before every release**, complete the full checkpoint
-from the previous release or initial approved scope. Apply authorized
+from the previous release or initial approved scope. Review the whole test
+environment too. Trace passing tests and their prerequisites to current
+obligations and verify any retirement in a reduced environment. Apply authorized
 cleanup and rerun the affected checks. Include the findings in the UP
 release review. Record a pass only for the exact clean commit verified.
 An iteration, an unresolved blocker or an earlier commit cannot qualify.
