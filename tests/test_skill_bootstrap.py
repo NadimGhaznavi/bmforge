@@ -511,7 +511,7 @@ class SkillBootstrapTests(unittest.TestCase):
         self.assertFalse((self.project / "docs").exists())
         self.assertFalse((self.project / "tests/model.toml").exists())
         self.assertFalse((self.project / "tests/obligations.toml").exists())
-        self.assertEqual(pins["bmforge-testing"]["spec_version"], "0.2.0")
+        self.assertEqual(pins["bmforge-testing"]["spec_version"], "0.3.0")
         self.source.rename(self.source.with_name("offline"))
         assets = self.project / ".agents/skills/bmforge-testing/assets"
         runner = shutil.copyfile(assets / "test", self.project / "scripts/evaluate")

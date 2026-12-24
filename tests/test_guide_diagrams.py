@@ -1,46 +1,52 @@
-"""Opt-in real Qt WebEngine and BMUml guide checks, including keyboard navigation."""
+"""Check the editable diagrams shipped in guides and project scenarios."""
 
 import json
-import os
 import re
 import unittest
 
+from skill_source import ROOT, manager
 
-@unittest.skipUnless(os.environ.get('BMFORGE_GUI_TEST') == '1', 'Set BMFORGE_GUI_TEST=1 in a desktop session')
+
 class GuideDiagramTests(unittest.TestCase):
-    @classmethod
-    def setUpClass(cls):
-        from PySide6.QtWidgets import QApplication
-        cls.app = QApplication.instance() or QApplication([])
+    def check_view(self, view):
+        self.assertTrue(view["title"].strip())
+        sequence = view["type"] == "sequence"
+        nodes = view["lifelines" if sequence else "nodes"]
+        edges = view["messages" if sequence else "flows"]
+        ids = [item["id"] for item in nodes + edges]
+        self.assertTrue(all(key.strip() for key in ids))
+        self.assertEqual(len(ids), len(set(ids)))
+        participants = {node["id"] for node in nodes}
+        self.assertTrue(edges)
+        for edge in edges:
+            self.assertIn(edge["from" if sequence else "source"], participants)
+            self.assertIn(edge["to" if sequence else "target"], participants)
+            if sequence:
+                self.assertTrue(edge["label"].strip())
 
-    def evaluate(self, script):
-        from PySide6.QtCore import QEventLoop, QTimer
+        order = [edge["id"] for edge in edges]
+        for fragment in view.get("fragments", []):
+            self.assertTrue(sequence)
+            self.assertIn(fragment["operator"], ("alt", "loop"))
+            operands = fragment["operands"]
+            if fragment["operator"] == "loop":
+                self.assertEqual(len(operands), 1)
+            else:
+                self.assertGreaterEqual(len(operands), 2)
+            previous = -1
+            for operand in operands:
+                guard = operand["guard"].strip()
+                self.assertTrue(guard)
+                self.assertFalse(guard.startswith("[") or guard.endswith("]"))
+                messages = operand["messageIds"]
+                self.assertTrue(messages)
+                self.assertIn(messages[0], order)
+                start = order.index(messages[0])
+                self.assertGreater(start, previous)
+                self.assertEqual(messages, order[start:start + len(messages)])
+                previous = start + len(messages) - 1
 
-        values = []
-        loop = QEventLoop()
-        self.web.page().runJavaScript(script, 0, lambda value: (values.append(value), loop.quit()))
-        QTimer.singleShot(2000, loop.quit)
-        loop.exec()
-        self.assertTrue(values, 'JavaScript did not answer')
-        return values[0]
-
-    def test_bmuml_documentation_diagrams_render_offline(self):
-        from skill_source import ROOT, manager
-        import bmuml
-        from PySide6.QtCore import QEventLoop, QTimer, QUrl
-        from PySide6.QtWebEngineWidgets import QWebEngineView
-
-        self.web = QWebEngineView()
-        self.addCleanup(self.web.close)
-        scripts = "".join(f'<script src="{path.as_uri()}"></script>' for path in bmuml.SCRIPTS)
-        html = f'<link rel="stylesheet" href="{bmuml.STYLESHEET.as_uri()}">{scripts}<body></body>'
-        loop = QEventLoop()
-        self.web.loadFinished.connect(loop.quit)
-        QTimer.singleShot(10000, loop.quit)
-        self.web.setHtml(html, QUrl.fromLocalFile(str(bmuml.ASSET_DIR) + "/"))
-        self.web.show()
-        loop.exec()
-        self.assertTrue(self.evaluate("typeof bmuml.render === 'function'"))
+    def test_guide_diagram_definitions(self):
         package = manager.bundle(ROOT, 'bmforge-up-docs')
         examples = {
             'references/usdp/design.md': ['sequence'],
@@ -55,58 +61,21 @@ class GuideDiagramTests(unittest.TestCase):
         }
         for name, expected in examples.items():
             with self.subTest(document=name):
-                content = ((ROOT / name).read_text() if name.startswith(('docs/', 'pages/'))
+                content = ((ROOT / name).read_text() if name.startswith('docs/')
                            else package[name].decode())
                 blocks = re.findall(r"^```json bmuml\n(.*?)\n```$", content, re.M | re.S)
                 views = [json.loads(block) for block in blocks]
                 self.assertEqual([view['type'] for view in views], expected)
                 self.assertNotIn('```mermaid', content)
+                if name == 'docs/up/SK-01.md':
+                    alternative, = views[0]['fragments']
+                    self.assertEqual(alternative['operator'], 'alt')
+                    self.assertEqual([item['guard'] for item in alternative['operands']],
+                                     ['verify', 'provision', 'deprovision', 'decommission'])
                 if name == 'docs/up/UP-01.md':
                     loop, = views[1]['fragments']
                     self.assertEqual(loop['operator'], 'loop')
                     self.assertEqual(loop['operands'], [
                         {'guard': 'for each required observation', 'messageIds': ['m6', 'm7']}])
                 for view in views:
-                    result = self.evaluate("""(view => {
-                        const host = document.createElement('div');
-                        host.style.height = '800px';
-                        document.body.replaceChildren(host);
-                        document.body.style.display = 'block';
-                        try {
-                            const diagram = bmuml.render(host, view);
-                            const list = host.querySelector('[role=listbox]');
-                            const selected = [];
-                            if (view.fragments) {
-                                for (const option of list.querySelectorAll('[role=option]')) {
-                                    list.dispatchEvent(new KeyboardEvent('keydown', {key: 'Enter'}));
-                                    selected.push(list.querySelector('[aria-selected=true]').textContent);
-                                    list.dispatchEvent(new KeyboardEvent('keydown', {key: 'ArrowDown'}));
-                                }
-                            }
-                            const title = list.getAttribute('aria-label');
-                            diagram.destroy();
-                            return JSON.stringify([title, selected]);
-                        } catch (error) {
-                            return JSON.stringify(error.message);
-                        }
-                    })(""" + json.dumps(view) + ")")
-                    result = json.loads(result)
-                    self.assertIsInstance(result, list, result)
-                    title, selected = result
-                    self.assertEqual(title, view['title'])
-                    if 'fragments' in view:
-                        guards = {mid: f"{frame['operator']} [{operand['guard']}]"
-                                  for frame in view['fragments'] for operand in frame['operands']
-                                  for mid in operand['messageIds']}
-                        messages = selected[len(view['lifelines']):]
-                        self.assertEqual(len(messages), len(view['messages']))
-                        for item, label in zip(view['messages'], messages):
-                            self.assertIn(item['label'], label)
-                            if item['id'] in guards:
-                                self.assertIn(guards[item['id']], label)
-                            else:
-                                self.assertNotIn('[', label)
-
-
-if __name__ == '__main__':
-    unittest.main()
+                    self.check_view(view)

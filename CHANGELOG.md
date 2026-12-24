@@ -12,7 +12,18 @@ permalink: /CHANGELOG/
 ### Summary
 
 Existing projects can pin all seven native skills without generating
-application files or replacing their release tooling.
+application files or replacing their release tooling. Release reviews
+now cover the test environment, and BMForge checks its diagrams without
+requiring a desktop stack.
+
+### Changed
+
+- Extended `bmforge.checkpoint` 0.2.0 and `bmforge.testing` 0.3.0 to review
+  test ownership, fixtures and dependencies. Full discovery names unused
+  procedures and unmapped methods, including passing checks.
+- Updated `bmforge.up-docs` to 0.8.0. Replaced BMForge's Qt test with
+  structural checks for editable diagrams. Removed BMUml, PySide6 and
+  shiboken6 from test requirements. Application dependencies are unchanged.
 
 ### Fixed
 

@@ -41,10 +41,10 @@ cases before repeating full discovery.
 | Did this iteration meet its automated goals? | `scripts/test --plan iteration` |
 | Do all cases pass with no additional tests? | `scripts/test` |
 
-For the [guide rendering test](../../tests/test_guide_diagrams.py), set
-`BMFORGE_GUI_TEST=1` and use `QT_QPA_PLATFORM=offscreen` on a headless host.
-The Qt and BMUml packages are test dependencies only. The desktop suite
-runs separately in [BMUml](../../pages/bmforge-browser.md).
+The [guide checks](../../tests/test_guide_diagrams.py) parse the editable
+diagram definitions with the standard library. [BMUml](../../pages/bmforge-browser.md)
+owns the desktop and renderer tests. BMForge needs Pillow for GIF checks
+and PyMySQL for database checks. No graphical session is required.
 
 Provide `BMFORGE_TEST_CONFIG` for a SELECT-only account on the disposable
 [model](../../model/bmforge.sql). Use the socket format below with database
@@ -88,7 +88,10 @@ returns 2 even with every local fixture available.
 The default run discovers all tests independently. Investigate any method
 outside the model, including a passing one. Leave a new check in discovery
 until its obligation has been understood. In BMForge the review target is
-zero missing or additional methods. Other projects decide their own scope.
+zero missing or additional methods. Review unused procedures by name too.
+Other projects decide their own scope. At each [checkpoint](SK-04.md),
+trace the environment back to the observations it supports. A fully mapped
+suite can still contain obsolete tests.
 
 | Goal for `--use-case` | Intent and boundary |
 | --- | --- |
@@ -125,7 +128,7 @@ remain independent sources of intent.
 | TF-04 | A tester executes a selected scope on an identified build. | An unavailable check leaves a visible gap. |
 | TF-05 | The architect compares the observations with the planned outcomes. | A manual step or missing prerequisite prevents an automated pass. |
 | TF-06 | A developer traces a failed case to the responsible check, then retests the repair. | The expectation stays intact. |
-| TF-07 | A maintainer checks for lost coverage when changing the test model. | An additional failing test still fails full discovery. Retirement needs review. |
+| TF-07 | A maintainer checks for lost coverage when changing the test model. | Full discovery names unused procedures and unmapped methods, including passing tests. An extra failure still fails the run. |
 | TF-08 | An owner adopts the method in an established project. | Attachment preserves existing files, commands and Git refs. |
 
 ## Analysis
@@ -269,7 +272,16 @@ experiment. Keep its evidence separate from automated case counts.
 
 ## Evaluation
 
+### Diagram definitions
+
+TC-SK-05-03 checks the shipped guide, scenario starter, example and project
+diagrams. Compare the named paths with the definition and check the scope
+of the UP-01 loop. The [Orchid review](review-0.38.1.md) records the
+ownership change and the fault experiment.
+
 ### BMUml adoption
+
+The following observations describe the earlier application and test suite.
 
 The [renderer decision](../../DECISIONS.md) covers UC-001, new application
 setup and the editable examples. On the working tree based on `050410b`,
