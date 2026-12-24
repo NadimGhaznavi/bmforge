@@ -27,6 +27,10 @@ we try in a working increment. The bands illustrate one possible project.
 
 ## A shared vocabulary
 
+Before naming a use case, [check the system boundary](usdp/requirements.md#which-interactions-belong).
+If a dispatcher works directly with another service and our application
+plays no part, leave that interaction out of our use-case model.
+
 Suppose the architect decides that recording departure closes editing.
 In this fictional project the decision is **D-04**. The dispatcher's goal
 is **UC-07 · Reschedule a collection**. Now a conversation can start at
