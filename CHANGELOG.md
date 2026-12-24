@@ -9,6 +9,8 @@ permalink: /CHANGELOG/
 
 ## [Unreleased]
 
+## [0.39.2] - 2026-12-24 @ 17:42
+
 ### Summary
 
 Native and K3s dev projects can request a database through BMOps and
