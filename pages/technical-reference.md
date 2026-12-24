@@ -61,7 +61,7 @@ Read the [engineering contract]({{ site.baseurl }}{% link pages/engineering-cont
 | Cleaning up an iteration or verifying a release candidate | [Checkpoint]({{ site.baseurl }}{% link pages/component-checkpoint.md %}) (`bmforge-checkpoint`) |
 | Tracking project work automatically | [DevLog task start, commits, merges and releases]({{ site.baseurl }}{% link pages/component-dl.md %}) (`bmforge-dl`) |
 | Investigating a production defect | [RCA skill](https://github.com/NadimGhaznavi/bmforge/blob/main/skills/bmforge-rca/SKILL.md): collect evidence read-only and troubleshoot locally |
-| Dev infrastructure requests | [BMOps]({{ site.baseurl }}{% link pages/component-bmops.md %}) (`bmforge-bmops`) |
+| Dev IT services for HTTPS, MariaDB or storage | [BMOps]({{ site.baseurl }}{% link pages/component-bmops.md %}) (`bmforge-bmops`) |
 | Provisioning non-database credentials | [FreeIPA Vault and delivery]({{ site.baseurl }}{% link pages/component-credentials.md %}) (`bmforge-credentials`) |
 | Installing, upgrading or uninstalling | [Installation Lifecycle contract]({{ site.baseurl }}{% link pages/component-installation.md %}), [installation scripts]({{ site.baseurl }}{% link pages/installation-scripts.md %}) and [deployment impact]({{ site.baseurl }}{% link pages/deployment-impact-tracking.md %}) |
 | Publishing a release | [Release setup]({{ site.baseurl }}{% link pages/release-setup.md %}), [creating a release]({{ site.baseurl }}{% link pages/creating-a-release.md %}), [changelog maintenance]({{ site.baseurl }}{% link pages/changelog-maintenance.md %}) |

@@ -1670,7 +1670,7 @@ class SkillBootstrapTests(unittest.TestCase):
             "database": {"engine": "mariadb", "name": "bmsandboxnative"}})
         self.assertFalse((self.project / "bmops.json").exists())
         self.assertIn("bmforge-bmops", (self.project / "AGENTS.md").read_text())
-        self.assertIn("0.1.0", (self.project / "docs/up/components/bmops.md").read_text())
+        self.assertIn("0.2.0", (self.project / "docs/up/components/bmops.md").read_text())
         spec = (skill / "references/specification.md").read_text()
         for term in ("v0.1.2", "inspect --lab", "temporary scoped identity", "reinstall"):
             self.assertIn(term, spec)
@@ -1682,12 +1682,49 @@ class SkillBootstrapTests(unittest.TestCase):
         example.write_text("{}")
         self.assertEqual(self.run_manager("verify").returncode, 1)
 
+    def test_bmops_https_without_application_database(self):
+        catalogue = (self.entry / "SKILL.md").read_text()
+        choices = [row for row in catalogue.splitlines() if row.startswith("| `bmforge-bmops`")]
+        self.assertEqual(len(choices), 1)
+        self.assertIn("HTTPS", choices[0])
+        self.assertIn("TLS-only", choices[0])
+        self.bootstrap("bmforge-containerization,bmforge-http,bmforge-bmops")
+        self.source.rename(self.source.with_name("offline"))
+        pins = self.project / ".agents/skills"
+        self.assertFalse((pins / "bmforge-db-server").exists())
+        self.assertFalse((self.project / "bmops.json").exists())
+        for path in ("AGENTS.md", ".agents/skills/bmforge-http/SKILL.md",
+                     ".agents/skills/bmforge-containerization/SKILL.md",
+                     ".agents/skills/bmforge-project/SKILL.md"):
+            with self.subTest(path=path):
+                guidance = " ".join((self.project / path).read_text().split())
+                self.assertIn("bmforge-bmops", guidance)
+                self.assertIn("HTTPS", guidance)
+                self.assertIn("without a database", guidance)
+        skill = pins / "bmforge-bmops"
+        example = skill / "assets/bmops-https.json"
+        for page in (skill / "SKILL.md", self.project / "docs/up/components/bmops.md"):
+            link = re.search(r"\]\(([^)]+/bmops-https\.json)\)", page.read_text())
+            self.assertIsNotNone(link, page)
+            self.assertEqual((page.parent / link[1]).resolve(), example)
+        self.assertEqual(json.loads(example.read_text()),
+                         {"application": "mycount", "environment": "dev", "tls": True})
+        contract = " ".join((skill / "references/specification.md").read_text().split())
+        for term in ("Enroll | Owner", "Provision the unchanged enrollment | Operator",
+                     "retains its private key", "checks.tls.verified", "renewal",
+                     "response identifiable as the intended application",
+                     "Adding a database after TLS enrollment is a conflict"):
+            self.assertIn(term, contract)
+        self.assertEqual(self.run_manager("verify").returncode, 0)
+
     def test_bmops_attach_preserves_manifest(self):
         request = self.project / "bmops.json"
         request.write_text("existing application request")
         result = self.run_manager("attach", "--components", "bmforge-bmops")
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(request.read_text(), "existing application request")
+        self.assertTrue((self.project / ".agents/skills/bmforge-bmops/assets/bmops-https.json").is_file())
+        self.assertFalse((self.project / ".agents/skills/bmforge-db-server").exists())
         self.assertFalse((self.project / "docs/up").exists())
         self.assertFalse((self.project / "scripts").exists())
         self.assertEqual(self.run_manager("verify").returncode, 0)

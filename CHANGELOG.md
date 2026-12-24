@@ -11,11 +11,28 @@ permalink: /CHANGELOG/
 
 ### Summary
 
-BMForge's own skills now follow the current DevLog tracking rules and
-include the offline Unified Process guide.
+Application owners can plan dev HTTPS without requesting a database.
+The BMOps guidance separates certificate issuance from delivery of a
+working endpoint and explains why adding a database later still needs
+upstream support. Maintainers can trace these decisions across skills.
+
+### Added
+
+- Pinned the BMOps v0.1.2 TLS-only example alongside the MariaDB example.
+  Added a disposable project check for HTTPS discovery and key custody.
+  An editable sequence diagram shows where endpoint delivery can stop
+  after successful issuance.
+- Mapped the skills that rely on provisioning, credential ownership and
+  retention. Recorded how mixed manager versions can leave stale instructions.
 
 ### Changed
 
+- Updated the BMOps contract to 0.2.0. Start with the IT services needed
+  by the application, check existing enrollment and verify client access
+  separately. Clarified MariaDB catalog naming and storage availability.
+- Linked dev HTTPS planning from setup, Project, HTTP, Containerization
+  and generated instructions. Aligned the transaction evidence review
+  with DB Server 0.7.0.
 - Refreshed the DevLog and Graphics pins and local manager from v0.39.2.
   The user-level BMForge entry point on the development workstation also
   received the v0.39.2 catalogue and manager, including BMOps selection.

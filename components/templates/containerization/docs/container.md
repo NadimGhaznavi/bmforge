@@ -32,5 +32,6 @@ with the original publication evidence. Report failures without secrets.
 ## Deployment checks
 
 Keep a record of the deployed digest and verify workload health after rollout.
-For BMOps dev deployments ask the operator to inspect the enrollment and
-verify delivery and migration state. Retain data and access on removal.
+For BMOps dev deployments ask the operator to inspect each requested service.
+For HTTPS verify the client route and certificate separately from issuance.
+For a database verify delivery and migration state. Retain data and access on removal.

@@ -1,0 +1,5 @@
+{
+  "application": "mycount",
+  "environment": "dev",
+  "tls": true
+}

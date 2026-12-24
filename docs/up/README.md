@@ -12,7 +12,7 @@ to discuss what a decision means across the affected views.
 | Start here | Decision | Evidence |
 | --- | --- | --- |
 | [UC-001 · Browse use cases](../../pages/bmforge-browser.md) | Can the Human inspect the selected case without changing the project? | [Desktop draft](../../model/bmforge.sql) and [BMUml verification](review-0.37.0.md#ownership-and-evidence) |
-| [SK-01 · Change a skill](SK-01.md) | Which requirements and packages does the change affect? | [Impact and test review](candidate.md#package-impact) |
+| [SK-01 · Change a skill](SK-01.md) | Which requirements and packages does the change affect? | [Contracts and their clients](SK-01.md#which-skills-rely-on-this-rule) · [Package review](candidate.md#package-impact) |
 | [SK-02 · Check a user installation](SK-02.md) | Does an installed entry point match the requested release? | [Earlier release comparisons](review-2026-12-20.md#installation-evidence) |
 | [SK-03 · Adopt a skill in a project](SK-03.md) | Which files may change and what stays with the owner? | [Offline adoption](review-0.36.1.md) |
 | [SK-04 · Check completed work](SK-04.md) | Has the whole release candidate been reviewed and verified? | [Release decision](review-0.36.2.md) |

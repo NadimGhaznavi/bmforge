@@ -20,7 +20,8 @@ Use `scripts/publish-container.sh` to publish the image. Verify the digest and r
 
 **Pinned references only** — [`container_tool.py`](../../../.agents/skills/bmforge-containerization/assets/scripts/container_tool.py) · [`container.md`](../../../.agents/skills/bmforge-containerization/assets/docs/container.md)
 
-Keep resource requests separate from image publication.
+Keep resource requests separate from image publication. For dev, link
+the BMOps handoff for each requested IT service, including HTTPS if used.
 
 ## Acceptance
 

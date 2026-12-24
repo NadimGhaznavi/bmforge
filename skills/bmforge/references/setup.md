@@ -19,6 +19,14 @@ for tracking tests. Return to the owning checkout for live commands.
 
 ## Project checks
 
+The manager you run decides which assets reach the pin. For a release
+that adds an asset, compare the [entry point](maintenance.md#compare-the-user-level-entry-point)
+with the intended revision before initial setup. For a managed project,
+check the project manager against that source. An old manager can omit
+an example and still write a consistent lock. Review differences with
+the owner before adoption. For BMOps 0.2.0 check that the installed
+`assets/bmops-https.json` link resolves as well as the database example.
+
 Before the first BMForge-derived edit of a managed project in a session,
 run `python3 .agents/bmforge/manage.py check --project .`. It compares local
 files with the lock and looks for changes against a clean local BMForge
@@ -67,9 +75,15 @@ python3 ~/.agents/skills/bmforge/scripts/manage.py init --project . --name AcmeA
 This installs the seven native baseline skills. For containers use
 `--components bmforge-containerization`. For both distributions use
 `--components bmforge-installation,bmforge-containerization`. Each receives
-the shared non-database credential helper. Select `bmforge-bmops` explicitly for native or K3s dev infrastructure. Adapt its example only after agreeing the scope. Configure the GitHub owner in `container.json`
+the shared non-database credential helper. Configure the GitHub owner in `container.json`
 and supply the image build inputs before using the container scripts.
 The release script checks the selected distribution.
+
+For native or K3s dev deployments, identify the IT services the application
+needs before choosing skills. Offer `bmforge-bmops` explicitly for HTTPS,
+MariaDB or storage. HTTPS can start without a database. Check the handoff
+for each service. v0.1.2 cannot add resources to an existing enrollment.
+Keep the examples inside the pin until the owner approves a request.
 
 For additional selections, append
 `--components` with a comma-separated list. For example, timeline editing

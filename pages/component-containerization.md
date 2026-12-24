@@ -90,8 +90,9 @@ tags, missing evidence or changed inputs manually. Never overwrite a tag.
 ## Deployment boundary
 
 The recipe accepts only the five publication fields above. The orchestrator
-controls rollout and removal. Select [BMOps]({{ site.baseurl }}{% link pages/component-bmops.md %}) for dev database requests,
-operator delivery and retained storage. Check workload health independently.
+controls rollout and removal. Consult [BMOps]({{ site.baseurl }}{% link pages/component-bmops.md %})
+for dev HTTPS, MariaDB and retained storage. HTTPS can start without a
+database. Check operator delivery and workload health independently.
 Keep infrastructure outside the image and application removal inventory.
 
 ## Approved runtime modules

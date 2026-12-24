@@ -104,7 +104,13 @@ kind = "inspection"
 context = "Generated native and K3s project and independent attachment in disposable Git repositories"
 
 [obligations.BMOPS-PIN]
-source = "bmforge.bmops 0.1.0 · pages/component-bmops.md#acceptance-checks 1"
+source = "bmforge.bmops 0.2.0 · pages/component-bmops.md#acceptance-checks 1"
 scenarios = ["SK-01", "SK-03"]
-expect = "BMOps adoption delivers the dev request offline without enabling an allocated scope or installing administrator tools."
+expect = "BMOps adoption delivers both example requests offline without enabling an allocated scope or installing administrator tools."
+requires = ["bmops-project"]
+
+[obligations.BMOPS-HTTPS]
+source = "bmforge.bmops 0.2.0 · pages/component-bmops.md#acceptance-checks 2"
+scenarios = ["SK-01", "SK-03", "UC-BMOPS"]
+expect = "A dev HTTPS project can find the TLS-only request offline without database setup, distinguish issuance from endpoint readiness and recognize that v0.1.2 refuses changes to an existing enrollment."
 requires = ["bmops-project"]

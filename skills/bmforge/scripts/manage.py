@@ -194,7 +194,10 @@ SKILL_FILES = {
         "assets/" + dest: "templates/project/" + dest
         for dest in ("requirements.txt", "scripts/check-cmdb.py", *NATIVE_SCRIPTS)
     },
-    "bmforge-bmops": {"assets/bmops.json": "skills/bmforge-bmops/assets/bmops.json"},
+    "bmforge-bmops": {
+        "assets/bmops.json": "skills/bmforge-bmops/assets/bmops.json",
+        "assets/bmops-https.json": "skills/bmforge-bmops/assets/bmops-https.json",
+    },
     "bmforge-credentials": CREDENTIAL_FILES,
     "bmforge-up-docs": UP_FILES,
     "bmforge-checkpoint": {"agents/openai.yaml": "skills/bmforge-checkpoint/agents/openai.yaml"},
@@ -392,8 +395,9 @@ def root_agents(bundles):
         lifecycle.append("Follow `bmforge-containerization`. Configure container.json and the image build. "
                          "Use scripts/publish-container.sh for images. Roll out workloads separately.")
     if "bmforge-bmops" in bundles:
-        lifecycle.append("Use bmforge-bmops for dev enrollment, operator delivery and inspection. "
-                         "Verify workload access separately. Preserve infrastructure on removal.")
+        lifecycle.append("Use bmforge-bmops when planning dev IT services, including HTTPS without "
+                         "a database. Check existing enrollment and operator delivery. Verify "
+                         "client access separately from inspection. Preserve resources on removal.")
     return """# Project engineering instructions
 
 ## Use the process

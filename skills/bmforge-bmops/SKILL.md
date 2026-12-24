@@ -1,21 +1,29 @@
 ---
 name: bmforge-bmops
-description: Declare dev infrastructure with BMOps v0.1.2 and verify native or K3s database delivery, migration, recovery and reuse.
+description: Plan dev IT services for native or K3s applications. Use BMOps v0.1.2 for TLS-only certificate requests, MariaDB, storage, enrollment, provisioning and inspection. Plan HTTPS even without a database.
 ---
 
-# Request application infrastructure
+# Request dev IT services
 
-Apply [our Unified Process](references/usdp.md). Read
-[the contract](references/specification.md) and the project scenario.
-Select independently. Pinning grants no authority to contact the lab.
+Apply [our Unified Process](references/usdp.md). Start with the application
+scenario and [service choices](references/specification.md).
+Pinning grants no authority to contact the lab.
 
-1. Identify the application owner, operator, target and approved dev scope.
-   Adapt [the example](assets/bmops.json) into a project-owned request.
-   Replace both allocated names. Keep credentials and privileges out.
-2. Separate offline validation, enrollment, operator provisioning, recorded
-   status, live inspection and application health. Reconcile uncertain results.
-3. Keep privileged delivery and migration execution on the operator side.
-   Use bmforge-db-server for application SQL. Keep non-database secrets
-   with bmforge-credentials. Never bundle the BMOps client in the workload.
-4. Exercise the failure, upgrade and reuse checks in the contract. Record
-   actual revisions, scope and limitations in the project scenario.
+1. Ask what the operator must demonstrate to the user. For HTTPS, identify
+   the stable name, routing, TLS termination, renewal and application probe.
+   A certificate alone cannot make the service reachable.
+2. Select only the services needed in this iteration. A [new enrollment](references/specification.md#request-and-verify)
+   can request [TLS alone](assets/bmops-https.json), [MariaDB](assets/bmops.json),
+   private storage or a combination. Replace example names. Check storage
+   policy separately. Keep secrets, permissions and hostnames out.
+3. Check existing enrollment before planning additions. v0.1.2 accepts
+   only exact replay. Stop on a changed requirement, preserve working
+   resources and report the gap to the architect before any workaround.
+4. Distinguish public offline validation, owner enrollment, operator
+   provisioning, recorded status and live inspection. Follow the
+   [handoff](references/specification.md#deployment) for each service.
+   Keep the client and operator credentials outside the workload.
+5. Verify the application outcome independently. For SQL use bmforge-db-server
+   and operator-run migrations. Use bmforge-credentials for separately
+   delivered non-database secrets. Record scope, approvals, versions,
+   observed results and unresolved responsibilities in the project.

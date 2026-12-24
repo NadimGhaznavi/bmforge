@@ -84,7 +84,7 @@ the dependency in the adoption plan and obtain approval before editing it.
 | `bmforge-dl` | Agent tracks tasks with `dl start` and `dl close "$description"` and wraps commits, merges and releases through DevLog | |
 | `bmforge-github-pages` | Static documentation with bmtheme | |
 | `bmforge-containerization` | Release image publication to BMConHub | |
-| `bmforge-bmops` | BMOps v0.1.2 dev infrastructure requests, delivery, migration and reuse | |
+| `bmforge-bmops` | Dev IT services with BMOps v0.1.2, including HTTPS planning, TLS-only certificate requests, MariaDB and storage | |
 | `bmforge-bmcyber` | Inactive application registration for HTTPS routes or journal protection | |
 | `bmforge-haproxy` | Gateway TLS and routing policy | |
 | `bmforge-keepalived` | Floating IP ownership and failover | |

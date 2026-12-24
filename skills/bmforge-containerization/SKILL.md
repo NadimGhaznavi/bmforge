@@ -25,7 +25,8 @@ never authorizes publication, provisioning, removal or application edits.
    the recipe, runbook and application build inputs. Set the GitHub
    owner, repository and image inputs in `container.json`. Keep secrets out of
    source, logs and build contexts. Select bmforge-bmops separately for
-   dev infrastructure and bmforge-credentials for non-database secrets.
+   dev IT services, including HTTPS without a database. Use
+   bmforge-credentials for separately delivered non-database secrets.
 3. Write the application's root `Containerfile` and `.containerignore`.
    Pin the base image by digest and dependencies by version and hash.
    Copy only required runtime files. Run as a non-root user. Match the

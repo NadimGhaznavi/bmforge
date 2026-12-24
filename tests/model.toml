@@ -2,6 +2,7 @@
 # Run scripts/test without a selector for the whole project.
 [plans]
 iteration = [
+  "TC-BMOPS-01", "TC-BMOPS-02",
   "TC-DL-01", "TC-DL-02",
   "TC-SK-05-01", "TC-SK-05-02", "TC-SK-05-03", "TC-SK-03-21", "TC-SK-03-22",
   "TC-UP-01-01", "TC-UP-01-02", "TC-UP-01-03",
@@ -543,7 +544,7 @@ checks = [
 goal = "bmforge.bmops"
 level = "integration"
 given = "A maintainer selects BMOps for a new combined project or attaches it to an existing application."
-expect = "The offline contract and example are pinned without adopting sandbox identities, shipping privileged scripts or replacing application inputs."
+expect = "The offline contract and both examples are pinned without adopting sandbox identities, shipping privileged scripts or replacing application inputs."
 via = ["bmops-pin"]
 target = "bmops-project"
 obligations = ["BMOPS-PIN"]
@@ -554,6 +555,19 @@ checks = [
   "test_skill_bootstrap.SkillBootstrapTests.test_bmops_offline_contract_and_distribution_boundary",
   "test_skill_bootstrap.SkillBootstrapTests.test_bmops_attach_preserves_manifest",
 ]
+
+[cases.TC-BMOPS-02]
+goal = "bmforge.bmops"
+level = "integration"
+given = "An owner plans dev HTTPS for a container without a database, then considers adding MariaDB."
+expect = "The catalogue and project point to TLS-only enrollment. The example remains inside the pin. The handoff distinguishes the retained key, operator work and the existing enrollment limit."
+via = ["https-request"]
+target = "bmops-project"
+obligations = ["BMOPS-HTTPS"]
+
+[procedures.https-request]
+steps = "Inspect the entry point and generated project, disconnect the source, follow the pinned example and compare it with the released TLS-only shape. Check the scope and handoff without contacting the lab."
+checks = ["test_skill_bootstrap.SkillBootstrapTests.test_bmops_https_without_application_database"]
 
 [cases.TC-CRED-01]
 goal = "bmforge.credentials"

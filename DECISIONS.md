@@ -9,6 +9,29 @@ permalink: /decisions/
 
 # BMForge decision record
 
+## 2026-12-24 — Request IT services by outcome
+
+The architect wants BMOps to offer IT services that an application can
+choose independently and extend over time. An application owner should be
+able to request a reachable HTTPS endpoint today and add a database later
+without replacing the endpoint. The owner describes the client outcome
+and deployment constraints. Infrastructure owns how to supply the service.
+The application team owns its workload and verifies the outcome.
+
+[RecCity's first deployment](docs/up/UP-01.md#infrastructure-evidence)
+exposed a discovery gap. Offer [BMOps](pages/component-bmops.md) for dev
+HTTPS even when the application needs no database. Keep the selection
+explicit and independent of distribution. For each service distinguish
+what the released provider verifies, what an operator still needs to
+deliver and what the client must observe.
+
+BMOps v0.1.2 issues certificates and retains their keys. End-to-end HTTPS
+still needs an agreed ingress and renewal procedure. A new enrollment can
+combine resources, but a later change conflicts. Preserve the original
+services and track [additions upstream](https://github.com/NadimGhaznavi/bmops/issues/3).
+Keep [skill dependencies](docs/up/SK-01.md#which-skills-rely-on-this-rule)
+in the maintenance review. They introduce no new application prerequisites.
+
 ## 2026-12-24 — Use BMOps for dev infrastructure
 
 The architect moved provisioning to infrastructure and required a complete
