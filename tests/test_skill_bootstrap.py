@@ -380,6 +380,7 @@ class SkillBootstrapTests(unittest.TestCase):
         instructions = " ".join(guide.split())
         self.assertIn("one timer running through the conversation, analysis, planning, "
                       "implementation and testing", instructions)
+        self.assertIn("Omit routine tracking comments", instructions)
         self.assertIn("One conversation can cover several issues", instructions)
         self.assertIn("finish the current task and run `dl start` for the next", instructions)
         self.assertIn("Never send fixture activity to live DevLog", instructions)

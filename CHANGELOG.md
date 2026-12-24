@@ -9,6 +9,16 @@ permalink: /CHANGELOG/
 
 ## [Unreleased]
 
+### Summary
+
+Task descriptions now focus on the work and its outcome so readers
+can scan the daily report without repeated reminders about tracking.
+
+### Changed
+
+- Clarified when to mention DevLog in task descriptions and Git subjects.
+  Added a check that the installed skill includes this guidance.
+
 ## [0.38.1] - 2026-12-24 @ 03:03
 
 ### Summary
