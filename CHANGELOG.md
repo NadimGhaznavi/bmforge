@@ -9,6 +9,17 @@ permalink: /CHANGELOG/
 
 ## [Unreleased]
 
+### Summary
+
+BMForge's own skills now follow the current DevLog tracking rules and
+include the offline Unified Process guide.
+
+### Changed
+
+- Refreshed the DevLog and Graphics pins and local manager from v0.39.2.
+  The user-level BMForge entry point on the development workstation also
+  received the v0.39.2 catalogue and manager, including BMOps selection.
+
 ## [0.39.2] - 2026-12-24 @ 17:42
 
 ### Summary

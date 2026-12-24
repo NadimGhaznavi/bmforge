@@ -44,6 +44,7 @@ SKILLS = {
         "components/reference/devlog/tests/test_deployment.py",
         "components/reference/devlog/docs/architecture.md",
     )),
+    "bmforge-bmops": ("pages/component-bmops.md", ()),
     "bmforge-credentials": ("pages/component-credentials.md", ()),
     "bmforge-up-docs": ("pages/component-up-docs.md", ()),
     "bmforge-checkpoint": ("pages/component-checkpoint.md", ()),
@@ -101,8 +102,14 @@ REQUIRES = {
     "bmforge-timeline": ("bmforge-http",),
     "bmforge-fail2ban": ("bmforge-zmq",),
 }
+USDP_FILES = {
+    "references/" + path: "skills/bmforge/references/" + path for path in (
+        "usdp.md", "usdp/evolution.md", "usdp/requirements.md", "usdp/analysis.md",
+        "usdp/design.md", "usdp/implementation.md", "usdp/deployment.md",
+        "usdp/testing.md", "usdp/workflows.svg", "usdp/traces.svg",
+    )
+}
 COMMON = (
-    "skills/bmforge/references/usdp.md",
     "pages/engineering-contract.md",
     "pages/classification.md",
     "pages/specification-lifecycle.md",
@@ -121,12 +128,9 @@ RELEASE_TEMPLATES = {
     "requirements.txt": "templates/project/requirements.txt",
     "scripts/new-release.sh": "templates/project/scripts/new-release.sh",
     "scripts/check-cmdb.py": "templates/project/scripts/check-cmdb.py",
-    "scripts/install.py": "templates/project/scripts/install.py",
-    "scripts/install.sh": "templates/project/scripts/install.sh",
-    "scripts/upgrade.sh": "templates/project/scripts/upgrade.sh",
-    "scripts/uninstall.sh": "templates/project/scripts/uninstall.sh",
     "CHANGELOG.md": "templates/project/CHANGELOG.md",
 }
+NATIVE_SCRIPTS = ("scripts/install.py", "scripts/install.sh", "scripts/upgrade.sh", "scripts/uninstall.sh")
 RELEASE_GUIDES = ("pages/release-setup.md", "pages/creating-a-release.md",
                   "pages/changelog-maintenance.md")
 INSTALLATION_GUIDES = ("pages/installation-scripts.md", "pages/cmdb-compliance.md")
@@ -147,7 +151,7 @@ CREDENTIAL_FILES = {
 CONTAINER_FILES = {
     "assets/" + path: "components/templates/containerization/" + path for path in (
         "container.json", "docs/container.md", "scripts/container_tool.py",
-        "scripts/publish-container.sh", "scripts/provision.sh",
+        "scripts/publish-container.sh",
     )
 }
 CONTAINER_FILES["agents/openai.yaml"] = "skills/bmforge-containerization/agents/openai.yaml"
@@ -187,11 +191,10 @@ SKILL_FILES = {
         "assets/en.json": EN_CATALOG,
     },
     "bmforge-installation": {
-        "assets/" + dest: RELEASE_TEMPLATES[dest] for dest in (
-            "requirements.txt", "scripts/install.py", "scripts/install.sh", "scripts/upgrade.sh",
-            "scripts/uninstall.sh", "scripts/check-cmdb.py",
-        )
+        "assets/" + dest: "templates/project/" + dest
+        for dest in ("requirements.txt", "scripts/check-cmdb.py", *NATIVE_SCRIPTS)
     },
+    "bmforge-bmops": {"assets/bmops.json": "skills/bmforge-bmops/assets/bmops.json"},
     "bmforge-credentials": CREDENTIAL_FILES,
     "bmforge-up-docs": UP_FILES,
     "bmforge-checkpoint": {"agents/openai.yaml": "skills/bmforge-checkpoint/agents/openai.yaml"},
@@ -279,10 +282,10 @@ def selected_names(value, *, existing=False):
     names = [p.strip() for p in value.split(",") if p.strip()] if value else []
     if len(names) != len(set(names)):
         raise SetupError("Duplicate component selection")
-    allowed = set(SKILLS) - set(BASE_SKILLS)
-    if existing:
-        allowed.update(("bmforge-credentials", "bmforge-installation", "bmforge-up-docs",
-                        "bmforge-checkpoint"))
+    allowed = set(SKILLS)
+    if not existing:
+        allowed.difference_update(BASE_SKILLS)
+        allowed.add("bmforge-installation")
     unknown = sorted(set(names) - allowed)
     if unknown:
         raise SetupError("Unknown component(s): " + ", ".join(unknown))
@@ -302,6 +305,7 @@ def bundle_paths(name):
     spec, snapshots = SKILLS[name]
     files = {"SKILL.md": f"skills/{name}/SKILL.md",
              "assets/up.md": f"skills/{name}/assets/up.md"}
+    files.update(USDP_FILES)
     for guide in (*COMMON, *SKILL_GUIDES.get(name, ())):
         files["references/" + Path(guide).name] = guide
     if spec:
@@ -379,11 +383,41 @@ def write_json_atomic(path, value):
             candidate.unlink(missing_ok=True)
 
 
-def root_agents():
+def root_agents(bundles):
+    lifecycle = []
+    if "bmforge-installation" in bundles:
+        lifecycle.append("Complete and test the disabled native install, upgrade and uninstall scripts "
+                         "with `bmforge-installation`. Record the last successful version under BASE_DIR.")
+    if "bmforge-containerization" in bundles:
+        lifecycle.append("Follow `bmforge-containerization`. Configure container.json and the image build. "
+                         "Use scripts/publish-container.sh for images. Roll out workloads separately.")
+    if "bmforge-bmops" in bundles:
+        lifecycle.append("Use bmforge-bmops for dev enrollment, operator delivery and inspection. "
+                         "Verify workload access separately. Preserve infrastructure on removal.")
     return """# Project engineering instructions
 
-This project uses **pinned BMForge Codex skills**. These are project-owned copies,
-not live imports from BMForge or another application.
+## Use the process
+
+Work with the human architect through [our Unified Process](.agents/skills/bmforge-up-docs/references/usdp.md).
+Read that orientation at the start of a session. Follow the links that
+matter to the question at hand. The project scenarios in [docs/up/README.md](docs/up/README.md)
+give us shared names for the goals, decisions and evidence we discuss.
+
+An idea, a failing test or a piece of code can start the conversation.
+Relate it to the affected use case and explain which responsibility or
+design choice is at stake. The architect decides intent and tradeoffs.
+Distinguish what we agreed, what you infer and what you observed. Keep
+those connections useful as the project evolves.
+
+[Check upstream ownership](.agents/skills/bmforge-project/references/engineering-contract.md#check-upstream-ownership)
+before fixing a defect or filling a gap. If another project we own is
+responsible or ownership is unclear, stop before a local workaround.
+Report the evidence to the architect and wait for authorization before
+opening a GitHub issue or changing the upstream project.
+
+## Project workspace
+
+This project uses **pinned BMForge Codex skills**. It owns these copies.
 
 Use the existing local checkout at `/opt/dev/<repo>` directly for project
 work. Respect the actual directory name and case. Use a different workspace
@@ -415,12 +449,10 @@ user authorization. Continue using the pinned skills unless instructed otherwise
 
 Read `.agents/skills/bmforge-project/SKILL.md` for architecture. Every new app
 also follows the pinned `bmforge-constants`, `bmforge-localization`,
-`bmforge-installation`, `bmforge-credentials`, `bmforge-up-docs` and
+`bmforge-credentials`, `bmforge-up-docs` and
 `bmforge-checkpoint` skills.
-Start with `docs/up/README.md` and the affected scenario. Use
-`.agents/skills/bmforge-up-docs/SKILL.md` for each authorized iteration.
-For a workflow or term, open [USDP for agents](.agents/skills/bmforge-up-docs/references/usdp.md).
-Every selected skill carries the guide locally. Use the copy in the relevant pin.
+Use `.agents/skills/bmforge-up-docs/SKILL.md` for each authorized iteration.
+Every selected skill carries the orientation and linked topics locally.
 Keep the PyPI package BMUml in this application's `requirements.txt`.
 Use its packaged assets for UML in the application environment.
 Use `.agents/skills/bmforge-checkpoint/SKILL.md` optionally after an
@@ -432,11 +464,11 @@ Keep project documentation current alongside the change. Edit the copies
 under `docs/up/`, never the pins. A starter is unverified.
 Always centralize programmatic identifiers, prepare
 English localization keys from its first user-facing feature, and implement
-the installation lifecycle for the actual application before the first release.
-Declare credentials in credentials.json without values. Provision through
-scripts/credentials.sh. Use scripts/uninstall.sh for native and container
-removal. It destroys owned data and configuration. Only --decommission
-also revokes owned credentials after confirmation. Preview with --check.
+each selected lifecycle before the first release.
+Declare only non-database secrets in credentials.json without values.
+Use scripts/credentials.sh to verify them. Keep database provisioning,
+grants, delivery and retirement with infrastructure operators. Never
+remove infrastructure resources or their credentials during uninstall.
 Add translations only when requested, never by guessing. Invoke other
 components as needed.
 Follow each selected skill's local
@@ -463,9 +495,9 @@ or material scope expansion. Permission to implement does not authorize
 commits, pushes, releases or deployments.
 
 If this project pins `bmforge-dl`, follow `.agents/skills/bmforge-dl/SKILL.md`
-automatically. In that case run `dl start` when authorized work begins or
-resumes, before editing, and use DevLog for approved commits, merges and
-releases.
+automatically. Run `dl start` before every new or resumed task in that
+project, including discussion, read-only review and skill installation.
+Wait for success. Use DevLog for approved commits, merges and releases.
 
 For EVERY completed logical change, including small code, tests, documentation,
 configuration and maintenance work, update `CHANGELOG.md` under the single
@@ -475,11 +507,8 @@ feature, fix or operational improvement, even if only one change has occurred.
 Maintain one Summary heading per section. Follow the pinned
 `.agents/skills/bmforge-project/references/changelog-maintenance.md` guide.
 
-Bootstrap provided `scripts/new-release.sh` with metadata, changelog and
-deployment-disabled install/upgrade/uninstall stubs. Complete and test these
-stubs through `bmforge-installation` once the application topology is known.
-Every successful installation must create the application-owned BASE_DIR and
-last-successful `.deployment-version`, even for a client or custom library.
+Bootstrap provided `scripts/new-release.sh` with metadata and changelog.
+""" + "\n".join(lifecycle) + """
 Do not run release or deployment tools, commit, tag or push without explicit
 user authorization. Once the user reviews and commits the scaffold on local
 main, use `python3 .agents/bmforge/manage.py setup-branches --project . --dry-run`
@@ -501,13 +530,29 @@ def release_scaffold(bundles, name, subtype):
         raise SetupError("--subtype must be a nonempty literal description without controls")
     slug = name.lower()
     files = {}
-    for destination in RELEASE_TEMPLATES:
-        template = bundles["bmforge-project"]["assets/release/" + destination]
+    templates = {dest: bundles["bmforge-project"]["assets/release/" + dest] for dest in RELEASE_TEMPLATES}
+    native = "bmforge-installation" in bundles
+    if native:
+        for dest in NATIVE_SCRIPTS:
+            templates[dest] = bundles["bmforge-installation"]["assets/" + dest]
+    for destination, template in templates.items():
         text = template.decode("utf-8")
         text = text.replace("__PROJECT_NAME__", name).replace("__PROJECT_SLUG__", slug)
         if "__PROJECT_" in text:
             raise SetupError(f"Unresolved project placeholder in {destination}")
         files[destination] = text.encode("utf-8")
+    if "bmforge-containerization" in bundles:
+        if not re.fullmatch(r"[a-z][a-z0-9]*", slug):
+            raise SetupError("Use an alphanumeric --name for a container repository")
+        distribution = b"both" if native else b"container"
+        files["scripts/new-release.sh"] = files["scripts/new-release.sh"].replace(
+            b'readonly distribution="native"', b'readonly distribution="' + distribution + b'"')
+        for asset in CONTAINER_FILES:
+            if asset.startswith("assets/"):
+                files[asset.removeprefix("assets/")] = bundles["bmforge-containerization"][asset]
+        recipe = json.loads(files["container.json"])
+        recipe.update(repository=slug, project=f"__OWNER__/{slug}")
+        files["container.json"] = (json.dumps(recipe, indent=2) + "\n").encode()
     for asset in CREDENTIAL_FILES:
         content = bundles["bmforge-credentials"][asset]
         files[asset.removeprefix("assets/")] = content.replace(b"__PROJECT_SLUG__", slug.encode())
@@ -534,8 +579,7 @@ def up_scaffold(bundles, pins, *, scaffold=None):
         text = text.replace("__SPEC_VERSION__", pins[name]["spec_version"])
         files[f"docs/up/components/{slug}.md"] = text.encode("utf-8")
     if scaffold is not None:
-        # Link only files the new project actually receives. The lifecycle
-        # scripts are stubs until the project implements its installation.
+        # Link only files the new project actually receives.
         links = {}
         for path in scaffold:
             if path.startswith("scripts/credentials.") or path == "credentials.json":
@@ -544,8 +588,10 @@ def up_scaffold(bundles, pins, *, scaffold=None):
                 slug = "constants"
             elif path in ("CHANGELOG.md", "scripts/new-release.sh"):
                 slug = "project"
-            elif path in RELEASE_TEMPLATES:
-                slug = "installation"
+            elif "assets/" + path in CONTAINER_FILES:
+                slug = "containerization"
+            elif path in NATIVE_SCRIPTS or path in RELEASE_TEMPLATES:
+                slug = "installation" if "bmforge-installation" in bundles else "project"
             else:
                 raise SetupError(f"Missing scenario for project file: {path}")
             links.setdefault(slug, []).append(f"- [`{path}`](../../../{path})")
@@ -627,12 +673,16 @@ def start_init(args):
     root = project_root(args.project)
     if any(os.path.lexists(root / path) for path in (".agents", "AGENTS.md")):
         raise SetupError("Refusing to overwrite existing .agents/ or AGENTS.md")
-    names = [*BASE_SKILLS, *selected_names(args.components)]
+    selected = selected_names(args.components)
+    names = list(BASE_SKILLS)
+    if "bmforge-containerization" in selected or "bmforge-installation" in selected:
+        names.remove("bmforge-installation")
+    names.extend(selected)
     require_components(names)
     bundles, manager_source, lock = initial_install(args.source, names)
     scaffolding = release_scaffold(bundles, args.name, args.subtype)
     scaffolding.update(up_scaffold(bundles, lock["skills"], scaffold=scaffolding))
-    scaffolding["AGENTS.md"] = root_agents().encode()
+    scaffolding["AGENTS.md"] = root_agents(bundles).encode()
     check_scaffold_destinations(root, scaffolding)
     base = root / ".agents"
     created_files = []
@@ -653,6 +703,8 @@ def start_init(args):
     for name in names:
         print(f"  {name} ({lock['skills'][name]['spec_version']})")
     print(f"Prepared project files for {args.name}, including scripts/new-release.sh and docs/up/README.md")
+    if "bmforge-containerization" in bundles:
+        print("Replace __OWNER__ in container.json and prepare Containerfile and .containerignore before use.")
     print("Install BMUml from PyPI in your application environment with: python -m pip install -r requirements.txt")
     print("Release tooling is not executed; review and commit the scaffold on local main.")
     print("After explicit approval, create local dev/feature branches with:")
@@ -902,8 +954,15 @@ def report_skill_updates(source, revision, pins, intact):
     """Group file differences by source so a shared change is reviewed once."""
     available = []
     affected = {}
+    incomplete = False
     for name, installed in sorted(pins.items()):
-        new = bundle(source, name)
+        try:
+            new = bundle(source, name)
+            version = spec_version(source, name)
+        except (SetupError, OSError) as error:
+            print(f"UPDATE CHECK UNAVAILABLE {name}: {error}", file=sys.stderr)
+            incomplete = True
+            continue
         if fingerprint(new) == installed["sha256"]:
             if name in intact:
                 print(f"CURRENT {name}: {installed['spec_version']}")
@@ -911,7 +970,7 @@ def report_skill_updates(source, revision, pins, intact):
 
         available.append(name)
         print(f"UPDATE AVAILABLE {name}: installed {installed['spec_version']}, "
-              f"available {spec_version(source, name)} ({revision[:12]})")
+              f"available {version} ({revision[:12]})")
         if name not in intact:
             print(f"  File comparison unavailable for modified pin {name}")
             continue
@@ -925,7 +984,7 @@ def report_skill_updates(source, revision, pins, intact):
 
     for path, names in sorted(affected.items()):
         print(f"CHANGED INPUT {path}: {', '.join(names)}")
-    return available
+    return available, incomplete
 
 
 def start_check(args):
@@ -937,7 +996,7 @@ def start_check(args):
         local_source = local_update_source(args.source, lock.get("repository"))
         with source_checkout(local_source) as (source, revision):
             print(f"LOCAL SOURCE {revision[:12]} ({source}); no network request. Refresh separately to check newer upstream changes.")
-            available = report_skill_updates(source, revision, lock["skills"], intact)
+            available, incomplete = report_skill_updates(source, revision, lock["skills"], intact)
             script = (source / "skills/bmforge/scripts/manage.py").read_bytes()
             if sha256(script).hexdigest() != lock["manager_sha256"]:
                 available.append("manager")
@@ -947,7 +1006,11 @@ def start_check(args):
         return 2
     if available:
         print("User approval required for any upgrade. No updates were applied.")
-    elif not modified and not manager_changed:
+    if incomplete:
+        print("Incomplete update check. Retry with the manager from a trusted BMForge checkout. "
+              "No files were changed.", file=sys.stderr)
+        return 2
+    if not available and not modified and not manager_changed:
         print("All pinned BMForge skills are current against the local source snapshot. No files were changed.")
     return 1 if modified or manager_changed else 0
 
