@@ -33,6 +33,14 @@ class SkillCatalogueTests(unittest.TestCase):
         root = "references/usdp.md"
         guide = {path: data for path, data in module.installed_bundle(entry).items()
                  if path == root or path.startswith("references/usdp/")}
+        self.assertIn("stop before a local workaround", " ".join(guide[root].decode().split()))
+        contract = (ROOT / "pages/engineering-contract.md").read_bytes()
+        self.assertIn(b"## Check upstream ownership", contract)
+        rule = " ".join(contract.decode().split())
+        self.assertIn("stop the affected task before any local workaround", rule)
+        self.assertIn("Report the affected goal", rule)
+        self.assertIn("Wait for explicit authorization to open a GitHub issue", rule)
+        self.assertIn("rerun the original scenario", rule)
         anchors = {}
         for path, data in guide.items():
             if path.endswith(".md"):
@@ -70,6 +78,8 @@ class SkillCatalogueTests(unittest.TestCase):
         for name in ("bmforge", *module.SKILLS):
             with self.subTest(skill=name):
                 files = module.installed_bundle(entry) if name == "bmforge" else module.bundle(ROOT, name)
+                if name != "bmforge":
+                    self.assertEqual(files["references/engineering-contract.md"], contract)
                 for path, data in guide.items():
                     self.assertEqual(files[path], data, path)
                 for path, data in files.items():
@@ -309,6 +319,12 @@ class SkillBootstrapTests(unittest.TestCase):
         self.assertIn("Implementation authorization gate:", agents)
         self.assertIn("A direct request to implement or fix counts", agents)
         self.assertIn("Permission to implement does not authorize", agents)
+        for text in (agents, (ROOT / "AGENTS.md").read_text()):
+            self.assertIn("stop before a local workaround", text)
+            self.assertIn("wait for authorization before opening a GitHub issue", " ".join(text.split()))
+        link = ".agents/skills/bmforge-project/references/engineering-contract.md"
+        self.assertIn(f"({link}#check-upstream-ownership)", agents)
+        self.assertEqual((self.project / link).read_text(), contract)
         self.assertIn("## Implementation authorization gate", contract)
         self.assertIn("Discussion is not authorization to implement.", contract)
 
@@ -380,6 +396,7 @@ class SkillBootstrapTests(unittest.TestCase):
         instructions = " ".join(guide.split())
         self.assertIn("one timer running through the conversation, analysis, planning, "
                       "implementation and testing", instructions)
+        self.assertIn("Omit routine tracking comments", instructions)
         self.assertIn("One conversation can cover several issues", instructions)
         self.assertIn("finish the current task and run `dl start` for the next", instructions)
         self.assertIn("Never send fixture activity to live DevLog", instructions)
@@ -1534,6 +1551,9 @@ class SkillBootstrapTests(unittest.TestCase):
         skill = directory / "SKILL.md"
         original = skill.read_bytes()
         self.assertIn(b"Never modify a remote host", original)
+        self.assertIn(b"references/engineering-contract.md#check-upstream-ownership", original)
+        self.assertIn(b"stop before a local workaround", original)
+        self.assertIn("without patching the consumer", (directory / "assets/up.md").read_text())
         self.assertFalse((directory / "references/specification.md").exists())
         self.assertEqual(self.run_manager("check").returncode, 0)
         upstream = self.source / "skills/bmforge-rca/SKILL.md"

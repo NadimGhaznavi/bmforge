@@ -9,6 +9,25 @@ permalink: /CHANGELOG/
 
 ## [Unreleased]
 
+## [0.39.0] - 2026-12-24 @ 04:31
+
+### Summary
+
+Agents now pause when a defect or missing capability belongs to another
+project we own. The architect can arrange one upstream fix before consumers
+build separate workarounds. DevLog descriptions focus on the work and result.
+
+### Added
+
+- Added the ownership check to the engineering contract, offline guide,
+  BMForge instructions, new project instructions and RCA workflow. Documented
+  the handoff and tested delivery through the skill packages.
+
+### Changed
+
+- Clarified when to mention DevLog in task descriptions and Git subjects.
+  Added a check that the installed skill includes this guidance.
+
 ## [0.38.1] - 2026-12-24 @ 03:03
 
 ### Summary

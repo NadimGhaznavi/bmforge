@@ -407,6 +407,12 @@ design choice is at stake. The architect decides intent and tradeoffs.
 Distinguish what we agreed, what you infer and what you observed. Keep
 those connections useful as the project evolves.
 
+[Check upstream ownership](.agents/skills/bmforge-project/references/engineering-contract.md#check-upstream-ownership)
+before fixing a defect or filling a gap. If another project we own is
+responsible or ownership is unclear, stop before a local workaround.
+Report the evidence to the architect and wait for authorization before
+opening a GitHub issue or changing the upstream project.
+
 ## Project workspace
 
 This project uses **pinned BMForge Codex skills**. It owns these copies.

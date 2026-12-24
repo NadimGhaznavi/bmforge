@@ -73,6 +73,12 @@ unrelated work would be included. Keep the release script's interactive
 confirmation. Standalone commits, pushes, releases outside this scope and
 deployments require separate authorization.
 
+[Check upstream ownership](pages/engineering-contract.md#check-upstream-ownership)
+before fixing a defect or filling a gap. If another project we own is
+responsible or ownership is unclear, stop before a local workaround.
+Report the evidence to the architect and wait for authorization before
+opening a GitHub issue or changing the upstream project.
+
 **Stay in BMForge.** Develop and review its specifications, templates, skills
 and tests here. Inspect consumers such as Ax3l, BMCyber and DevLog read-only.
 Never edit, commit or open a PR in a consumer as part of BMForge work.

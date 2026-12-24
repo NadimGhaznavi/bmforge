@@ -185,10 +185,10 @@ checks = ["test_testing.TestCommandTests.test_observations_need_actual_results"]
 goal = "SK-05"
 level = "integration"
 given = "An agent follows a process link in the entry point or any selected skill."
-expect = "Each bundle supplies the same self-contained guide. Every topic link resolves locally, including links between terms."
+expect = "Each bundle supplies the same self-contained guide with instructions to pause for upstream gaps. Every project pin includes the engineering contract. Every topic link resolves locally, including links between terms."
 via = ["usdp-links"]
 target = "guide"
-obligations = ["USDP-LOCAL"]
+obligations = ["USDP-LOCAL", "UPSTREAM-OWNER"]
 
 [procedures.usdp-links]
 steps = "Inspect the entry point and every package. Follow local links from orientation through every topic and illustration. Compare packaged bytes and check anchors."
@@ -1149,7 +1149,7 @@ checks = [
 goal = "SK-03"
 level = "system"
 given = "Initialize a native project with or without selected services."
-expect = "The seven baseline pins, workspace guidance and required files arrive without applications or secrets. Optional services appear only by selection."
+expect = "The seven baseline pins, ownership and workspace guidance and required files arrive without applications or secrets. Optional services appear only by selection."
 via = ["initialize"]
 
 [procedures.initialize]
@@ -1410,7 +1410,7 @@ checks = [
 goal = "SK-03"
 level = "system"
 given = "A project pins the GIF encoder or analysis guidance before a later source edit."
-expect = "The selected resource is available and a new revision produces a notice without altering it."
+expect = "The selected resource is available, including instructions in RCA to pause for upstream gaps. A new revision produces a notice without altering it."
 via = ["optional-pins"]
 
 [procedures.optional-pins]
