@@ -50,7 +50,7 @@ Read the [engineering contract]({{ site.baseurl }}{% link pages/engineering-cont
 | Moving a service address between ready hosts | [Keepalived VRRP]({{ site.baseurl }}{% link pages/component-keepalived.md %}) |
 | Publishing an application security event without blocking dependencies | [Security Event Producer]({{ site.baseurl }}{% link pages/component-security-events.md %}): journald and trusted request context |
 | Blocking malicious IPs on one host from security events | [Fail2ban journal detection]({{ site.baseurl }}{% link pages/component-fail2ban.md %}) and [nftables timed bans]({{ site.baseurl }}{% link pages/component-nftables.md %}) |
-| Building, publishing or provisioning containers | [Containerization]({{ site.baseurl }}{% link pages/component-containerization.md %}) (`bmforge-containerization`) |
+| Building and publishing containers | [Containerization]({{ site.baseurl }}{% link pages/component-containerization.md %}) (`bmforge-containerization`) |
 | Drawing architecture, activity, sequence or deployment diagrams | [Static diagrams and artwork]({{ site.baseurl }}{% link pages/component-graphics.md %}) (`bmforge-graphics`) |
 | Exporting rendered frames as an animated GIF | [GIF Animation]({{ site.baseurl }}{% link pages/component-gif-animation.md %}) |
 | Configuring a service | [Runtime configuration]({{ site.baseurl }}{% link pages/runtime-configuration.md %}) and [network configuration]({{ site.baseurl }}{% link pages/network-configuration.md %}) |
@@ -61,7 +61,8 @@ Read the [engineering contract]({{ site.baseurl }}{% link pages/engineering-cont
 | Cleaning up an iteration or verifying a release candidate | [Checkpoint]({{ site.baseurl }}{% link pages/component-checkpoint.md %}) (`bmforge-checkpoint`) |
 | Tracking project work automatically | [DevLog task start, commits, merges and releases]({{ site.baseurl }}{% link pages/component-dl.md %}) (`bmforge-dl`) |
 | Investigating a production defect | [RCA skill](https://github.com/NadimGhaznavi/bmforge/blob/main/skills/bmforge-rca/SKILL.md): collect evidence read-only and troubleshoot locally |
-| Provisioning application credentials | [FreeIPA Vault and delivery]({{ site.baseurl }}{% link pages/component-credentials.md %}) (`bmforge-credentials`) |
+| Dev infrastructure requests | [BMOps]({{ site.baseurl }}{% link pages/component-bmops.md %}) (`bmforge-bmops`) |
+| Provisioning non-database credentials | [FreeIPA Vault and delivery]({{ site.baseurl }}{% link pages/component-credentials.md %}) (`bmforge-credentials`) |
 | Installing, upgrading or uninstalling | [Installation Lifecycle contract]({{ site.baseurl }}{% link pages/component-installation.md %}), [installation scripts]({{ site.baseurl }}{% link pages/installation-scripts.md %}) and [deployment impact]({{ site.baseurl }}{% link pages/deployment-impact-tracking.md %}) |
 | Publishing a release | [Release setup]({{ site.baseurl }}{% link pages/release-setup.md %}), [creating a release]({{ site.baseurl }}{% link pages/creating-a-release.md %}), [changelog maintenance]({{ site.baseurl }}{% link pages/changelog-maintenance.md %}) |
 | Creating or publishing a project website | [Project GitHub Pages standard]({{ site.baseurl }}{% link pages/jekyll-setup.md %}) (`bmforge-github-pages`), [publishing]({{ site.baseurl }}{% link pages/github-pages-publishing.md %}), [multilingual documentation]({{ site.baseurl }}{% link pages/multilingual-documentation.md %}) |
@@ -86,7 +87,8 @@ Each contract specifies behaviour, a **fixed approved runtime-module inventory**
 | DevLog | `bmforge.dl` | [Track project work]({{ site.baseurl }}{% link pages/component-dl.md %}) |
 | Display visualizations | `bmforge.visualization` | [Plotly.js, Leaflet, Cytoscape.js]({{ site.baseurl }}{% link pages/component-visualization.md %}) |
 | Timeline editing | `bmforge.timeline` | [vis-timeline (requires HTTP)]({{ site.baseurl }}{% link pages/component-timeline.md %}) |
-| Containerization | `bmforge.containerization` | [Release publication and resource provisioning]({{ site.baseurl }}{% link pages/component-containerization.md %}) |
+| BMOps | `bmforge.bmops` | [BMOps]({{ site.baseurl }}{% link pages/component-bmops.md %}) |
+| Containerization | `bmforge.containerization` | [Release image publication]({{ site.baseurl }}{% link pages/component-containerization.md %}) |
 | Static diagrams and artwork | `bmforge.graphics` | [Static diagrams and artwork]({{ site.baseurl }}{% link pages/component-graphics.md %}) |
 | GIF animation | `bmforge.gif-animation` | [Pillow GIF frame encoder]({{ site.baseurl }}{% link pages/component-gif-animation.md %}) |
 | Constants | `bmforge.constants` | [Domain-grouped fixed values]({{ site.baseurl }}{% link pages/component-constants.md %}) |

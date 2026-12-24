@@ -9,6 +9,21 @@ permalink: /decisions/
 
 # BMForge decision record
 
+## 2026-12-24 — Use BMOps for dev infrastructure
+
+The architect moved provisioning to infrastructure and required a complete
+native and K3s demonstration before adoption. [BMOps v0.1.2](https://github.com/NadimGhaznavi/bmops/issues/2#issuecomment-8048267324)
+showed that a verified database can still leave a workload unable to start.
+Require separate delivery, migration and application checks. Preserve the
+allocation through removal so reinstall can read existing data.
+
+This supersedes application-side database provisioning and destruction,
+container resource scripts and their release gates. Keep image publication,
+non-database credentials and application migrations with their existing
+owners. Select [BMOps](pages/component-bmops.md) explicitly for dev.
+Its example stays in the pin because sandbox scopes are already allocated.
+Existing projects choose adoption separately. See [SK-01](docs/up/SK-01.md#container-resources).
+
 ## 2026-12-24 — Check participation before naming a use case
 
 In [issue #46](https://github.com/NadimGhaznavi/bmforge/issues/46) the

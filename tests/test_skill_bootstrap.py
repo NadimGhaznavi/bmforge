@@ -134,16 +134,17 @@ class DatabaseBundleTests(unittest.TestCase):
 
     def test_current_database_specs_and_packaged_implementations_agree(self):
         for component, version, asset in (
-            ("db-server", "0.6.0", "DbMgr.py"),
-            ("credentials", "0.2.0", "scripts/credentials.py"),
-            ("containerization", "0.7.0", "scripts/container_tool.py"),
+            ("db-server", "0.7.0", "DbMgr.py"),
+            ("credentials", "0.3.0", "scripts/credentials.py"),
+            ("containerization", "0.8.0", "scripts/container_tool.py"),
         ):
             name = "bmforge-" + component
             with self.subTest(skill=name):
                 bundle = module.bundle(ROOT, name)
                 self.assertEqual(module.spec_version(ROOT, name), version)
                 self.assertIn(version, bundle["SKILL.md"].decode())
-                self.assertIn(b"db.lab.osoyalce.com", bundle["references/specification.md"])
+                self.assertEqual(b"db.lab.osoyalce.com" in bundle["references/specification.md"],
+                                 component == "db-server")
                 marker = {"id": "bmforge." + component, "spec_version": version}
                 self.assertIn("BMFORGE_COMPONENT = " + json.dumps(marker),
                               bundle["assets/" + asset].decode())
@@ -801,13 +802,13 @@ class SkillBootstrapTests(unittest.TestCase):
         self.assertIn("Locally edited architecture", architecture.read_text())
 
     def test_check_continues_after_renamed_or_missing_input(self):
-        # Pin a manager with the pre-0.36 provisioning path in a disposable project.
+        # Pin a manager with a renamed publication path in a disposable project.
         script = self.entry / "scripts/manage.py"
         current = script.read_text()
-        path = self.source / "components/templates/containerization/scripts/provision-container.sh"
-        old = path.with_name("provision.sh")
+        path = self.source / "components/templates/containerization/scripts/publish-container.sh"
+        old = path.with_name("publish.sh")
         path.rename(old)
-        script.write_text(current.replace("scripts/provision-container.sh", "scripts/provision.sh"))
+        script.write_text(current.replace("scripts/publish-container.sh", "scripts/publish.sh"))
         self.commit_source()
         result = command("python3", script, "attach", "--project", self.project,
                          "--source", self.source, "--components", "bmforge-containerization,bmforge-http")
@@ -835,7 +836,7 @@ class SkillBootstrapTests(unittest.TestCase):
         recovery = self.run_manager("check")
         self.assertEqual(recovery.returncode, 0, recovery.stderr)
         self.assertIn("UPDATE AVAILABLE bmforge-containerization", recovery.stdout)
-        self.assertIn("REMOVED FROM BUNDLE bmforge-containerization: assets/scripts/provision.sh",
+        self.assertIn("REMOVED FROM BUNDLE bmforge-containerization: assets/scripts/publish.sh",
                       recovery.stdout)
         self.assertEqual(self.run_manager("verify").returncode, 0)
         self.assertEqual(git(self.project, "status", "--porcelain"), "")
@@ -872,11 +873,11 @@ class SkillBootstrapTests(unittest.TestCase):
         self.bootstrap()
         local = self.project / ".agents/skills/bmforge-db-server/references/specification.md"
         first = local.read_bytes()
-        (self.source / "pages/component-db-server.md").write_text('---\nspec_version: "0.7.0"\n---\nChanged!\n')
+        (self.source / "pages/component-db-server.md").write_text('---\nspec_version: "0.8.0"\n---\nChanged!\n')
         self.commit_source()
         result = self.run_manager("check")
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertIn("UPDATE AVAILABLE bmforge-db-server: installed 0.6.0, available 0.7.0", result.stdout)
+        self.assertIn("UPDATE AVAILABLE bmforge-db-server: installed 0.7.0, available 0.8.0", result.stdout)
         self.assertIn("No updates were applied", result.stdout)
         self.assertEqual(local.read_bytes(), first)
 
@@ -1660,6 +1661,37 @@ class SkillBootstrapTests(unittest.TestCase):
         self.assertFalse((self.project / ".agents").exists())
         self.assertFalse((self.project / "_config.yml").exists())
 
+    def test_bmops_offline_contract_and_distribution_boundary(self):
+        self.bootstrap("bmforge-bmops,bmforge-installation,bmforge-containerization,bmforge-db-server")
+        skill = self.project / ".agents/skills/bmforge-bmops"
+        example = skill / "assets/bmops.json"
+        self.assertEqual(json.loads(example.read_text()), {
+            "application": "bmsandboxnative", "environment": "dev",
+            "database": {"engine": "mariadb", "name": "bmsandboxnative"}})
+        self.assertFalse((self.project / "bmops.json").exists())
+        self.assertIn("bmforge-bmops", (self.project / "AGENTS.md").read_text())
+        self.assertIn("0.1.0", (self.project / "docs/up/components/bmops.md").read_text())
+        spec = (skill / "references/specification.md").read_text()
+        for term in ("v0.1.2", "inspect --lab", "temporary scoped identity", "reinstall"):
+            self.assertIn(term, spec)
+        for action in ("provision", "deprovision", "verify"):
+            self.assertFalse((self.project / f"scripts/{action}-container.sh").exists())
+        for path in (self.project / "scripts").glob("*.py"):
+            self.assertNotIn("--dba-file", path.read_text())
+        self.assertEqual(self.run_manager("verify").returncode, 0)
+        example.write_text("{}")
+        self.assertEqual(self.run_manager("verify").returncode, 1)
+
+    def test_bmops_attach_preserves_manifest(self):
+        request = self.project / "bmops.json"
+        request.write_text("existing application request")
+        result = self.run_manager("attach", "--components", "bmforge-bmops")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(request.read_text(), "existing application request")
+        self.assertFalse((self.project / "docs/up").exists())
+        self.assertFalse((self.project / "scripts").exists())
+        self.assertEqual(self.run_manager("verify").returncode, 0)
+
     def test_container_only_project_needs_no_native_installer(self):
         self.bootstrap("bmforge-containerization")
         pins = json.loads((self.project / module.LOCK).read_text())["skills"]
@@ -1675,12 +1707,12 @@ class SkillBootstrapTests(unittest.TestCase):
         self.assertEqual(recipe["project"], "__OWNER__/acmeapp")
         scenario = (self.project / "docs/up/components/containerization.md").read_text()
         self.assertFalse((self.project / "docs/up/components/installation.md").exists())
-        for name in ("publish-container.sh", "provision-container.sh", "verify-container.sh", "deprovision-container.sh"):
-            script = self.project / "scripts" / name
-            self.assertTrue(os.access(script, os.X_OK))
-            self.assertEqual(script.read_bytes(), (ROOT / "components/templates/containerization/scripts" / name).read_bytes())
-            self.assertIn("../../../scripts/" + name, scenario)
-        self.assertIn("deprovision-container.sh", (self.project / "AGENTS.md").read_text())
+        script = self.project / "scripts/publish-container.sh"
+        self.assertTrue(os.access(script, os.X_OK))
+        original = ROOT / "components/templates/containerization/scripts/publish-container.sh"
+        self.assertEqual(script.read_bytes(), original.read_bytes())
+        self.assertIn("../../../scripts/publish-container.sh", scenario)
+        self.assertNotIn("deprovision-container.sh", (self.project / "AGENTS.md").read_text())
         self.assertEqual(self.run_manager("verify").returncode, 0)
 
     def test_combined_project_generates_both_lifecycles(self):
@@ -1688,7 +1720,7 @@ class SkillBootstrapTests(unittest.TestCase):
         scripts = self.project / "scripts"
         self.assertIn('readonly distribution="both"', (scripts / "new-release.sh").read_text())
         for name in ("install.sh", "upgrade.sh", "uninstall.sh", "publish-container.sh",
-                     "provision-container.sh", "verify-container.sh", "deprovision-container.sh", "credentials.sh"):
+                     "credentials.sh"):
             self.assertTrue(os.access(scripts / name, os.X_OK), name)
         self.assertNotIn("container_tool", (scripts / "install.py").read_text())
         self.assertNotIn("CONTAINER_RESOURCES", (scripts / "install.py").read_text())
@@ -1700,7 +1732,7 @@ class SkillBootstrapTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         lock = json.loads((self.project / module.LOCK).read_text())
         self.assertEqual(set(lock["skills"]), {"bmforge-containerization"})
-        self.assertEqual(lock["skills"]["bmforge-containerization"]["spec_version"], "0.7.0")
+        self.assertEqual(lock["skills"]["bmforge-containerization"]["spec_version"], "0.8.0")
         self.assertEqual(agents.read_text(), "Keep my workspace rules")
         self.assertFalse((self.project / "scripts").exists())
         folder = self.project / ".agents/skills/bmforge-containerization"
@@ -1708,7 +1740,7 @@ class SkillBootstrapTests(unittest.TestCase):
             self.assertEqual((folder / destination).read_bytes(), (ROOT / original).read_bytes())
         self.assertEqual(self.run_manager("verify").returncode, 0)
         self.assertFalse((folder / "assets/scripts/remove.sh").exists())
-        (folder / "assets/scripts/verify-container.sh").write_text("drift")
+        (folder / "assets/scripts/publish-container.sh").write_text("drift")
         self.assertEqual(self.run_manager("verify").returncode, 1)
 
     def test_containerization_add_and_check_leave_recipe_unchanged(self):

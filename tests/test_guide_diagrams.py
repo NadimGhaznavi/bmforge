@@ -71,7 +71,7 @@ class GuideDiagramTests(unittest.TestCase):
                     alternative, = views[0]['fragments']
                     self.assertEqual(alternative['operator'], 'alt')
                     self.assertEqual([item['guard'] for item in alternative['operands']],
-                                     ['verify', 'provision', 'deprovision', 'decommission'])
+                                     ['delivery missing', 'delivery verified'])
                 if name == 'docs/up/UP-01.md':
                     loop, = views[1]['fragments']
                     self.assertEqual(loop['operator'], 'loop')
