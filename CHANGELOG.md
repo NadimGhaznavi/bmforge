@@ -9,6 +9,8 @@ permalink: /CHANGELOG/
 
 ## [Unreleased]
 
+## [0.39.1] - 2026-12-24 @ 16:08
+
 ### Summary
 
 Agents can now check whether the application participates before creating
