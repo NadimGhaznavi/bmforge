@@ -1203,7 +1203,7 @@ checks = [
 [cases.TC-SK-03-04]
 goal = "SK-03"
 level = "acceptance"
-given = "Attach a selected skill to an established repository with work in progress, then add another pin."
+given = "Attach and extend a selection in an established repository. Exercise both a single skill and all seven core skills with graphics, DevLog and HTTP."
 expect = "Only requested pins and management files arrive. Report the PyPI dependency and preserve requirements, source edits, policy, release scripts, third-party skills, existing pins and Git refs."
 via = ["preserve-project"]
 
@@ -1211,7 +1211,8 @@ via = ["preserve-project"]
 steps = "Compare the owner diff, refs, lock and installed files across attach, add and check. Reject implicit selection."
 checks = [
   "test_skill_bootstrap.SkillBootstrapTests.test_attach_preserves_established_project_and_supports_add_check",
-  "test_skill_bootstrap.SkillBootstrapTests.test_attach_requires_explicit_optional_skills",
+  "test_skill_bootstrap.SkillBootstrapTests.test_attach_requires_explicit_skills",
+  "test_skill_bootstrap.SkillBootstrapTests.test_explicit_core_skills_on_attach_and_add",
   "test_skill_bootstrap.SkillBootstrapTests.test_add_selective_skill_does_not_replace_older_skill",
 ]
 

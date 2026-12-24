@@ -9,6 +9,16 @@ permalink: /decisions/
 
 # BMForge decision record
 
+## 2026-12-24 — Let existing projects select every core skill
+
+For [SK-03](docs/up/SK-03.md), the architect approved explicit selection
+of any catalogue skill through both `attach` and `add`. This supersedes
+the optional-only restriction of 2026-10-27. [Issue #45](https://github.com/NadimGhaznavi/bmforge/issues/45)
+showed that treating new-project defaults as exclusions prevented owners
+from obtaining project, constants and localization guidance independently
+of scaffolding. Keep defaults confined to `init` and preserve prerequisite
+and collision checks.
+
 ## 2026-12-23 — Describe tracked outcomes and isolate test repositories
 
 The architect counts the entire task, including conversation, analysis,

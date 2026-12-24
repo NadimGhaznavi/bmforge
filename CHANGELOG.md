@@ -9,6 +9,19 @@ permalink: /CHANGELOG/
 
 ## [Unreleased]
 
+### Summary
+
+Existing projects can pin all seven native skills without generating
+application files or replacing their release tooling.
+
+### Fixed
+
+- Allowed explicit selection of `bmforge-project`, `bmforge-constants`
+  and `bmforge-localization` through both `attach` and `add`. Documented
+  the ten-skill setup from [#45](https://github.com/NadimGhaznavi/bmforge/issues/45)
+  and tested both paths with local integrity and source checks. See the
+  [Orchid review](docs/up/review-0.38.1.md) for adoption and verification.
+
 ## [0.38.0] - 2026-12-23 @ 04:17
 
 ### Summary

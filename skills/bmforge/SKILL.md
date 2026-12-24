@@ -50,6 +50,9 @@ Never select everything by default or add an implicit prerequisite.
 
 ### New project baseline
 
+Existing projects can select any of these skills individually or together,
+including all seven. Only new projects receive a baseline by default.
+
 The default is native installation. For a container-only project select
 `bmforge-containerization` in place of `bmforge-installation`. Select both
 explicitly for both distributions. Each uses `bmforge-credentials`.

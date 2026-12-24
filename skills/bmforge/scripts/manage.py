@@ -281,11 +281,10 @@ def selected_names(value, *, existing=False):
     names = [p.strip() for p in value.split(",") if p.strip()] if value else []
     if len(names) != len(set(names)):
         raise SetupError("Duplicate component selection")
-    allowed = set(SKILLS) - set(BASE_SKILLS)
-    allowed.add("bmforge-installation")
-    if existing:
-        allowed.update(("bmforge-credentials", "bmforge-up-docs",
-                        "bmforge-checkpoint"))
+    allowed = set(SKILLS)
+    if not existing:
+        allowed.difference_update(BASE_SKILLS)
+        allowed.add("bmforge-installation")
     unknown = sorted(set(names) - allowed)
     if unknown:
         raise SetupError("Unknown component(s): " + ", ".join(unknown))

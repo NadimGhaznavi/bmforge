@@ -100,14 +100,24 @@ omitting `--dry-run`. No remote branches are created.
 
 Inspect the project instructions and selected paths. Preserve the project's
 architecture, skills, code, dependencies, release tooling, changelog and refs.
-Select only requested optional skills. Installation, credentials, UP
-documentation and `bmforge-checkpoint` can also be selected individually.
+Both `attach` and `add` accept any named catalogue skill, including all
+seven native baseline skills. Select only the skills the owner requests.
 Never impose the baseline. Attaching the checkpoint does not retrofit
 the release script. Adoption of that change needs separate project approval.
 
 ```sh
 python3 ~/.agents/skills/bmforge/scripts/manage.py attach --project . --components bmforge-rca
 ```
+
+For example, to pin the full native set plus graphics, DevLog and HTTP
+without generating application files, use this selection on first attachment.
+
+```sh
+python3 ~/.agents/skills/bmforge/scripts/manage.py attach --project . \
+  --components bmforge-project,bmforge-constants,bmforge-localization,bmforge-installation,bmforge-credentials,bmforge-up-docs,bmforge-checkpoint,bmforge-graphics,bmforge-dl,bmforge-http
+```
+
+For a managed repository, use `add` below with only the missing names.
 
 Include the PyPI package `bmuml==1.2.0` in the onboarding plan. Check the
 application's own dependency file, lock and installer. Report any missing
