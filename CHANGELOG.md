@@ -9,6 +9,8 @@ permalink: /CHANGELOG/
 
 ## [Unreleased]
 
+## [0.39.0] - 2026-12-24 @ 04:31
+
 ### Summary
 
 Agents now pause when a defect or missing capability belongs to another
