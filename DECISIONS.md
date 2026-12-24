@@ -9,6 +9,29 @@ permalink: /decisions/
 
 # BMForge decision record
 
+## 2026-12-24 — Review test ownership before each release
+
+The architect extended [SK-04](docs/up/SK-04.md) to the entire test
+environment after a headless rendering failure during Orchid preparation.
+A passing or registered test can outlive its purpose. Require evidence
+before retiring it and verify the remaining suite without its private setup.
+
+BMForge owns editable diagram content. BMUml owns keyboard and renderer
+behaviour. A viewer application tests its own integration. This supersedes
+the BMForge guide rendering requirement. Keep the BMUml dependency in
+generated applications. The [Orchid review](docs/up/review-0.38.1.md)
+records what was checked and which evidence belongs elsewhere.
+
+## 2026-12-24 — Let existing projects select every core skill
+
+For [SK-03](docs/up/SK-03.md), the architect approved explicit selection
+of any catalogue skill through both `attach` and `add`. This supersedes
+the optional-only restriction of 2026-10-27. [Issue #45](https://github.com/NadimGhaznavi/bmforge/issues/45)
+showed that treating new-project defaults as exclusions prevented owners
+from obtaining project, constants and localization guidance independently
+of scaffolding. Keep defaults confined to `init` and preserve prerequisite
+and collision checks.
+
 ## 2026-12-23 — Describe tracked outcomes and isolate test repositories
 
 The architect counts the entire task, including conversation, analysis,

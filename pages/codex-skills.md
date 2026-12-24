@@ -17,7 +17,7 @@ temporary test fixtures and clean release build directories have separate
 purposes.
 
 New projects receive the default in `AGENTS.md` and `bmforge-project`.
-Attaching optional skills preserves existing project instructions.
+Attaching selected skills preserves existing project instructions.
 The manager still respects an explicit `--project` path.
 
 ## 1. Install BMForge once
@@ -49,7 +49,7 @@ environment with `python -m pip install -r requirements.txt`.
 
 Open Codex in an established Git repository and enter `$bmforge`. Choose only the skill you need, such as `bmforge-rca` for read-only production evidence collection and local bug investigation. After you authorize the setup, Codex attaches that skill with its pinned version and local update checker.
 
-**Existing projects retain their own `AGENTS.md`, architecture, application files, branches and release tooling.** Attachment does not install the new-project baseline or create a release scaffold. More skills can be added later with approval; checking for newer skills never upgrades them automatically.
+**Existing projects retain their own `AGENTS.md`, architecture, application files, branches and release tooling.** You can request any of the seven native skills individually or together, at first setup or later. Even selecting all seven leaves the application and release scripts untouched. No baseline is selected automatically. More skills can be added later with approval; checking for newer skills never upgrades them automatically.
 
 Include the same BMUml package when onboarding an existing Python app.
 Attachment reports the pin and preserves the application's dependency files.

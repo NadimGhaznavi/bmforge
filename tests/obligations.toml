@@ -81,13 +81,13 @@ expect = "The worker rejects malformed Unicode and answers the next valid reques
 requires = ["zmq-guide", "zmq-worker"]
 
 [obligations.TEST-GAP]
-source = "bmforge.testing 0.2.0 · pages/component-testing.md#review-required-evidence"
+source = "bmforge.testing 0.3.0 · pages/component-testing.md#review-required-evidence"
 scenarios = ["UP-01", "TF-02", "TF-05", "TF-07", "TF-08"]
 expect = "Identify each missing observation independently of passing checks, including after losing the last case."
 requires = ["command", "pin"]
 
 [obligations.USDP-LOCAL]
-source = "bmforge.up-docs 0.7.0 · pages/component-up-docs.md#usdp-for-agents"
+source = "bmforge.up-docs 0.8.0 · pages/component-up-docs.md#usdp-for-agents"
 scenarios = ["SK-01", "SK-03", "SK-05"]
 expect = "An agent can follow its skill to USDP guidance offline, without another skill, a site or the original books."
 requires = ["guide", "single-skill"]

@@ -511,7 +511,7 @@ class SkillBootstrapTests(unittest.TestCase):
         self.assertFalse((self.project / "docs").exists())
         self.assertFalse((self.project / "tests/model.toml").exists())
         self.assertFalse((self.project / "tests/obligations.toml").exists())
-        self.assertEqual(pins["bmforge-testing"]["spec_version"], "0.2.0")
+        self.assertEqual(pins["bmforge-testing"]["spec_version"], "0.3.0")
         self.source.rename(self.source.with_name("offline"))
         assets = self.project / ".agents/skills/bmforge-testing/assets"
         runner = shutil.copyfile(assets / "test", self.project / "scripts/evaluate")
@@ -1208,9 +1208,41 @@ class SkillBootstrapTests(unittest.TestCase):
         self.assertIn("not attached repositories", branches.stderr)
         self.assertEqual(git(self.project, "branch", "--list", "dev"), "")
 
-    def test_attach_requires_explicit_optional_skills(self):
+    def test_explicit_core_skills_on_attach_and_add(self):
+        core = ("bmforge-project,bmforge-constants,bmforge-localization,"
+                "bmforge-installation,bmforge-credentials,bmforge-up-docs,bmforge-checkpoint")
+        extras = "bmforge-graphics,bmforge-dl,bmforge-http"
+        selection = f"{core},{extras}"
+        for action in ("attach", "add"):
+            with self.subTest(action=action):
+                project = self.project / action
+                git(self.project, "init", "-q", action)
+                owner = project / "AGENTS.md"
+                owner.write_text("Owner instructions")
+                manager = MANAGER
+                if action == "add":
+                    result = command("python3", MANAGER, "attach", "--project", project,
+                                     "--source", self.source, "--components", extras)
+                    self.assertEqual(result.returncode, 0, result.stderr)
+                    manager = project / module.MANAGER
+                result = command("python3", manager, action, "--project", project,
+                                 "--source", self.source, "--components",
+                                 core if action == "add" else selection)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                lock = json.loads((project / module.LOCK).read_text())
+                self.assertEqual(lock["mode"], "attached")
+                self.assertEqual(set(lock["skills"]), set(selection.split(",")))
+                self.assertEqual(owner.read_text(), "Owner instructions")
+                self.assertEqual(set(project.iterdir()), {owner, project / ".git", project / ".agents"})
+                self.assertEqual({p.name for p in (project / ".agents/skills").iterdir()},
+                                 set(lock["skills"]))
+                for check in (("verify",), ("check", "--source", self.source)):
+                    result = command("python3", project / module.MANAGER, *check, "--project", project)
+                    self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_attach_requires_explicit_skills(self):
         (self.project / "AGENTS.md").write_text("Leave this intact\n")
-        for selection in ("", "bmforge-project", "bmforge-rca,bmforge-rca", "django"):
+        for selection in ("", "bmforge-rca,bmforge-rca", "django"):
             result = self.run_manager("attach", "--components", selection)
             self.assertEqual(result.returncode, 2)
             self.assertFalse((self.project / ".agents").exists())

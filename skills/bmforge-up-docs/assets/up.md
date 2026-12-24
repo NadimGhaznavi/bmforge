@@ -26,8 +26,9 @@ Describe the interaction in prose and keep the editable BMUml JSON alongside it.
 ## Acceptance
 
 Follow a requirement to a check and a changed file back to the requirement.
-Compare each diagram with the named path and its outcome. Render it with
-the application's BMUml package and check keyboard order and guards. Review the effects
+Check diagram IDs, endpoints and guard scope against the named path.
+If the application displays diagrams, check keyboard order and guards
+in its integrated view. Review the effects
 on shared rules at release. A missing check remains visible and unverified.
 A successful rehearsal leaves live deployment unverified.
 
