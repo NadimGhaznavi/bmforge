@@ -167,9 +167,12 @@ It installs no daemons and changes no network settings.
 
 Select [`bmforge-containerization`]({{ site.baseurl }}{% link pages/component-containerization.md %})
 independently for Podman builds and BMConHub publication. It bundles the
-publisher and recipe. Select `bmforge-bmops` independently for [BMOps]({{ site.baseurl }}{% link pages/component-bmops.md %})
-dev provisioning. The example stays inside the pin until the owner chooses
-an application scope. Keep database credentials outside credentials.json.
+publisher and recipe. Application agents request publication through BMOps.
+Only the operator invokes the publisher.
+
+For infrastructure, including HTTPS without a database, follow
+[BMOps]({{ site.baseurl }}{% link pages/component-bmops.md %}).
+BMOps distributes its own skill separately from the BMForge catalogue.
 
 For a producer-only integration, select **`bmforge-security-events`** alone. It pins the [security-event producer]({{ site.baseurl }}{% link pages/component-security-events.md %}) and its small Python template: application code emits a named event, while the trusted request ingress and systemd journal handle address attribution and delivery. It does not select ZMQ, Fail2ban, nftables or a new logging service. The blocking project separately selects Fail2ban and its required ZMQ skill.
 

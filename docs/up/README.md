@@ -1,6 +1,6 @@
 # BMForge project guide
 
-[Violet review](review-0.39.2.md) · [Rose review](review-0.39.1.md) · [Quamash review](review-0.39.0.md) · [Orchid review](review-0.38.1.md) · [Jasmine review](review-0.38.0.md) · [Iris review](review-0.37.3.md) · [Hyacinth review](review-0.37.1.md) · [Edelweiss review](review-0.37.0.md) · [Dahlia review](review-0.36.4.md) · [Camellia review](review-0.36.2.md) · [Begonia review](review-0.36.1.md) · [Amber review](candidate.md) · [Zaffre review](review-0.35.0.md) · [Wisteria review](review-0.33.0.md) · [Plum review](review-0.32.0.md) · [Test guide](testing.md) ·
+[Ide review](review-0.39.3.md) · [Violet review](review-0.39.2.md) · [Rose review](review-0.39.1.md) · [Quamash review](review-0.39.0.md) · [Orchid review](review-0.38.1.md) · [Jasmine review](review-0.38.0.md) · [Iris review](review-0.37.3.md) · [Hyacinth review](review-0.37.1.md) · [Edelweiss review](review-0.37.0.md) · [Dahlia review](review-0.36.4.md) · [Camellia review](review-0.36.2.md) · [Begonia review](review-0.36.1.md) · [Amber review](candidate.md) · [Zaffre review](review-0.35.0.md) · [Wisteria review](review-0.33.0.md) · [Plum review](review-0.32.0.md) · [Test guide](testing.md) ·
 [Next-step proposals](next-steps.md) · [Decision record](../../DECISIONS.md)
 
 Follow a goal to the design, implementation and tests that realize it.
@@ -12,7 +12,7 @@ to discuss what a decision means across the affected views.
 | Start here | Decision | Evidence |
 | --- | --- | --- |
 | [UC-001 · Browse use cases](../../pages/bmforge-browser.md) | Can the Human inspect the selected case without changing the project? | [Desktop draft](../../model/bmforge.sql) and [BMUml verification](review-0.37.0.md#ownership-and-evidence) |
-| [SK-01 · Change a skill](SK-01.md) | Which requirements and packages does the change affect? | [Impact and test review](candidate.md#package-impact) |
+| [SK-01 · Change a skill](SK-01.md) | Which requirements and packages does the change affect? | [Contracts and their clients](SK-01.md#which-skills-rely-on-this-rule) · [Package review](candidate.md#package-impact) |
 | [SK-02 · Check a user installation](SK-02.md) | Does an installed entry point match the requested release? | [Earlier release comparisons](review-2026-12-20.md#installation-evidence) |
 | [SK-03 · Adopt a skill in a project](SK-03.md) | Which files may change and what stays with the owner? | [Offline adoption](review-0.36.1.md) |
 | [SK-04 · Check completed work](SK-04.md) | Has the whole release candidate been reviewed and verified? | [Release decision](review-0.36.2.md) |
