@@ -167,7 +167,8 @@ It installs no daemons and changes no network settings.
 
 Select [`bmforge-containerization`]({{ site.baseurl }}{% link pages/component-containerization.md %})
 independently for Podman builds and BMConHub publication. It bundles the
-publisher and recipe.
+publisher and recipe. Application agents request publication through BMOps.
+Only the operator invokes the publisher.
 
 For infrastructure, including HTTPS without a database, follow
 [BMOps]({{ site.baseurl }}{% link pages/component-bmops.md %}).

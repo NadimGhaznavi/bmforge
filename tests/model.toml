@@ -2,7 +2,7 @@
 # Run scripts/test without a selector for the whole project.
 [plans]
 iteration = [
-  "TC-BMOPS-01", "TC-BMOPS-02",
+  "TC-BMOPS-01", "TC-BMOPS-02", "TC-BMOPS-03", "TC-CON-01", "TC-CON-02",
   "TC-DL-01", "TC-DL-02",
   "TC-SK-05-01", "TC-SK-05-02", "TC-SK-05-03", "TC-SK-03-21", "TC-SK-03-22",
   "TC-UP-01-01", "TC-UP-01-02", "TC-UP-01-03",
@@ -571,6 +571,19 @@ checks = [
   "test_skill_bootstrap.SkillBootstrapTests.test_native_project_refers_it_services_to_bmops",
   "test_skill_bootstrap.SkillBootstrapTests.test_bmops_https_without_application_database",
 ]
+
+[cases.TC-BMOPS-03]
+goal = "SK-01"
+level = "integration"
+given = "An application agent has an approved Git tag and an offline container project."
+expect = "All publication instructions lead to BMOps. The agent can distinguish a verified image from a pending or failed request and from a deployed workload."
+via = ["publication-request"]
+target = "bmops-project"
+obligations = ["BMOPS-PUBLISH"]
+
+[procedures.publication-request]
+steps = "Generate a disposable project, disconnect the source and compare its entry points, pinned guidance, runbook and editable scenario. Check the operator boundary and the missing-service path."
+checks = ["test_skill_bootstrap.SkillBootstrapTests.test_managed_publication_guidance_offline"]
 
 [cases.TC-CRED-01]
 goal = "bmforge.credentials"
@@ -1442,7 +1455,7 @@ checks = [
 goal = "SK-03"
 level = "system"
 given = "A new or existing project needs editable scenarios and later revises a local decision."
-expect = "New projects receive scenarios. Attached projects create them only on request. Neither repeat generation nor an update overwrites owner edits."
+expect = "The Project skill directs agents to the Unified Process and project scenarios before architecture. New projects receive scenarios. Attached projects create them only on request. Owner edits survive regeneration and updates."
 via = ["adopt-up"]
 
 [procedures.adopt-up]

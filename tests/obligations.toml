@@ -114,3 +114,9 @@ source = "pages/engineering-contract.md#enterprise-it-services"
 scenarios = ["SK-01", "SK-03"]
 expect = "An agent planning HTTPS without a database can identify BMOps as the IT service owner offline and knows to stop if the service or its authoritative instructions are unavailable. BMForge supplies no competing skill or service procedure."
 requires = ["bmops-project"]
+
+[obligations.BMOPS-PUBLISH]
+source = "bmforge.containerization 0.9.0 · pages/component-containerization.md#request-publication"
+scenarios = ["SK-01", "SK-03", "UC-CONTAINERIZATION"]
+expect = "Application agents request publication through BMOps, stop on missing authority and wait for verification of the expected image. Only the operator runs the publisher. Rollout requires separate authorization."
+requires = ["bmops-project"]

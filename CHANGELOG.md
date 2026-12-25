@@ -11,12 +11,18 @@ permalink: /CHANGELOG/
 
 ### Summary
 
-Application agents now go directly to BMOps for IT services, including
-HTTPS without a database. BMOps can evolve its guidance independently
-of BMForge releases.
+The Project skill directs agents to use the Unified Process from the
+first discussion through release. Agents go directly to BMOps for IT
+services and managed image publication so operators can approve the
+release and verify both registry copies before rollout.
 
 ### Changed
 
+- Updated Containerization 0.9.0 and generated guidance to route publication
+  through BMOps. Added an offline regression check for direct publication
+  instructions and reviewed the publisher receipt against BMOps v0.3.0.
+- Put the actor's goal and scenario before architecture in the Project
+  skill and starter. Check that guidance in a generated project.
 - Retired the duplicate `bmforge-bmops` package, provisioning instructions
   and examples. Linked the BMOps handoff from setup and project guidance.
 - Kept integrity checks available for retired pins. Source comparisons

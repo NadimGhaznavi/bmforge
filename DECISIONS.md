@@ -9,6 +9,17 @@ permalink: /decisions/
 
 # BMForge decision record
 
+## 2026-12-25 — Request image publication through BMOps
+
+The architect approved directing application agents to BMOps for image
+publication. A direct invocation on Sally can produce a valid BMConHub
+receipt while bypassing approval, replication and inventory.
+[BMOps v0.3.0](https://github.com/NadimGhaznavi/bmops/blob/v0.3.0/docs/up/UC-033.md)
+owns those operations and their recovery. Keep the standard publisher
+and its receipt format. The [container contract](pages/component-containerization.md#request-publication)
+requires a verified image before a separately authorized rollout.
+[SK-01](docs/up/SK-01.md#container-publication) covers the offline handoff.
+
 ## 2026-12-24 — Direct application agents to BMOps
 
 The architect made BMOps the enterprise IT department. BMForge directs

@@ -76,7 +76,7 @@ This installs the seven native baseline skills. For containers use
 `--components bmforge-containerization`. For both distributions use
 `--components bmforge-installation,bmforge-containerization`. Each receives
 the shared non-database credential helper. Configure the GitHub owner in `container.json`
-and supply the image build inputs before using the container scripts.
+and supply the image build inputs. Request publication through BMOps after approval.
 The release script checks the selected distribution.
 
 For infrastructure, follow [BMOps](https://github.com/NadimGhaznavi/bmops)

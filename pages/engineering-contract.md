@@ -83,7 +83,8 @@ Use [Installation]({{ site.baseurl }}{% link pages/component-installation.md %})
 for native install, upgrade and uninstall. Record the last successfully
 installed version and ownership under the native application's `BASE_DIR`.
 Use [Containerization]({{ site.baseurl }}{% link pages/component-containerization.md %})
-for image publication. Preserve databases, grants and volumes on removal.
+for the project publisher. Request image publication through BMOps.
+Preserve databases, grants and volumes on removal.
 The orchestrator owns workload rollout. Both distributions use the
 [credentials contract]({{ site.baseurl }}{% link pages/component-credentials.md %}).
 Ordinary removal retains credentials. Confirmed decommission revokes

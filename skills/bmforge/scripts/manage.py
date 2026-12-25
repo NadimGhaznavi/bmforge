@@ -390,7 +390,7 @@ def root_agents(bundles):
                          "with `bmforge-installation`. Record the last successful version under BASE_DIR.")
     if "bmforge-containerization" in bundles:
         lifecycle.append("Follow `bmforge-containerization`. Configure container.json and the image build. "
-                         "Use scripts/publish-container.sh for images. Roll out workloads separately.")
+                         "Request image publication through BMOps. Obtain separate approval for rollout.")
     return """# Project engineering instructions
 
 ## Use the process
