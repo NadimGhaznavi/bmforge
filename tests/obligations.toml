@@ -101,16 +101,16 @@ requires = ["guide"]
 [targets.bmops-project]
 owner = "BMForge"
 kind = "inspection"
-context = "Generated native and K3s project and independent attachment in disposable Git repositories"
+context = "BMForge entry point, generated projects and existing installations in disposable Git repositories"
 
 [obligations.BMOPS-PIN]
-source = "bmforge.bmops 0.2.0 · pages/component-bmops.md#acceptance-checks 1"
+source = "docs/up/SK-03.md#independently-owned-skills"
 scenarios = ["SK-01", "SK-03"]
-expect = "BMOps adoption delivers both example requests offline without enabling an allocated scope or installing administrator tools."
+expect = "BMForge leaves IT skills and requests with their owners. A removed catalogue entry remains verifiable locally and an incomplete comparison is reported without changing the project."
 requires = ["bmops-project"]
 
 [obligations.BMOPS-HTTPS]
-source = "bmforge.bmops 0.2.0 · pages/component-bmops.md#acceptance-checks 2"
-scenarios = ["SK-01", "SK-03", "UC-BMOPS"]
-expect = "A dev HTTPS project can find the TLS-only request offline without database setup, distinguish issuance from endpoint readiness and recognize that v0.1.2 refuses changes to an existing enrollment."
+source = "pages/engineering-contract.md#enterprise-it-services"
+scenarios = ["SK-01", "SK-03"]
+expect = "An agent planning HTTPS without a database can identify BMOps as the IT service owner offline and knows to stop if the service or its authoritative instructions are unavailable. BMForge supplies no competing skill or service procedure."
 requires = ["bmops-project"]

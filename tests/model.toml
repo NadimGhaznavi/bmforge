@@ -541,33 +541,36 @@ checks = [
 ]
 
 [cases.TC-BMOPS-01]
-goal = "bmforge.bmops"
+goal = "SK-03"
 level = "integration"
-given = "A maintainer selects BMOps for a new combined project or attaches it to an existing application."
-expect = "The offline contract and both examples are pinned without adopting sandbox identities, shipping privileged scripts or replacing application inputs."
+given = "An existing project has a service request and an independently supplied skill, or an earlier BMForge lock naming a retired skill."
+expect = "Attachment preserves independent files. Local verification still works for a retired pin. Comparison reports incomplete coverage and checks the other pins without changing the project."
 via = ["bmops-pin"]
 target = "bmops-project"
 obligations = ["BMOPS-PIN"]
 
 [procedures.bmops-pin]
-steps = "Inspect generated files, verify integrity and compare the existing manifest after attachment."
+steps = "Exercise attachment and a locked skill absent from the catalogue in disposable projects. Check the files, manager, lock and comparison results."
 checks = [
-  "test_skill_bootstrap.SkillBootstrapTests.test_bmops_offline_contract_and_distribution_boundary",
-  "test_skill_bootstrap.SkillBootstrapTests.test_bmops_attach_preserves_manifest",
+  "test_skill_bootstrap.SkillBootstrapTests.test_attachment_preserves_independent_it_skill_and_manifest",
+  "test_skill_bootstrap.SkillBootstrapTests.test_check_reports_retired_pin_without_changing_project",
 ]
 
 [cases.TC-BMOPS-02]
-goal = "bmforge.bmops"
+goal = "SK-01"
 level = "integration"
-given = "An owner plans dev HTTPS for a container without a database, then considers adding MariaDB."
-expect = "The catalogue and project point to TLS-only enrollment. The example remains inside the pin. The handoff distinguishes the retained key, operator work and the existing enrollment limit."
+given = "An agent plans HTTPS without a database for a native or container project."
+expect = "The entry point and offline project guidance refer the agent to BMOps and explain when to stop. BMForge supplies no provider package or request."
 via = ["https-request"]
 target = "bmops-project"
 obligations = ["BMOPS-HTTPS"]
 
 [procedures.https-request]
-steps = "Inspect the entry point and generated project, disconnect the source, follow the pinned example and compare it with the released TLS-only shape. Check the scope and handoff without contacting the lab."
-checks = ["test_skill_bootstrap.SkillBootstrapTests.test_bmops_https_without_application_database"]
+steps = "Check the catalogue and generated guidance in disposable projects. Follow the local handoff and verify no BMOps pin or request was created."
+checks = [
+  "test_skill_bootstrap.SkillBootstrapTests.test_native_project_refers_it_services_to_bmops",
+  "test_skill_bootstrap.SkillBootstrapTests.test_bmops_https_without_application_database",
+]
 
 [cases.TC-CRED-01]
 goal = "bmforge.credentials"

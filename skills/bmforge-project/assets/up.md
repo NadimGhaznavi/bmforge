@@ -18,9 +18,8 @@ The architect defines the outcome. The developer identifies the activity, interf
 
 Separate orchestration from data access. Record the change in the project changelog. Keep releases under operator control. Check the native scripts, container scripts or both according to the selected distribution.
 
-For dev deployments, consider BMOps for HTTPS even without a database.
-Link each requested service to its approved scope, operator handoff and
-client check. Preserve infrastructure through removal and reinstall.
+For infrastructure, link the BMOps request and the application check
+that demonstrates the required outcome.
 
 ## Acceptance
 

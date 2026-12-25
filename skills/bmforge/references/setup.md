@@ -24,8 +24,8 @@ that adds an asset, compare the [entry point](maintenance.md#compare-the-user-le
 with the intended revision before initial setup. For a managed project,
 check the project manager against that source. An old manager can omit
 an example and still write a consistent lock. Review differences with
-the owner before adoption. For BMOps 0.2.0 check that the installed
-`assets/bmops-https.json` link resolves as well as the database example.
+the owner before adoption. Leave existing pins intact if a skill has
+left the catalogue. Check who owns it before proposing a change.
 
 Before the first BMForge-derived edit of a managed project in a session,
 run `python3 .agents/bmforge/manage.py check --project .`. It compares local
@@ -79,11 +79,8 @@ the shared non-database credential helper. Configure the GitHub owner in `contai
 and supply the image build inputs before using the container scripts.
 The release script checks the selected distribution.
 
-For native or K3s dev deployments, identify the IT services the application
-needs before choosing skills. Offer `bmforge-bmops` explicitly for HTTPS,
-MariaDB or storage. HTTPS can start without a database. Check the handoff
-for each service. v0.1.2 cannot add resources to an existing enrollment.
-Keep the examples inside the pin until the owner approves a request.
+For infrastructure, follow [BMOps](https://github.com/NadimGhaznavi/bmops)
+separately. Leave service requests and provider skills out of BMForge setup.
 
 For additional selections, append
 `--components` with a comma-separated list. For example, timeline editing

@@ -11,31 +11,21 @@ permalink: /CHANGELOG/
 
 ### Summary
 
-Application owners can plan dev HTTPS without requesting a database.
-The BMOps guidance separates certificate issuance from delivery of a
-working endpoint and explains why adding a database later still needs
-upstream support. Maintainers can trace these decisions across skills.
-
-### Added
-
-- Pinned the BMOps v0.1.2 TLS-only example alongside the MariaDB example.
-  Added a disposable project check for HTTPS discovery and key custody.
-  An editable sequence diagram shows where endpoint delivery can stop
-  after successful issuance.
-- Mapped the skills that rely on provisioning, credential ownership and
-  retention. Recorded how mixed manager versions can leave stale instructions.
+Application agents now go directly to BMOps for IT services, including
+HTTPS without a database. BMOps can evolve its guidance independently
+of BMForge releases.
 
 ### Changed
 
-- Updated the BMOps contract to 0.2.0. Start with the IT services needed
-  by the application, check existing enrollment and verify client access
-  separately. Clarified MariaDB catalog naming and storage availability.
-- Linked dev HTTPS planning from setup, Project, HTTP, Containerization
-  and generated instructions. Aligned the transaction evidence review
-  with DB Server 0.7.0.
-- Refreshed the DevLog and Graphics pins and local manager from v0.39.2.
-  The user-level BMForge entry point on the development workstation also
-  received the v0.39.2 catalogue and manager, including BMOps selection.
+- Retired the duplicate `bmforge-bmops` package, provisioning instructions
+  and examples. Linked the BMOps handoff from setup and project guidance.
+- Kept integrity checks available for retired pins. Source comparisons
+  flag missing catalogue entries and continue with the remaining skills.
+- Mapped shared responsibilities across skills. Aligned the transaction
+  evidence review with DB Server 0.7.0 and tested the IT handoff and
+  preservation of existing files in disposable projects.
+- Refreshed BMForge's DevLog and Graphics pins, project manager and
+  workstation entry point to v0.39.2.
 
 ## [0.39.2] - 2026-12-24 @ 17:42
 

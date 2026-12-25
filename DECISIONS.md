@@ -9,6 +9,20 @@ permalink: /decisions/
 
 # BMForge decision record
 
+## 2026-12-24 — Direct application agents to BMOps
+
+The architect made BMOps the enterprise IT department. BMForge directs
+application agents to [BMOps](pages/component-bmops.md), which operates
+the infrastructure and owns its skill and service catalogue. The
+application team defines the outcome and verifies it.
+
+This supersedes packaging a second `bmforge-bmops` skill. It fell behind
+when [BMOps v0.2.0](https://github.com/NadimGhaznavi/bmops/blob/v0.2.0/docs/up/UC-007.md)
+introduced later database requests. [BMOps #5](https://github.com/NadimGhaznavi/bmops/issues/5)
+owns the rename and independent adoption. Preserve existing pins.
+[RecCity](docs/up/UP-01.md#infrastructure-evidence) illustrates when to
+stop and report a missing service.
+
 ## 2026-12-24 — Request IT services by outcome
 
 The architect wants BMOps to offer IT services that an application can
