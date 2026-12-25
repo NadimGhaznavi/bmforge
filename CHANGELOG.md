@@ -9,6 +9,8 @@ permalink: /CHANGELOG/
 
 ## [Unreleased]
 
+## [0.39.3] - 2026-12-25 @ 08:18
+
 ### Summary
 
 The Project skill directs agents to use the Unified Process from the
