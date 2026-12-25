@@ -136,7 +136,7 @@ class DatabaseBundleTests(unittest.TestCase):
         for component, version, asset in (
             ("db-server", "0.7.0", "DbMgr.py"),
             ("credentials", "0.3.0", "scripts/credentials.py"),
-            ("containerization", "0.8.0", "scripts/container_tool.py"),
+            ("containerization", "0.9.0", "scripts/container_tool.py"),
         ):
             name = "bmforge-" + component
             with self.subTest(skill=name):
@@ -1661,35 +1661,106 @@ class SkillBootstrapTests(unittest.TestCase):
         self.assertFalse((self.project / ".agents").exists())
         self.assertFalse((self.project / "_config.yml").exists())
 
-    def test_bmops_offline_contract_and_distribution_boundary(self):
-        self.bootstrap("bmforge-bmops,bmforge-installation,bmforge-containerization,bmforge-db-server")
-        skill = self.project / ".agents/skills/bmforge-bmops"
-        example = skill / "assets/bmops.json"
-        self.assertEqual(json.loads(example.read_text()), {
-            "application": "bmsandboxnative", "environment": "dev",
-            "database": {"engine": "mariadb", "name": "bmsandboxnative"}})
+    def assert_it_referral(self, skills):
+        source = "https://github.com/NadimGhaznavi/bmops"
+        self.assertIn(source, (self.entry / "SKILL.md").read_text())
+        self.assertNotIn("bmforge-bmops", module.SKILLS)
+        self.source.rename(self.source.with_name("offline"))
+        pins = self.project / ".agents/skills"
+        lock = json.loads((self.project / module.LOCK).read_text())
+        self.assertNotIn("bmforge-bmops", lock["skills"])
+        self.assertFalse((pins / "bmforge-bmops").exists())
+        self.assertFalse((self.project / "docs/up/components/bmops.md").exists())
         self.assertFalse((self.project / "bmops.json").exists())
-        self.assertIn("bmforge-bmops", (self.project / "AGENTS.md").read_text())
-        self.assertIn("0.1.0", (self.project / "docs/up/components/bmops.md").read_text())
-        spec = (skill / "references/specification.md").read_text()
-        for term in ("v0.1.2", "inspect --lab", "temporary scoped identity", "reinstall"):
-            self.assertIn(term, spec)
+        self.assertFalse((pins / "bmforge-db-server").exists())
         for action in ("provision", "deprovision", "verify"):
             self.assertFalse((self.project / f"scripts/{action}-container.sh").exists())
         for path in (self.project / "scripts").glob("*.py"):
             self.assertNotIn("--dba-file", path.read_text())
+        pages = [self.project / "AGENTS.md"] + [pins / name / "SKILL.md" for name in skills]
+        for page in pages:
+            with self.subTest(page=page):
+                link = re.search(r"\[BMOps\]\(([^)]+)#enterprise-it-services\)", page.read_text())
+                self.assertIsNotNone(link, page)
+                guide = (page.parent / link[1]).read_text()
+                section = guide.partition("## Enterprise IT services\n")[2].partition("\n## ")[0]
+                self.assertIn(source, section)
+                self.assertIn("HTTPS without a database", " ".join(section.split()))
+                self.assertIn("stop", section.lower())
+                self.assertNotIn("bmforge-bmops", guide)
         self.assertEqual(self.run_manager("verify").returncode, 0)
-        example.write_text("{}")
-        self.assertEqual(self.run_manager("verify").returncode, 1)
 
-    def test_bmops_attach_preserves_manifest(self):
+    def test_native_project_refers_it_services_to_bmops(self):
+        self.bootstrap("")
+        self.assert_it_referral(["bmforge-project", "bmforge-installation", "bmforge-credentials"])
+
+    def test_bmops_https_without_application_database(self):
+        self.bootstrap("bmforge-containerization,bmforge-http")
+        self.assert_it_referral(["bmforge-project", "bmforge-containerization", "bmforge-http"])
+
+    def test_attachment_preserves_independent_it_skill_and_manifest(self):
         request = self.project / "bmops.json"
         request.write_text("existing application request")
-        result = self.run_manager("attach", "--components", "bmforge-bmops")
+        skills = self.project / ".agents/skills"
+        skill = skills / "bmops/SKILL.md"
+        skill.parent.mkdir(parents=True)
+        skill.write_text("independent IT guidance")
+        result = self.run_manager("attach", "--components", "bmforge-db-server")
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(request.read_text(), "existing application request")
+        self.assertEqual(skill.read_text(), "independent IT guidance")
+        lock = json.loads((self.project / module.LOCK).read_text())
+        self.assertEqual(set(lock["skills"]), {"bmforge-db-server"})
+        self.assertIn("#enterprise-it-services", (skills / "bmforge-db-server/SKILL.md").read_text())
         self.assertFalse((self.project / "docs/up").exists())
         self.assertFalse((self.project / "scripts").exists())
+        self.assertEqual(self.run_manager("verify").returncode, 0)
+
+    def test_check_reports_retired_pin_without_changing_project(self):
+        self.bootstrap("")
+        retired = "bmforge-bmops"
+        pin = self.project / ".agents/skills" / retired
+        files = {"SKILL.md": b"Previously pinned guidance"}
+        module.copy_bundle(pin, files)
+        path = self.project / module.LOCK
+        lock = json.loads(path.read_text())
+        lock["skills"][retired] = dict(spec_version="0.1.0", source_commit=lock["source_commit"],
+                                      sha256=module.fingerprint(files))
+        path.write_text(json.dumps(lock))
+        before = path.read_bytes()
+        self.assertEqual(self.run_manager("verify").returncode, 0)
+        result = self.run_manager("check")
+        self.assertEqual(result.returncode, 2, result.stderr)
+        self.assertIn("UPDATE CHECK UNAVAILABLE " + retired, result.stderr)
+        self.assertIn("CURRENT bmforge-project", result.stdout)
+        self.assertEqual(path.read_bytes(), before)
+        self.assertEqual(module.installed_bundle(pin), files)
+        self.assertEqual(self.run_manager("verify").returncode, 0)
+        (pin / "SKILL.md").write_text("changed")
+        self.assertEqual(self.run_manager("verify").returncode, 1)
+
+    def test_managed_publication_guidance_offline(self):
+        self.bootstrap("bmforge-containerization")
+        self.source.rename(self.source.with_name("offline"))
+        pin = self.project / ".agents/skills/bmforge-containerization"
+        for path in (self.project / "AGENTS.md", pin / "SKILL.md",
+                     pin / "references/specification.md", self.project / "docs/container.md",
+                     self.project / "docs/up/components/containerization.md"):
+            with self.subTest(page=path):
+                text = " ".join(path.read_text().split())
+                self.assertIn("publication through BMOps", text)
+                self.assertNotRegex(text, r"(?i)(?:use|run|with) `?(?:\./)?scripts/publish-container\.sh")
+                if path.name != "AGENTS.md":
+                    for term in ("operator", "verified", "digest", "rollout"):
+                        self.assertIn(term, text.lower())
+        contract = (pin / "references/specification.md").read_text()
+        request = contract.partition("## Request publication")[2].partition("\n## ")[0].lower()
+        for term in ("stop", "unavailable", "pending", "failed", "repository", "commit",
+                     "digest", "replication", "separate authorization"):
+            self.assertIn(term, request)
+        self.assertEqual((self.project / "docs/container.md").read_bytes(),
+                         (pin / "assets/docs/container.md").read_bytes())
+        self.assertFalse((self.project / "bmops.json").exists())
         self.assertEqual(self.run_manager("verify").returncode, 0)
 
     def test_container_only_project_needs_no_native_installer(self):
@@ -1732,7 +1803,7 @@ class SkillBootstrapTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         lock = json.loads((self.project / module.LOCK).read_text())
         self.assertEqual(set(lock["skills"]), {"bmforge-containerization"})
-        self.assertEqual(lock["skills"]["bmforge-containerization"]["spec_version"], "0.8.0")
+        self.assertEqual(lock["skills"]["bmforge-containerization"]["spec_version"], "0.9.0")
         self.assertEqual(agents.read_text(), "Keep my workspace rules")
         self.assertFalse((self.project / "scripts").exists())
         folder = self.project / ".agents/skills/bmforge-containerization"
@@ -1811,7 +1882,14 @@ class SkillBootstrapTests(unittest.TestCase):
         instructions = (self.project / "AGENTS.md").read_text()
         self.assertIn("docs/up/README.md", instructions)
         self.assertLess(instructions.index("## Use the process"), instructions.index("manage.py check"))
-        self.assertIn("bmforge-up-docs", (ROOT / "skills/bmforge-project/SKILL.md").read_text())
+        project = self.project / ".agents/skills/bmforge-project"
+        guidance = (project / "SKILL.md").read_text()
+        opening = guidance[:guidance.index("references/usdp/evolution.md#architecture")]
+        self.assertIn("(references/usdp.md)", opening)
+        self.assertIn("bmforge-up-docs", opening)
+        self.assertIn("docs/up/README.md", opening)
+        self.assertEqual((project / "references/usdp.md").read_bytes(),
+                         (skill / "references/usdp.md").read_bytes())
         for path in ("assets/scenario.md", "references/example.md"):
             diagrams = re.findall(r"^```json bmuml\n(.*?)\n```$", (skill / path).read_text(), re.M | re.S)
             view, = map(json.loads, diagrams)

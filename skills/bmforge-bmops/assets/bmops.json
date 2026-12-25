@@ -1,8 +1,0 @@
-{
-  "application": "bmsandboxnative",
-  "environment": "dev",
-  "database": {
-    "engine": "mariadb",
-    "name": "bmsandboxnative"
-  }
-}

@@ -9,6 +9,30 @@ permalink: /CHANGELOG/
 
 ## [Unreleased]
 
+### Summary
+
+The Project skill directs agents to use the Unified Process from the
+first discussion through release. Agents go directly to BMOps for IT
+services and managed image publication so operators can approve the
+release and verify both registry copies before rollout.
+
+### Changed
+
+- Updated Containerization 0.9.0 and generated guidance to route publication
+  through BMOps. Added an offline regression check for direct publication
+  instructions and reviewed the publisher receipt against BMOps v0.3.0.
+- Put the actor's goal and scenario before architecture in the Project
+  skill and starter. Check that guidance in a generated project.
+- Retired the duplicate `bmforge-bmops` package, provisioning instructions
+  and examples. Linked the BMOps handoff from setup and project guidance.
+- Kept integrity checks available for retired pins. Source comparisons
+  flag missing catalogue entries and continue with the remaining skills.
+- Mapped shared responsibilities across skills. Aligned the transaction
+  evidence review with DB Server 0.7.0 and tested the IT handoff and
+  preservation of existing files in disposable projects.
+- Refreshed BMForge's DevLog and Graphics pins, project manager and
+  workstation entry point to v0.39.2.
+
 ## [0.39.2] - 2026-12-24 @ 17:42
 
 ### Summary

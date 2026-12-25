@@ -101,10 +101,22 @@ requires = ["guide"]
 [targets.bmops-project]
 owner = "BMForge"
 kind = "inspection"
-context = "Generated native and K3s project and independent attachment in disposable Git repositories"
+context = "BMForge entry point, generated projects and existing installations in disposable Git repositories"
 
 [obligations.BMOPS-PIN]
-source = "bmforge.bmops 0.1.0 · pages/component-bmops.md#acceptance-checks 1"
+source = "docs/up/SK-03.md#independently-owned-skills"
 scenarios = ["SK-01", "SK-03"]
-expect = "BMOps adoption delivers the dev request offline without enabling an allocated scope or installing administrator tools."
+expect = "BMForge leaves IT skills and requests with their owners. A removed catalogue entry remains verifiable locally and an incomplete comparison is reported without changing the project."
+requires = ["bmops-project"]
+
+[obligations.BMOPS-HTTPS]
+source = "pages/engineering-contract.md#enterprise-it-services"
+scenarios = ["SK-01", "SK-03"]
+expect = "An agent planning HTTPS without a database can identify BMOps as the IT service owner offline and knows to stop if the service or its authoritative instructions are unavailable. BMForge supplies no competing skill or service procedure."
+requires = ["bmops-project"]
+
+[obligations.BMOPS-PUBLISH]
+source = "bmforge.containerization 0.9.0 · pages/component-containerization.md#request-publication"
+scenarios = ["SK-01", "SK-03", "UC-CONTAINERIZATION"]
+expect = "Application agents request publication through BMOps, stop on missing authority and wait for verification of the expected image. Only the operator runs the publisher. Rollout requires separate authorization."
 requires = ["bmops-project"]

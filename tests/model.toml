@@ -2,6 +2,7 @@
 # Run scripts/test without a selector for the whole project.
 [plans]
 iteration = [
+  "TC-BMOPS-01", "TC-BMOPS-02", "TC-BMOPS-03", "TC-CON-01", "TC-CON-02",
   "TC-DL-01", "TC-DL-02",
   "TC-SK-05-01", "TC-SK-05-02", "TC-SK-05-03", "TC-SK-03-21", "TC-SK-03-22",
   "TC-UP-01-01", "TC-UP-01-02", "TC-UP-01-03",
@@ -540,20 +541,49 @@ checks = [
 ]
 
 [cases.TC-BMOPS-01]
-goal = "bmforge.bmops"
+goal = "SK-03"
 level = "integration"
-given = "A maintainer selects BMOps for a new combined project or attaches it to an existing application."
-expect = "The offline contract and example are pinned without adopting sandbox identities, shipping privileged scripts or replacing application inputs."
+given = "An existing project has a service request and an independently supplied skill, or an earlier BMForge lock naming a retired skill."
+expect = "Attachment preserves independent files. Local verification still works for a retired pin. Comparison reports incomplete coverage and checks the other pins without changing the project."
 via = ["bmops-pin"]
 target = "bmops-project"
 obligations = ["BMOPS-PIN"]
 
 [procedures.bmops-pin]
-steps = "Inspect generated files, verify integrity and compare the existing manifest after attachment."
+steps = "Exercise attachment and a locked skill absent from the catalogue in disposable projects. Check the files, manager, lock and comparison results."
 checks = [
-  "test_skill_bootstrap.SkillBootstrapTests.test_bmops_offline_contract_and_distribution_boundary",
-  "test_skill_bootstrap.SkillBootstrapTests.test_bmops_attach_preserves_manifest",
+  "test_skill_bootstrap.SkillBootstrapTests.test_attachment_preserves_independent_it_skill_and_manifest",
+  "test_skill_bootstrap.SkillBootstrapTests.test_check_reports_retired_pin_without_changing_project",
 ]
+
+[cases.TC-BMOPS-02]
+goal = "SK-01"
+level = "integration"
+given = "An agent plans HTTPS without a database for a native or container project."
+expect = "The entry point and offline project guidance refer the agent to BMOps and explain when to stop. BMForge supplies no provider package or request."
+via = ["https-request"]
+target = "bmops-project"
+obligations = ["BMOPS-HTTPS"]
+
+[procedures.https-request]
+steps = "Check the catalogue and generated guidance in disposable projects. Follow the local handoff and verify no BMOps pin or request was created."
+checks = [
+  "test_skill_bootstrap.SkillBootstrapTests.test_native_project_refers_it_services_to_bmops",
+  "test_skill_bootstrap.SkillBootstrapTests.test_bmops_https_without_application_database",
+]
+
+[cases.TC-BMOPS-03]
+goal = "SK-01"
+level = "integration"
+given = "An application agent has an approved Git tag and an offline container project."
+expect = "All publication instructions lead to BMOps. The agent can distinguish a verified image from a pending or failed request and from a deployed workload."
+via = ["publication-request"]
+target = "bmops-project"
+obligations = ["BMOPS-PUBLISH"]
+
+[procedures.publication-request]
+steps = "Generate a disposable project, disconnect the source and compare its entry points, pinned guidance, runbook and editable scenario. Check the operator boundary and the missing-service path."
+checks = ["test_skill_bootstrap.SkillBootstrapTests.test_managed_publication_guidance_offline"]
 
 [cases.TC-CRED-01]
 goal = "bmforge.credentials"
@@ -1425,7 +1455,7 @@ checks = [
 goal = "SK-03"
 level = "system"
 given = "A new or existing project needs editable scenarios and later revises a local decision."
-expect = "New projects receive scenarios. Attached projects create them only on request. Neither repeat generation nor an update overwrites owner edits."
+expect = "The Project skill directs agents to the Unified Process and project scenarios before architecture. New projects receive scenarios. Attached projects create them only on request. Owner edits survive regeneration and updates."
 via = ["adopt-up"]
 
 [procedures.adopt-up]

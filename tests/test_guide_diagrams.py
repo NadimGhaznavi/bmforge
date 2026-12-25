@@ -56,7 +56,7 @@ class GuideDiagramTests(unittest.TestCase):
             'docs/up/SK-01.md': ['sequence'] * 2,
             'docs/up/SK-02.md': ['sequence'] * 2,
             'docs/up/SK-05.md': ['sequence'],
-            'docs/up/UP-01.md': ['sequence'] * 2,
+            'docs/up/UP-01.md': ['sequence'] * 3,
             'docs/up/testing.md': ['sequence'] * 3,
         }
         for name, expected in examples.items():

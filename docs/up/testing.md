@@ -29,7 +29,9 @@ cases before repeating full discovery.
 
 | Question | Command |
 | --- | --- |
-| Does BMOps stay inside the pin until the owner adopts a request? | `scripts/test --coverage BMOPS-PIN` |
+| Are existing IT skills, requests and retired pins preserved? | `scripts/test --coverage BMOPS-PIN` |
+| Can an agent find BMOps for HTTPS without a database? | `scripts/test --coverage BMOPS-HTTPS` |
+| Does the application agent request image publication through BMOps? | `scripts/test --coverage BMOPS-PUBLISH` |
 | What establishes model transaction completion? | `scripts/test --case TC-UC-001-08 --list` |
 | Who can supply each required observation? | `scripts/test --coverage --list` |
 | Does each skill tell the agent when to pause for an upstream fix? | `scripts/test --coverage UPSTREAM-OWNER` |

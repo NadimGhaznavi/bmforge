@@ -45,6 +45,11 @@ pushes, releases, deployment and upgrades. In DevLog projects an explicit
 
 ## Select by need
 
+For infrastructure, including HTTPS without a database, follow the
+application's approved [BMOps](https://github.com/NadimGhaznavi/bmops)
+skill. BMOps owns and distributes it. If the skill or service is missing,
+stop and report the gap.
+
 Explain relevant choices and their effects. Ask about unresolved selections.
 Never select everything by default or add an implicit prerequisite.
 
@@ -63,7 +68,7 @@ the dependency in the adoption plan and obtain approval before editing it.
 
 | Skill | Responsibility |
 | --- | --- |
-| `bmforge-project` | Architecture, engineering contract and changelog |
+| `bmforge-project` | Unified Process, architecture, engineering contract and changelog |
 | `bmforge-constants` | Domain identifiers |
 | `bmforge-localization` | Runtime message keys and translations |
 | `bmforge-installation` | Native install, upgrade, uninstall and decommission |
@@ -83,8 +88,7 @@ the dependency in the adoption plan and obtain approval before editing it.
 | `bmforge-git` | Application Git commits and managed-file publishing | |
 | `bmforge-dl` | Agent tracks tasks with `dl start` and `dl close "$description"` and wraps commits, merges and releases through DevLog | |
 | `bmforge-github-pages` | Static documentation with bmtheme | |
-| `bmforge-containerization` | Release image publication to BMConHub | |
-| `bmforge-bmops` | BMOps v0.1.2 dev infrastructure requests, delivery, migration and reuse | |
+| `bmforge-containerization` | Prepare release images for managed publication through BMOps | |
 | `bmforge-bmcyber` | Inactive application registration for HTTPS routes or journal protection | |
 | `bmforge-haproxy` | Gateway TLS and routing policy | |
 | `bmforge-keepalived` | Floating IP ownership and failover | |

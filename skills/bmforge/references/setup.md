@@ -19,6 +19,14 @@ for tracking tests. Return to the owning checkout for live commands.
 
 ## Project checks
 
+The manager you run decides which assets reach the pin. For a release
+that adds an asset, compare the [entry point](maintenance.md#compare-the-user-level-entry-point)
+with the intended revision before initial setup. For a managed project,
+check the project manager against that source. An old manager can omit
+an example and still write a consistent lock. Review differences with
+the owner before adoption. Leave existing pins intact if a skill has
+left the catalogue. Check who owns it before proposing a change.
+
 Before the first BMForge-derived edit of a managed project in a session,
 run `python3 .agents/bmforge/manage.py check --project .`. It compares local
 files with the lock and looks for changes against a clean local BMForge
@@ -67,9 +75,12 @@ python3 ~/.agents/skills/bmforge/scripts/manage.py init --project . --name AcmeA
 This installs the seven native baseline skills. For containers use
 `--components bmforge-containerization`. For both distributions use
 `--components bmforge-installation,bmforge-containerization`. Each receives
-the shared non-database credential helper. Select `bmforge-bmops` explicitly for native or K3s dev infrastructure. Adapt its example only after agreeing the scope. Configure the GitHub owner in `container.json`
-and supply the image build inputs before using the container scripts.
+the shared non-database credential helper. Configure the GitHub owner in `container.json`
+and supply the image build inputs. Request publication through BMOps after approval.
 The release script checks the selected distribution.
+
+For infrastructure, follow [BMOps](https://github.com/NadimGhaznavi/bmops)
+separately. Leave service requests and provider skills out of BMForge setup.
 
 For additional selections, append
 `--components` with a comma-separated list. For example, timeline editing
