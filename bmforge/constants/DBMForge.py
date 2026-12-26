@@ -4,11 +4,11 @@ from typing import Final
 
 
 class DBMForge:
-    VERSION: Final[str] = "0.39.3"
+    VERSION: Final[str] = "0.39.4"
     CMDB_TYPE: Final[str] = "Application"
     CMDB_SUBTYPE: Final[str] = "Engineering Library"
     CMDB_SUPPLIER: Final[str] = "Nadim-Daniel"
-    CMDB_CODENAME: Final[str] = "Ide"
+    CMDB_CODENAME: Final[str] = "Alder"
     CMDB_COMPONENTS = ()
     CMDB_DATABASES = (("BMForge model", "bmforge"),)
     CMDB_NETWORK: Final[tuple[tuple[str, str, int], ...]] = ()

@@ -9,6 +9,8 @@ permalink: /CHANGELOG/
 
 ## [Unreleased]
 
+## [0.39.4] - 2026-12-26 @ 06:21
+
 ### Summary
 
 The DevLog skill explains how to account for active work across tasks
