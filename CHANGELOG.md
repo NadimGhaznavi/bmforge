@@ -22,6 +22,7 @@ met its goal.
   navigation still works after a refusal. Added an independent reading
   trial and offline checks for the examples, iteration assessment and
   release review in [#47](https://github.com/NadimGhaznavi/bmforge/issues/47).
+  Recorded the package and test environment review in SK-05.
 
 ## [0.39.4] - 2026-12-26 @ 06:21
 
