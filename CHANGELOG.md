@@ -9,6 +9,19 @@ permalink: /CHANGELOG/
 
 ## [Unreleased]
 
+## [0.39.4] - 2026-12-26 @ 06:21
+
+### Summary
+
+The DevLog skill explains how to account for active work across tasks
+and why concurrent sessions can make time estimates less precise.
+
+### Changed
+
+- Clarified when to start tracking, how to minimize gaps between tasks
+  and why agents should follow the same procedure during concurrent sessions.
+  Recorded the offline checks and release rehearsal in SK-01.
+
 ## [0.39.3] - 2026-12-25 @ 08:18
 
 ### Summary
