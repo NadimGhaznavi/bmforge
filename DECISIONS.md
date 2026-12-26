@@ -9,6 +9,22 @@ permalink: /decisions/
 
 # BMForge decision record
 
+## 2026-12-26 — Choose the first check by risk
+
+In [BMUml's Holding scenario](https://github.com/NadimGhaznavi/bmuml/blob/990eb4d87c0b89155210f90c9ac0e9a53275ef3c415311a6d31932152da8a49f/docs/up/UC-002.md#uc-002a--follow-an-association-class)
+the path and box represent one element. Its single keyboard choice was a
+product decision. Keeping the box on one side was a test assumption that
+a narrow rendering exposed. The team identified the risk in design and
+first exercised it during implementation.
+
+For [#47](https://github.com/NadimGhaznavi/bmforge/issues/47), put the
+[iteration guidance](pages/component-up-docs.md#how-to-run-an-iteration)
+in the UP pin. Choose a small early check that could change the design.
+Keep separate workflow commits optional and use the existing evidence
+to assess issue acceptance. The release checkpoint remains independent.
+[SK-05](docs/up/SK-05.md#iteration-trial) tests whether an agent can use
+these decisions offline.
+
 ## 2026-12-25 — Request image publication through BMOps
 
 The architect approved directing application agents to BMOps for image

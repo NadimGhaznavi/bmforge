@@ -9,6 +9,20 @@ permalink: /CHANGELOG/
 
 ## [Unreleased]
 
+### Summary
+
+Architects and agents can use the offline UP skill to decide which
+assumption to check first, how much to model and whether an iteration
+met its goal.
+
+### Changed
+
+- Updated UP documentation to 0.10.0. The examples trace a rejected edit
+  back to the editor, check label clearance and show how to verify that
+  navigation still works after a refusal. Added an independent reading
+  trial and offline checks for the examples, iteration assessment and
+  release review in [#47](https://github.com/NadimGhaznavi/bmforge/issues/47).
+
 ## [0.39.4] - 2026-12-26 @ 06:21
 
 ### Summary

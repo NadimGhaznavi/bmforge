@@ -518,6 +518,35 @@ class SkillBootstrapTests(unittest.TestCase):
         self.assertEqual(changed.returncode, 1)
         self.assertIn("LOCALLY MODIFIED bmforge-db-server", changed.stdout)
 
+    def test_iteration_links_in_standalone_up_pin(self):
+        result = self.run_manager("attach", "--components", "bmforge-up-docs")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.source.rename(self.source.with_name("offline"))
+        pins = self.project / ".agents/skills"
+        self.assertEqual([p.name for p in pins.iterdir()], ["bmforge-up-docs"])
+        self.assertFalse((self.project / "docs").exists())
+        skill = pins / "bmforge-up-docs"
+
+        def follow(source, link):
+            self.assertIn(f"]({link})", source)
+            path, anchor = link.split("#")
+            page = (skill / (path or "references/example.md")).read_text()
+            heading = r"^#{2,3} " + anchor.replace("-", " ") + "$"
+            match = re.search(heading, page, re.M | re.I)
+            self.assertIsNotNone(match, link)
+            return re.split(r"^#{2,3} ", page[match.end():], maxsplit=1, flags=re.M)[0]
+
+        entry = (skill / "SKILL.md").read_text()
+        follow(entry, "references/specification.md#how-to-run-an-iteration")
+        follow(entry, "references/specification.md#assess-the-iteration")
+        follow(entry, "references/specification.md#release-review")
+        follow(entry, "references/example.md#a-validation-fix")
+        scenario = follow(entry, "references/example.md#a-notation-feature")
+        evidence = follow(scenario, "#renderer-evidence")
+        self.assertEqual(follow(evidence, "#a-notation-feature"), scenario)
+        assessment = follow(evidence, "#iteration-assessment")
+        self.assertEqual(follow(assessment, "#renderer-evidence"), evidence)
+
     def test_testing_attaches_independently_and_runs_offline(self):
         for path in ("AGENTS.md", "scripts/new-release.sh", "scripts/test", "tests/test_existing.py"):
             file = self.project / path
