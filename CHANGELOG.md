@@ -9,6 +9,8 @@ permalink: /CHANGELOG/
 
 ## [Unreleased]
 
+## [0.39.5] - 2026-12-26 @ 12:08
+
 ### Summary
 
 Architects and agents can use the offline UP skill to decide which
