@@ -4,7 +4,7 @@
 iteration = [
   "TC-BMOPS-01", "TC-BMOPS-02", "TC-BMOPS-03", "TC-CON-01", "TC-CON-02",
   "TC-DL-01", "TC-DL-02",
-  "TC-SK-05-01", "TC-SK-05-02", "TC-SK-05-03", "TC-SK-03-21", "TC-SK-03-22",
+  "TC-SK-05-01", "TC-SK-05-02", "TC-SK-05-03", "TC-SK-05-04", "TC-SK-03-21", "TC-SK-03-22",
   "TC-UP-01-01", "TC-UP-01-02", "TC-UP-01-03",
   "TC-UC-001-08", "TC-DB-04", "TC-DB-05", "TC-DB-06", "TC-ZMQ-01",
   "TC-DB-03", "TC-INS-01", "TC-INS-02",
@@ -218,6 +218,19 @@ via = ["check-guides"]
 [procedures.check-guides]
 steps = "Parse the marked JSON in the packaged guides and project pages. Check types, references, guards and loop scope."
 checks = ["test_guide_diagrams.GuideDiagramTests.test_guide_diagram_definitions"]
+
+[cases.TC-SK-05-04]
+goal = "SK-05"
+level = "system"
+given = "An established project attaches only UP documentation and loses access to the source."
+expect = "The skill links directly to iteration planning, assessment, release review and both examples. The notation decision and evidence link to each other and the assessment cites that evidence. No project pages are needed."
+via = ["iteration-links"]
+target = "single-skill"
+obligations = ["UP-ITERATION"]
+
+[procedures.iteration-links]
+steps = "Disconnect the source, follow the Markdown links in the installed pin and check each destination heading. Evaluate a reader's reasoning separately in SK-05."
+checks = ["test_skill_bootstrap.SkillBootstrapTests.test_iteration_links_in_standalone_up_pin"]
 
 [cases.TC-SK-01-01]
 goal = "SK-01"

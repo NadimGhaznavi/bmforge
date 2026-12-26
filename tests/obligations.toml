@@ -54,7 +54,7 @@ context = "USDP links in the entry point and every project skill"
 [targets.single-skill]
 owner = "BMForge"
 kind = "real"
-context = "Isolated application with one optional skill and no source checkout"
+context = "Isolated application with one selected skill and no source checkout"
 
 [obligations.DB-COMMIT]
 source = "bmforge.db-server 0.7.0 · pages/component-db-server.md#required-contract and acceptance 3"
@@ -87,10 +87,16 @@ expect = "Identify each missing observation independently of passing checks, inc
 requires = ["command", "pin"]
 
 [obligations.USDP-LOCAL]
-source = "bmforge.up-docs 0.9.0 · pages/component-up-docs.md#usdp-for-agents"
+source = "bmforge.up-docs 0.10.0 · pages/component-up-docs.md#usdp-for-agents"
 scenarios = ["SK-01", "SK-03", "SK-05"]
 expect = "An agent can reach the system boundary guidance offline from its skill, without another skill, a site or the original books."
 requires = ["guide", "single-skill"]
+
+[obligations.UP-ITERATION]
+source = "bmforge.up-docs 0.10.0 · pages/component-up-docs.md#how-to-run-an-iteration"
+scenarios = ["SK-01", "SK-05"]
+expect = "From the UP pin alone a reader can reach iteration planning, assessment, release review and both examples, and follow the notation scenario to its test record and back."
+requires = ["single-skill"]
 
 [obligations.UPSTREAM-OWNER]
 source = "pages/engineering-contract.md#check-upstream-ownership"
