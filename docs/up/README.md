@@ -26,6 +26,24 @@ uses the [UP skill](../../skills/bmforge-up-docs/SKILL.md) and its
 source files to review its own changes. It distributes only the reusable
 instructions and assets.
 
+## Browse the project model
+
+From the root of a clean BMForge checkout, use a documentation virtual
+environment with the [build requirement](../../skills/bmforge-up-docs/assets/requirements-model.txt)
+installed. Run the following commands and open the printed file in a browser.
+
+```sh
+output=$(mktemp -d)
+scripts/build-model --revision "$(git rev-parse HEAD)" --logo pages/images/bmforge.png --output "$output" &&
+  printf '%s\n' "$output/index.html"
+```
+
+Start with **Compare an installed entry point**. Select **Checkout manager**
+and follow it to the refusal in [SK-02](SK-02.md#design). The two paths
+share a manager. Only one can report the differences. Check the source
+range below each diagram. See [SK-05](SK-05.md#browse-the-project-model)
+for the selection and checks. The SQL model for UC-001 remains separate.
+
 ## Review in either direction
 
 Choose a goal above or search here for a changed path or symbol. For example,

@@ -4,7 +4,7 @@
 iteration = [
   "TC-BMOPS-01", "TC-BMOPS-02", "TC-BMOPS-03", "TC-CON-01", "TC-CON-02",
   "TC-DL-01", "TC-DL-02",
-  "TC-SK-05-01", "TC-SK-05-02", "TC-SK-05-03", "TC-SK-05-04", "TC-SK-03-21", "TC-SK-03-22",
+  "TC-SK-05-01", "TC-SK-05-02", "TC-SK-05-03", "TC-SK-05-04", "TC-SK-05-05", "TC-SK-05-06", "TC-SK-03-21", "TC-SK-03-22",
   "TC-UP-01-01", "TC-UP-01-02", "TC-UP-01-03",
   "TC-UC-001-08", "TC-DB-04", "TC-DB-05", "TC-DB-06", "TC-ZMQ-01",
   "TC-DB-03", "TC-INS-01", "TC-INS-02",
@@ -232,6 +232,32 @@ obligations = ["UP-ITERATION"]
 steps = "Disconnect the source, follow the Markdown links in the installed pin and check each destination heading. Evaluate a reader's reasoning separately in SK-05."
 checks = ["test_skill_bootstrap.SkillBootstrapTests.test_iteration_links_in_standalone_up_pin"]
 
+[cases.TC-SK-05-05]
+goal = "SK-05"
+level = "integration"
+given = "An existing project attaches only UP Docs and disconnects from BMForge."
+expect = "The pin has the page used by BMForge, exact build requirement and offline instructions. No site, renderer, app dependency or editable page is installed."
+via = ["model-pin"]
+target = "single-skill"
+obligations = ["UP-BROWSER"]
+
+[procedures.model-pin]
+steps = "Inspect the attached project and compare the delivered page and requirements to the agreed inputs."
+checks = ["test_skill_bootstrap.SkillBootstrapTests.test_model_browser_assets_in_standalone_up_pin"]
+
+[cases.TC-SK-05-06]
+goal = "SK-05"
+level = "integration"
+given = "Build the reviewed BMForge files beside unselected material in both modes. Corrupt a selected view and rebuild."
+expect = "Only the approved diagrams and assets reach the browser. Both SK-02 views identify the same manager and different source ranges. The invalid build fails without replacing good output."
+via = ["model-build"]
+target = "project-model"
+obligations = ["UP-BROWSER"]
+
+[procedures.model-build]
+steps = "Compare the generated data to the original fences, resolve local links, check commit URLs, page assets and the workflow gate. Exercise actual navigation separately in the browser."
+checks = ["test_guide_diagrams.GuideDiagramTests.test_project_model_build"]
+
 [cases.TC-SK-01-01]
 goal = "SK-01"
 level = "integration"
@@ -278,7 +304,7 @@ expect = "The navigation resolves locally and the guidance identifies the govern
 via = ["reference-links"]
 
 [procedures.reference-links]
-steps = "Check bmtheme selection and both homepages for localized setup and catalogue links, the desktop guide, screenshot and architecture without a second branded header. Resolve their targets and inspect the local reference files and agent instructions."
+steps = "Check bmtheme selection and both homepages for localized setup and catalogue links, the desktop guide, interactive model in place of its screenshot and architecture without a second branded header. Resolve their targets and inspect the local reference files and agent instructions."
 checks = [
   "test_component_blueprints.ComponentBlueprintTests.test_homepage_jekyll_links_resolve_locally",
   "test_component_blueprints.ComponentBlueprintTests.test_contract_docs_and_agent_instructions_exist",

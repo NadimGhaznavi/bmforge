@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# Keep local and Pages builds on the same reviewed BMForge sources.
+exec python -m bmuml.pages --project BMForge "$@" \
+  docs/up/SK-02.md docs/up/SK-01.md docs/up/SK-05.md \
+  docs/up/UP-01.md docs/up/testing.md
