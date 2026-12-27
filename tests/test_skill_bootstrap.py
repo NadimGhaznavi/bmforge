@@ -547,6 +547,17 @@ class SkillBootstrapTests(unittest.TestCase):
         assessment = follow(evidence, "#iteration-assessment")
         self.assertEqual(follow(assessment, "#renderer-evidence"), evidence)
 
+        handoff = follow(entry, "references/example.md#a-later-observation")
+        acceptance = follow(handoff, "#acceptance-and-gap")
+        update = follow(handoff, "#issue-update")
+        observation = follow(acceptance, "#writer-check")
+        self.assertEqual(follow(update, "#writer-check"), observation)
+        # All four excerpts must be readable inside this one example offline.
+        for excerpt in (handoff, acceptance, update, observation):
+            for link in re.findall(r"\]\(([^)]+)\)", excerpt):
+                self.assertTrue(link.startswith("#"), link)
+                follow(excerpt, link)
+
     def test_testing_attaches_independently_and_runs_offline(self):
         for path in ("AGENTS.md", "scripts/new-release.sh", "scripts/test", "tests/test_existing.py"):
             file = self.project / path
