@@ -6,6 +6,8 @@ language_name: English
 translation_key: bmforge-browser
 ---
 
+For editable UP scenarios, [explore the project model]({{ '/pages/project-model/' | relative_url }}) in your web browser.
+
 BMForge owns the [draft use cases](https://github.com/NadimGhaznavi/bmforge/blob/main/model/bmforge.sql).
 BMUml 1.3.0 and later provide the read-only PySide6 browser. Follow
 [BMUml UC-003](https://github.com/NadimGhaznavi/bmuml/blob/v1.3.0/docs/up/UC-003.md) for the executable, connection

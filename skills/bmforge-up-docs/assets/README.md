@@ -13,6 +13,9 @@ before creating a use case. Add one link per goal here, with the actor, expected
 state. Group minor variations under the same goal. Keep open decisions
 beside the affected scenario.
 
+[Browse the project model](../../.agents/skills/bmforge-up-docs/references/specification.md#browse-the-project-model)
+locally from reviewed views. Link the project browser here when available.
+
 ## Shared capabilities
 
 [Component scenarios](components/) describe the selected capabilities.

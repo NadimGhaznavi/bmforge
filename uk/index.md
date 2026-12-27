@@ -12,16 +12,19 @@ translation_key: bmforge-home
 
 [Налаштувати Codex]({{ site.baseurl }}{% link uk/pages/codex-skills.md %}){: .btn}
 [Каталог компонентів]({{ site.baseurl }}{% link uk/pages/technical-reference.md %}){: .btn}
-[Переглядач (EN)]({{ site.baseurl }}{% link pages/bmforge-browser.md %}){: .btn}
+[Модель проєкту (EN)]({{ '/pages/project-model/' | relative_url }}){: .btn}
 
 [![Архітектор керує роботою Codex. Навички визначають правила розробки. Код і тести належать проєкту, а застосунок працює самостійно.]({{ '/pages/images/project-skills.uk.svg' | relative_url }}){: width="1536"}]({{ '/pages/images/project-skills.uk.svg' | relative_url }})
 
 [Unified Process (EN)]({{ site.baseurl }}{% link pages/component-up-docs.md %}) · [Тестування (EN)]({{ site.baseurl }}{% link pages/component-testing.md %}) · [Інженерний контракт (EN)]({{ site.baseurl }}{% link pages/engineering-contract.md %})
 
-## Настільний переглядач
+## Як BMForge перевіряє навички
 
-Переглядайте варіанти використання проєкту BMForge у BMUml у [режимі лише для читання (EN)]({{ site.baseurl }}{% link pages/bmforge-browser.md %}).
+У [моделі проєкту (EN)]({{ '/pages/project-model/' | relative_url }}) виберіть **Checkout manager**.
+Перейдіть до **Reject an incomplete inventory**, щоб з’ясувати, чому оператор
+отримує пояснення замість переліку відмінностей. Посилання на джерело
+відкриє сценарій у відповідній версії.
 
-[![У BMForge вибрано UC-001. Діаграма показує, хто переглядає варіанти використання. Нижче наведено мету, чотири кроки й результат. Модель залишається без змін.]({{ '/pages/images/bmforge-uc-001.png' | relative_url }})]({{ '/pages/images/bmforge-uc-001.png' | relative_url }})
+[Настільний переглядач BMUml (EN)]({{ '/pages/bmforge-browser/' | relative_url }}) показує окрему чернетку UC-001 у базі даних SQL.
 
 [Що нового (EN)]({{ site.baseurl }}{% link CHANGELOG.md %}) · [GitHub](https://github.com/NadimGhaznavi/bmforge) · [Bear & Moose](https://osoyalce.com)

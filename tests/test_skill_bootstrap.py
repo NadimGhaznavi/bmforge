@@ -518,6 +518,26 @@ class SkillBootstrapTests(unittest.TestCase):
         self.assertEqual(changed.returncode, 1)
         self.assertIn("LOCALLY MODIFIED bmforge-db-server", changed.stdout)
 
+    def test_model_browser_assets_in_standalone_up_pin(self):
+        result = self.run_manager("attach", "--components", "bmforge-up-docs")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.source.rename(self.source.with_name("offline"))
+        skill = self.project / ".agents/skills/bmforge-up-docs"
+        self.assertEqual((skill / "assets/project-model.md").read_bytes(),
+                         (ROOT / "pages/project-model.md").read_bytes())
+        self.assertEqual((skill / "assets/requirements-model.txt").read_text().strip(),
+                         "bmuml==1.6.0")
+        self.assertFalse(list(skill.rglob("*.js")))
+        for name in ("pages", ".github", "docs", "requirements.txt", "_config.yml"):
+            self.assertFalse((self.project / name).exists(), name)
+        self.assertEqual([skill], list(skill.parent.iterdir()))
+        build = (skill / "references/specification.md").read_text()
+        self.assertIn("bmuml==1.6.0", build)
+        self.assertIn("python -m bmuml.pages --project", build)
+        self.assertIn("python -m bmuml.pages --site", build)
+        for entry in ("SKILL.md", "assets/up.md", "assets/README.md"):
+            self.assertIn("specification.md#browse-the-project-model", (skill / entry).read_text())
+
     def test_iteration_links_in_standalone_up_pin(self):
         result = self.run_manager("attach", "--components", "bmforge-up-docs")
         self.assertEqual(result.returncode, 0, result.stderr)
@@ -1628,7 +1648,7 @@ class SkillBootstrapTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         lock = json.loads((self.project / module.LOCK).read_text())
         self.assertEqual(set(lock["skills"]), {"bmforge-github-pages"})
-        self.assertEqual(lock["skills"]["bmforge-github-pages"]["spec_version"], "0.2.0")
+        self.assertEqual(lock["skills"]["bmforge-github-pages"]["spec_version"], "0.3.0")
         installed = self.project / ".agents/skills/bmforge-github-pages"
         for asset, original in module.GITHUB_PAGES_ASSETS.items():
             self.assertEqual((installed / "assets" / asset).read_bytes(),
@@ -1651,7 +1671,7 @@ class SkillBootstrapTests(unittest.TestCase):
         config = (pin / "assets/_config.yml").read_text()
         home = (pin / "assets/index.md").read_text()
         guide = (pin / "assets/page.md").read_text()
-        self.assertIn("# BMFORGE_COMPONENT: bmforge.github-pages; spec_version: 0.2.0", config)
+        self.assertIn("# BMFORGE_COMPONENT: bmforge.github-pages; spec_version: 0.3.0", config)
         settings = {line.strip() for line in config.splitlines()}
         for setting in ('remote_theme: "NadimGhaznavi/bmtheme"', 'layout: single',
                         'subtitle: "__PROJECT_SUBTITLE__"', 'logo: "__PROJECT_LOGO__"',
@@ -1661,6 +1681,8 @@ class SkillBootstrapTests(unittest.TestCase):
         self.assertNotRegex(config + home, r"minimal[-_]mistakes|author_profile|classes: wide|site\.logo")
         self.assertIn("{{ '/' | relative_url }}", guide)
         self.assertIn("bmtheme", (pin / "SKILL.md").read_text())
+        self.assertTrue({"- docs/up", "- docs/references"} <= settings)
+        self.assertNotIn("bmuml", (pin / "assets/jekyll-gh-pages.yml").read_text())
         translations = (pin / "references/multilingual-documentation.md").read_text()
         self.assertIn("author.translations", translations)
         self.assertNotIn("mm_lang", translations)

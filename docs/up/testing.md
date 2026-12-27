@@ -7,7 +7,7 @@
 
 The launcher uses `.venv/bin/python` from the checkout. On Linux with
 Python 3.11 or later, Bash and Git, create the environment once. Listing
-and the framework and skill checks work with the standard library.
+and the framework checks work with the standard library.
 
 ```sh
 python3 -m venv .venv
@@ -35,6 +35,7 @@ cases before repeating full discovery.
 | What establishes model transaction completion? | `scripts/test --case TC-UC-001-08 --list` |
 | Who can supply each required observation? | `scripts/test --coverage --list` |
 | Does each skill tell the agent when to pause for an upstream fix? | `scripts/test --coverage UPSTREAM-OWNER` |
+| Can readers trace the same views locally and on Pages? | `scripts/test --coverage UP-BROWSER` and [browser checks](SK-05.md#browse-the-project-model) |
 | Can an agent find USDP guidance in a project offline? | `scripts/test --coverage USDP-LOCAL` |
 | Does this build demonstrate a successful transaction? | `scripts/test --coverage DB-COMMIT` |
 | Which declared obligations still lack evidence? | `scripts/test --coverage` |
@@ -47,8 +48,9 @@ cases before repeating full discovery.
 
 The [guide checks](../../tests/test_guide_diagrams.py) parse the editable
 diagram definitions with the standard library. [BMUml](../../pages/bmforge-browser.md)
-owns the desktop and renderer tests. BMForge needs Pillow for GIF checks
-and PyMySQL for database checks. No graphical session is required.
+owns the desktop and renderer tests. The model build case uses BMUml
+from the test requirements. BMForge also needs Pillow for GIF checks
+and PyMySQL for database checks. Automated checks need no graphical session.
 
 Provide `BMFORGE_TEST_CONFIG` for a SELECT-only account on the disposable
 [model](../../model/bmforge.sql). Use the socket format below with database
@@ -173,7 +175,7 @@ outcomes with the plan and identifies the first discrepancy to retest.
   "title": "Reject an invalid selection",
   "lifelines": [
     {"id": "tester", "name": "Tester"},
-    {"id": "command", "name": "Project command"},
+    {"id": "command", "modelId": "scripts/test", "name": "Project command"},
     {"id": "model", "name": "Test model"}
   ],
   "messages": [
@@ -196,7 +198,7 @@ outcomes with the plan and identifies the first discrepancy to retest.
   "title": "Preview the plan",
   "lifelines": [
     {"id": "tester", "name": "Tester"},
-    {"id": "command", "name": "Project command"},
+    {"id": "command", "modelId": "scripts/test", "name": "Project command"},
     {"id": "model", "name": "Test model"}
   ],
   "messages": [
@@ -218,7 +220,7 @@ outcomes with the plan and identifies the first discrepancy to retest.
   "title": "Evaluate a build",
   "lifelines": [
     {"id": "tester", "name": "Tester"},
-    {"id": "command", "name": "Project command"},
+    {"id": "command", "modelId": "scripts/test", "name": "Project command"},
     {"id": "model", "name": "Test model"},
     {"id": "suite", "name": "unittest"},
     {"id": "review", "name": "Designer"}
@@ -282,6 +284,49 @@ TC-SK-05-03 checks the shipped guide, scenario starter, example and project
 diagrams. Compare the named paths with the definition and check the scope
 of the UP-01 loop. The [Orchid review](review-0.38.1.md) records the
 ownership change and the fault experiment.
+
+### Project model browser
+
+[SK-05](SK-05.md#browse-the-project-model) follows the same participant
+across views. TC-SK-05-05 inspects the independent UP pin.
+TC-SK-05-06 compares both builds to the selected
+Markdown, including file and line references, and rejects damaged JSON.
+The [workflow](../../.github/workflows/jekyll-gh-pages.yml) checks the
+generated site before upload. Only an authorized Pages deployment can
+establish what the public links serve.
+
+On the Linux working tree based on `3828fa7`, the BMUml development
+wheel built all 11 views from five files. Offscreen Chromium opened them
+from disk without network resources. A Jekyll 4.3.4 rehearsal with
+bmtheme `9fa8bef` under `/bmforge/` exposed a repeated base path. Using
+`relative_url` once fixed the model links. The output omitted the raw
+documents and retained the assets byte for byte. The rehearsal used
+local theme files with remote plugins and analytics disabled.
+
+In Chrome at 1280 pixels the manager stayed selected across both SK-02
+paths and the source range changed. At 390 pixels a filtered-out result
+still received focus in the first wheel. With BMUml's revised stylesheet
+only the refusal remained visible and Tab and Enter reached it. Following
+`scripts/test` from UP-01 opened **Preview the plan** in `testing.md`.
+The working-tree suite passed 99 cases and 301 methods with disposable
+MariaDB schemas. The [two application observations](UP-01.md#open-observations)
+remain with their owners. This rehearsal establishes no publication.
+
+**Release review from v0.39.6.** The PyPI wheel for BMUml 1.6.0 matched
+the nine package files at its release tag. The UP-BROWSER checks and
+site builds at the root and under `/bmforge/` passed with that wheel.
+Only the UP and Pages bundles change. The manager also delivers the
+page and pin in new installations. The separate application requirement,
+native import and UC-001 database contract stay unchanged. Keep the
+historic desktop capture for its provenance. Both homepage checks now
+require the interactive entry and a separate desktop guide.
+
+Keep the isolated Git remotes and wheels for release and install tests,
+Pillow for GIFs, PyMySQL and socket-only MariaDB for transactions, and
+command substitutes for publication and credential checks. The BMUml
+wheel exercises a real build. Browser inspection covers navigation and
+keyboard behaviour separately. Verify the clean commit at the release
+checkpoint and confirm the live model's revision after publication.
 
 ### BMUml adoption
 

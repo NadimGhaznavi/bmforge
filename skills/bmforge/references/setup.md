@@ -99,6 +99,10 @@ the generated `scripts/install.py` uses that file and imports `bmuml` in the
 deployed environment. For authorized environment setup, use Python 3.10+
 and `python -m pip install -r requirements.txt` in the application's venv.
 
+For interactive views follow the installed UP skill's **Browse the project
+model** section. The documentation build uses its own BMUml pin. Setup
+leaves the source selection, model build and site changes to the owner.
+
 Verify the lock, local manager, pinned bundles, `AGENTS.md`, release scaffold,
 credential declaration and editable `docs/up/` scenarios. Report the source
 revision. This prepares files only. Leave releases and deployments alone.
