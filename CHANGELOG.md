@@ -9,6 +9,8 @@ permalink: /CHANGELOG/
 
 ## [Unreleased]
 
+## [0.40.0] - 2026-12-27 @ 06:35
+
 ### Summary
 
 Readers can follow a participant between BMForge scenarios and trace each
