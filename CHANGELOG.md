@@ -9,6 +9,8 @@ permalink: /CHANGELOG/
 
 ## [Unreleased]
 
+## [0.39.6] - 2026-12-27 @ 02:10
+
 ### Summary
 
 Maintainers can follow a later deployment check from a scenario or
