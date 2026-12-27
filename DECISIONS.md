@@ -9,6 +9,20 @@ permalink: /decisions/
 
 # BMForge decision record
 
+## 2026-12-27 — Browse the same project views locally and on Pages
+
+The architect could not tell whether a screenshot represented the
+current design. Use [BMUml]({{ '/pages/component-up-docs/' | relative_url }}#browse-the-project-model)
+to build the interactive browser from reviewed project Markdown. Give
+readers a source range and revision for each view. Keep one editable
+definition. BMUml owns the builder and interactions. The project chooses
+the inputs and bmtheme supplies the site identity.
+
+[SK-05](https://github.com/NadimGhaznavi/bmforge/blob/main/docs/up/SK-05.md#browse-the-project-model) follows the same
+checkout manager through the success and refusal in SK-02. An isolated
+documentation build keeps the application pin and the separate SQL
+desktop model unchanged. A project without a site needs only local files.
+
 ## 2026-12-26 — Choose the first check by risk
 
 In [BMUml's Holding scenario](https://github.com/NadimGhaznavi/bmuml/blob/990eb4d87c0b89155210f90c9ac0e9a53275ef3c415311a6d31932152da8a49f/docs/up/UC-002.md#uc-002a--follow-an-association-class)

@@ -171,6 +171,12 @@ venv.bak/
 # Rope project settings
 .ropeproject
 
+# Generated Pages site and BMUml assets
+/_site/
+/.jekyll-cache/
+/.jekyll-metadata
+/pages/model/
+
 # mkdocs/Zensical documentation
 /site
 

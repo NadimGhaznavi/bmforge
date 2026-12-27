@@ -9,6 +9,30 @@ permalink: /CHANGELOG/
 
 ## [Unreleased]
 
+## [0.40.0] - 2026-12-27 @ 06:35
+
+### Summary
+
+Readers can follow a participant between BMForge scenarios and trace each
+diagram to its editable source. The same Bear & Moose browser works from
+a local file or a GitHub Pages site.
+
+### Added
+
+- UP Docs 0.11.0 supplies the BMUml build pin and the page used by BMForge.
+  Both homepages lead to the interactive model. The build checks compare
+  all 11 views with their sources and reject a damaged input.
+
+### Changed
+
+- GitHub Pages 0.3.0 excludes raw UP sources and reference books. BMForge
+  checks the built assets before upload. Sites without public views keep
+  the ordinary workflow.
+- To adopt, review the UP pin and source list, install the build requirement
+  separately and follow two views back to their revision. For a public
+  model add the page and build step before Jekyll. Existing application
+  dependencies and project scenarios stay under owner control.
+
 ## [0.39.6] - 2026-12-27 @ 02:10
 
 ### Summary

@@ -45,6 +45,10 @@ and the corresponding deployed import check. Setup writes these files
 without running pip. Install dependencies in the application's virtual
 environment with `python -m pip install -r requirements.txt`.
 
+The UP skill also supplies a [project model browser]({{ '/pages/component-up-docs/' | relative_url }}#browse-the-project-model).
+Build it separately from reviewed scenarios. A local browser needs no site.
+Setup leaves publication and application dependencies under owner control.
+
 ## 3. Add a skill to an existing project
 
 Open Codex in an established Git repository and enter `$bmforge`. Choose only the skill you need, such as `bmforge-rca` for read-only production evidence collection and local bug investigation. After you authorize the setup, Codex attaches that skill with its pinned version and local update checker.

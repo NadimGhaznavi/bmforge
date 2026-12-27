@@ -30,7 +30,8 @@ for lang in en uk; do
 done
 ```
 
-The separate [desktop capture](../pages/images/bmforge-uc-001.png) shows
+The [project model](../pages/project-model.md) now replaces the homepage screenshot.
+The historical [desktop capture](../pages/images/bmforge-uc-001.png) shows
 UC-001 in the English Qt view at 1200 × 1060. It uses the
 [draft model](../model/bmforge.sql) at v0.33.0 with the
 [offscreen navigation fixture](https://github.com/NadimGhaznavi/bmforge/blob/v0.36.4/tests/test_browser_gui.py).

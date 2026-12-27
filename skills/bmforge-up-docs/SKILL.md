@@ -1,6 +1,6 @@
 ---
 name: bmforge-up-docs
-description: Apply the Unified Software Development Process (USDP) to a project change, design discussion, incident, test plan or release review. Trace a goal to implementation and deployment, or work back from observed behaviour to intent.
+description: Apply the Unified Software Development Process (USDP) to a project change, design discussion, incident, test plan or release review. Build a project model browser locally or for GitHub Pages. Trace a goal to implementation and deployment, or work back from observed behaviour to intent.
 ---
 
 # Use the process
@@ -66,6 +66,12 @@ while the release review keeps its original evidence.
   Explain the outcome in prose for offline readers. Python applications
   include `bmuml==1.2.0` from PyPI. Follow **Editable diagrams** in the
   specification for the asset API. Report defects to the library owner.
+- [Browse the project model](references/specification.md#browse-the-project-model)
+  with `python -m bmuml.pages` and the isolated `assets/requirements-model.txt`
+  build pin. Choose reviewed project files explicitly. Open local output
+  directly, or integrate `assets/project-model.md` with an existing bmtheme
+  site for approved public views. Verify navigation, source lines and revision.
+  Keep publication separate from the build.
 - New projects have starters in `docs/up/components/`. For attached projects
   with this skill, create missing starters only when authorized using
   `python3 .agents/bmforge/manage.py docs --project .`. Preserve local edits.

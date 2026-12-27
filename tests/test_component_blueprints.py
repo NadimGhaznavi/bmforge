@@ -88,7 +88,9 @@ class ComponentBlueprintTests(unittest.TestCase):
                 links = re.findall(r"{%\s*link\s+([^\s%]+)\s*%}", home)
                 self.assertIn(prefix + "pages/technical-reference.md", links)
                 self.assertIn(prefix + "pages/codex-skills.md", links)
-                self.assertIn("pages/bmforge-browser.md", links)
+                self.assertIn("{{ '/pages/bmforge-browser/' | relative_url }}", home)
+                self.assertIn("{{ '/pages/project-model/' | relative_url }}", home)
+                links.extend(["pages/bmforge-browser.md", "pages/project-model.md"])
                 assets = re.findall(r"'/(pages/images/[^']+)' *\| *relative_url", home)
                 self.assertNotIn("site.logo", home)
                 diagram = f"pages/images/project-skills.{lang}.svg"
@@ -97,7 +99,7 @@ class ComponentBlueprintTests(unittest.TestCase):
                 self.assertIsNotNone(drawing.find(".//*[@id='relationships']"))
                 self.assertIsNone(drawing.find(".//*[@id='header']"))
                 self.assertIsNone(drawing.find(".//{http://www.w3.org/2000/svg}image"))
-                self.assertIn("pages/images/bmforge-uc-001.png", assets)
+                self.assertNotIn("pages/images/bmforge-uc-001.png", assets)
                 for path in links + assets:
                     self.assertTrue((ROOT / path).is_file(), f"broken Jekyll link: {path}")
 

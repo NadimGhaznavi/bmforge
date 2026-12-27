@@ -73,7 +73,7 @@ the dependency in the adoption plan and obtain approval before editing it.
 | `bmforge-localization` | Runtime message keys and translations |
 | `bmforge-installation` | Native install, upgrade, uninstall and decommission |
 | `bmforge-credentials` | Non-database credential ownership, delivery and rotation |
-| `bmforge-up-docs` | Scenario review, test design and release evidence |
+| `bmforge-up-docs` | Scenario review, local and Pages model browser, test design and release evidence |
 | `bmforge-checkpoint` | Simplify, clean up and verify work before release or after an iteration |
 
 ### Optional skills

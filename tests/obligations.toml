@@ -87,13 +87,24 @@ expect = "Identify each missing observation independently of passing checks, inc
 requires = ["command", "pin"]
 
 [obligations.USDP-LOCAL]
-source = "bmforge.up-docs 0.10.0 · pages/component-up-docs.md#usdp-for-agents"
+source = "bmforge.up-docs 0.11.0 · pages/component-up-docs.md#usdp-for-agents"
 scenarios = ["SK-01", "SK-03", "SK-05"]
 expect = "An agent can reach the system boundary guidance offline from its skill, without another skill, a site or the original books."
 requires = ["guide", "single-skill"]
 
+[targets.project-model]
+owner = "BMForge"
+kind = "real"
+context = "BMUml build from BMForge project scenarios for local use and Pages, before publication"
+
+[obligations.UP-BROWSER]
+source = "bmforge.up-docs 0.11.0 · pages/component-up-docs.md#browse-the-project-model"
+scenarios = ["SK-01", "SK-03", "SK-05"]
+expect = "The UP pin alone supplies the browser instructions, page and build requirement. Both builds use only reviewed views, preserve element identity and trace to the chosen revision. A malformed input stops publication."
+requires = ["single-skill", "project-model"]
+
 [obligations.UP-ITERATION]
-source = "bmforge.up-docs 0.10.0 · pages/component-up-docs.md#how-to-run-an-iteration"
+source = "bmforge.up-docs 0.11.0 · pages/component-up-docs.md#how-to-run-an-iteration"
 scenarios = ["SK-01", "SK-05"]
 expect = "From the UP pin alone a reader can reach planning, assessment, release review and the worked examples, trace the notation decision both ways and find the same later observation from a scenario and an issue update."
 requires = ["single-skill"]
