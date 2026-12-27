@@ -9,6 +9,20 @@ permalink: /CHANGELOG/
 
 ## [Unreleased]
 
+## [0.39.6] - 2026-12-27 @ 02:10
+
+### Summary
+
+Maintainers can follow a later deployment check from a scenario or
+issue while preserving the evidence used for an earlier release.
+
+### Changed
+
+- Clarified project and issue links in the offline UP guidance. Added a
+  dispatch example, tested both paths to the same observation and recorded
+  the BMOps reading trial and release review for
+  [#48](https://github.com/NadimGhaznavi/bmforge/issues/48).
+
 ## [0.39.5] - 2026-12-26 @ 12:08
 
 ### Summary

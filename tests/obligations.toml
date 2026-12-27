@@ -95,7 +95,7 @@ requires = ["guide", "single-skill"]
 [obligations.UP-ITERATION]
 source = "bmforge.up-docs 0.10.0 · pages/component-up-docs.md#how-to-run-an-iteration"
 scenarios = ["SK-01", "SK-05"]
-expect = "From the UP pin alone a reader can reach iteration planning, assessment, release review and both examples, and follow the notation scenario to its test record and back."
+expect = "From the UP pin alone a reader can reach planning, assessment, release review and the worked examples, trace the notation decision both ways and find the same later observation from a scenario and an issue update."
 requires = ["single-skill"]
 
 [obligations.UPSTREAM-OWNER]
