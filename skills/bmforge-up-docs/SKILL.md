@@ -41,6 +41,10 @@ what the next iteration should change. For [release review](references/specifica
 reconcile the mandatory `bmforge-checkpoint` findings with affected
 scenarios and shared dependencies.
 
+See how a scenario and an issue can point to
+[a later observation](references/example.md#a-later-observation)
+while the release review keeps its original evidence.
+
 ## Keep the project model useful
 
 - When the project selects `bmforge-testing`, use its cases, procedures

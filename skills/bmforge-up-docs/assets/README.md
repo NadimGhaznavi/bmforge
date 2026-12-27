@@ -20,5 +20,6 @@ A starter records an expected behaviour for review. It proves neither
 implementation nor deployment. Link these pages from application scenarios
 and add a return link to each contributing component page.
 
-Use repository-relative Markdown links. Check both directions when files
-move. Keep the decision source, observation and acceptance result distinct.
+Use relative Markdown links between project files. For an issue, copy
+its URL from the tracker. Keep the decision source, observation and
+acceptance result distinct. Check both directions when files move.
