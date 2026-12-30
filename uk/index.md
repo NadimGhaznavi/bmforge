@@ -14,7 +14,20 @@ translation_key: bmforge-home
 [Каталог компонентів]({{ site.baseurl }}{% link uk/pages/technical-reference.md %}){: .btn}
 [Модель проєкту (EN)]({{ '/pages/project-model/' | relative_url }}){: .btn}
 
-[![Архітектор керує роботою Codex. Навички визначають правила розробки. Код і тести належать проєкту, а застосунок працює самостійно.]({{ '/pages/images/project-skills.uk.svg' | relative_url }}){: width="1536"}]({{ '/pages/images/project-skills.uk.svg' | relative_url }})
+[![Один архітектор керує проєктами BMDynIP, MyCount і DevLog. Кожен має агента Codex, закріплені версії навичок BMForge й окремий репозиторій GitHub. Архітектор окремо схвалює операції BMOps із FreeIPA та K3s.]({{ '/pages/images/project-skills.uk.svg' | relative_url }}){: width="1536"}]({{ '/pages/images/project-skills.uk.svg' | relative_url }})
+
+Один архітектор керує агентами Codex у проєктах [BMDynIP](https://bmdynip.osoyalce.com/),
+[MyCount](https://mycount.osoyalce.com/) і [DevLog](https://devlog.osoyalce.com/).
+Кожен агент використовує закріплені в проєкті версії навичок BMForge, щоб
+писати код і тести в окремому репозиторії цього проєкту на GitHub.
+
+Коли застосунку потрібна інфраструктура, агент використовує квиток Kerberos
+власника проєкту, щоб замовити послуги в [BMOps (EN)]({{ site.baseurl }}{% link pages/component-bmops.md %}).
+BMOps використовує FreeIPA для облікових даних і сертифікатів. Для розгортання
+агент зазначає тег випуску проєкту. Після перевірки образу контейнера в BMOps
+архітектор може схвалити розгортання цього образу в K3s.
+
+[Як я працюю зі штучним інтелектом у Bear & Moose (EN)](https://ai.osoyalce.com/#how-i-work-with-ai-at-bear--moose)
 
 [Unified Process (EN)]({{ site.baseurl }}{% link pages/component-up-docs.md %}) · [Тестування (EN)]({{ site.baseurl }}{% link pages/component-testing.md %}) · [Інженерний контракт (EN)]({{ site.baseurl }}{% link pages/engineering-contract.md %})
 

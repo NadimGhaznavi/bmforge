@@ -9,6 +9,22 @@ permalink: /CHANGELOG/
 
 ## [Unreleased]
 
+### Summary
+
+Readers can follow one architect’s decisions across three independent
+applications and see how each uses BMForge and requests IT services.
+
+### Changed
+
+- Redraw both homepage diagrams and update their descriptions. BMDynIP,
+  MyCount and DevLog each have a Codex agent, pinned skills and a GitHub
+  repository. Use curved arrows and a taller homepage view to separate
+  the architect’s approval from the agents’ Kerberos requests to BMOps.
+  Show FreeIPA provisioning and rollout to K3s. Link to the three
+  applications and the account of working with AI at Bear & Moose.
+- Document the project boundaries and check that each diagram reproduces
+  from source with the same three projects and connections.
+
 ## [0.40.0] - 2026-12-27 @ 06:35
 
 ### Summary

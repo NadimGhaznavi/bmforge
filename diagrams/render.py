@@ -20,7 +20,10 @@ def render(destination):
                 drawing.remove(node)
         # Keep the dark canvas for white connectors when opened outside the site.
         # Crop to the architecture, including its outlines and arrowheads.
-        drawing.set("viewBox", "0 168 1536 680")
+        if name.startswith("project-skills."):
+            drawing.set("viewBox", "0 60 1536 896")
+        else:
+            drawing.set("viewBox", "0 168 1536 680")
         del drawing.attrib["width"], drawing.attrib["height"]
         with (destination / name).open("xb") as output:
             ET.ElementTree(drawing).write(output, encoding="utf-8")

@@ -300,13 +300,14 @@ checks = ["test_skill_bootstrap.SkillBootstrapTests.test_dl_add_activates_existi
 goal = "SK-01"
 level = "unit"
 given = "A contributor follows the project overview to the contract and frozen examples."
-expect = "The navigation resolves locally and the guidance identifies the governing rules and available snapshots."
+expect = "The navigation resolves locally and the guidance identifies the governing rules and available snapshots. Both homepage diagrams reproduce from source. Each application has its own agent, pinned skills and GitHub repository. Requests to BMOps and operator approval are distinct."
 via = ["reference-links"]
 
 [procedures.reference-links]
-steps = "Check bmtheme selection and both homepages for localized setup and catalogue links, the desktop guide, interactive model in place of its screenshot and architecture without a second branded header. Resolve their targets and inspect the local reference files and agent instructions."
+steps = "Check bmtheme selection and both homepages for localized setup and catalogue links, the desktop guide, interactive model in place of its screenshot and architecture without a second branded header. Rebuild the diagrams, check each project group for its agent, skills and repository and compare the direction, pin, request and approval paths. Resolve the targets and inspect the local reference files and agent instructions."
 checks = [
   "test_component_blueprints.ComponentBlueprintTests.test_homepage_jekyll_links_resolve_locally",
+  "test_component_blueprints.ComponentBlueprintTests.test_homepage_diagrams_match_sources_and_share_delivery_paths",
   "test_component_blueprints.ComponentBlueprintTests.test_contract_docs_and_agent_instructions_exist",
   "test_component_blueprints.ComponentBlueprintTests.test_reference_snapshots_are_local",
 ]
