@@ -1,6 +1,10 @@
 """Check the contract, navigation and local component reference inventory."""
 import ast
+from pathlib import Path
 import re
+import subprocess
+import sys
+import tempfile
 import unittest
 import xml.etree.ElementTree as ET
 
@@ -102,6 +106,36 @@ class ComponentBlueprintTests(unittest.TestCase):
                 self.assertNotIn("pages/images/bmforge-uc-001.png", assets)
                 for path in links + assets:
                     self.assertTrue((ROOT / path).is_file(), f"broken Jekyll link: {path}")
+
+    def test_homepage_diagrams_match_sources_and_share_delivery_paths(self):
+        apps = ("BMDynIP", "MyCount", "DevLog")
+        with tempfile.TemporaryDirectory() as output:
+            subprocess.run([sys.executable, ROOT / "diagrams/render.py", output], check=True)
+            paths = {}
+            for lang in ("en", "uk"):
+                name = f"project-skills.{lang}.svg"
+                published = ROOT / "pages/images" / name
+                self.assertEqual(published.read_bytes(), (Path(output) / name).read_bytes(), name)
+                drawing = ET.parse(published)
+                labels = " ".join(drawing.getroot().find(".//*[@id='content']").itertext())
+                for label in ("BMForge", "Kerberos", "BMOps", "FreeIPA", "K3s"):
+                    self.assertIn(label, labels, name)
+                for app in apps:
+                    project = drawing.find(f".//*[@id='{app.lower()}']")
+                    self.assertIsNotNone(project, (name, app))
+                    self.assertEqual(project.findtext("{*}text"), app)
+                    parts = {"agent": "Codex", "repo": "GitHub",
+                             "skills": "Pinned skills" if lang == "en" else "Версії навичок"}
+                    for part, label in parts.items():
+                        group = project.find(f"./*[@id='{app.lower()}-{part}']")
+                        self.assertIsNotNone(group, (name, app, part))
+                        self.assertIn(label, " ".join(group.itertext()), (name, app))
+                paths[lang] = {line.get("id"): line.get("d") for line in
+                               drawing.findall(".//*[@id='relationships']/{*}path")}
+            self.assertEqual(paths["en"], paths["uk"])
+            per_project = {f"{action}-{app.lower()}" for app in apps
+                           for action in ("direct", "pin", "request")}
+            self.assertEqual(set(paths["en"]), per_project | {"authorize", "provision", "deploy"})
 
     def test_contract_docs_and_agent_instructions_exist(self):
         home = (ROOT / "pages/technical-reference.md").read_text()
