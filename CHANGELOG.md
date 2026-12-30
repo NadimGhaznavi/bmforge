@@ -9,6 +9,8 @@ permalink: /CHANGELOG/
 
 ## [Unreleased]
 
+## [0.40.1] - 2026-12-30 @ 05:14
+
 ### Summary
 
 Readers can follow one architect’s decisions across three independent
