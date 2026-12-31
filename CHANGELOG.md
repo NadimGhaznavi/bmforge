@@ -9,6 +9,16 @@ permalink: /CHANGELOG/
 
 ## [Unreleased]
 
+## [0.40.2] - 2026-12-31 @ 15:52
+
+### Summary
+
+The sidebar now names Bear & Moose so readers know where the link leads.
+
+### Changed
+
+- Rename the sidebar link from “My Website” to “Bear & Moose” and keep its destination unchanged.
+
 ## [0.40.1] - 2026-12-30 @ 05:14
 
 ### Summary
