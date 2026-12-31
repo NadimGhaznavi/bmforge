@@ -9,6 +9,8 @@ permalink: /CHANGELOG/
 
 ## [Unreleased]
 
+## [0.40.2] - 2026-12-31 @ 15:52
+
 ### Summary
 
 The sidebar now names Bear & Moose so readers know where the link leads.
