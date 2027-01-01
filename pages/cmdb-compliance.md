@@ -60,6 +60,11 @@ Declarations accept literal tuples or lists of pairs, including annotated assign
 
 Database pairs identify an application connection label and the exact, case-sensitive MariaDB catalog name, limited to 64 characters. CMDB creates new connections only for catalogs observed on that same host. Missing catalogs and failed reads retain prior connections.
 
+For maintenance impact, follow the [BMCWM worked example](https://github.com/NadimGhaznavi/bmcwm/blob/main/cwm/field-guide.md#worked-example-an-inventory-api-and-its-database)
+and the reference definitions in [OMG CWM 1.1, Volume 1 §5.7.1.4](https://www.omg.org/spec/CWM/1.1/PDF/#page=177).
+Applications declare catalogs and listeners. The inventory system
+records the direction of the links between deployed components.
+
 Application discovery refreshes that host's MariaDB inventory through its default local socket, including during Add Application and Re-Scan Applications. The declaration supplies discovery references, without creating a database or configuring runtime credentials, remote hosts, or ports.
 
 Directory and matched database targets appear in the Backups page's Application panel. Directory backups run as `cmdbagent`, which needs source read access and backup-destination write access. Test a backup separately from discovery: archives capture live files and do not guarantee application consistency. Database references share the catalog's existing backup policy and history. See CMDB's [backup guide](https://github.com/NadimGhaznavi/cmdb/blob/main/pages/backups.md) for execution prerequisites.

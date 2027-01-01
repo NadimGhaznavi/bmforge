@@ -9,6 +9,21 @@ permalink: /decisions/
 
 # BMForge decision record
 
+## 2027-01-01 — Follow CWM association ends for deployment dependencies
+
+For [#49](https://github.com/NadimGhaznavi/bmforge/issues/49) the architect
+chose the published [OMG CWM 1.1, Volume 1](https://www.omg.org/spec/CWM/1.1/PDF/#page=50)
+as the authority across projects. Read Figure 3-2 with §§5.7.1.4 and
+5.7.4.8. Guessing from the names alone reverses maintenance impact.
+For a single API that uses a database, taking the database offline puts
+the API at risk. Taking the API offline implies no dependency in reverse.
+
+[BMCWM](https://github.com/NadimGhaznavi/bmcwm/blob/main/cwm/field-guide.md)
+owns the example. Each inventory implementation verifies its own
+deployment links. [SK-01](docs/up/SK-01.md#deployment-dependencies)
+keeps the [installation guidance](pages/cmdb-compliance.md#declare-persistent-data)
+focused on what an application declares.
+
 ## 2027-01-01 — Use Next Rel for unnamed DevLog releases
 
 The architect selected AI's Next Rel mini-app for the

@@ -12,10 +12,14 @@ permalink: /CHANGELOG/
 ### Summary
 
 BMForge now uses the same Next Rel release instructions from the user
-and project copies of the DevLog skill.
+and project copies of the DevLog skill. Maintainers tracing deployment
+dependencies can follow the CMDB guide to the authoritative CWM definitions.
 
 ### Changed
 
+- Recorded the CWM source decision and both outage checks for #49.
+  The installation guide points to BMCWM’s worked example. Application
+  declarations stay unchanged.
 - Adopted `bmforge-dl` 0.5.0 from Jabbah (v0.41.0) and verified both
   installations against the tagged package. The Graphics pin and project
   manager remain unchanged.
