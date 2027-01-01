@@ -86,7 +86,7 @@ the dependency in the adoption plan and obtain approval before editing it.
 | `bmforge-zmq` | ZeroMQ request and reply over TCP or local IPC | |
 | `bmforge-db-server` | MariaDB and application data access | |
 | `bmforge-git` | Application Git commits and managed-file publishing | |
-| `bmforge-dl` | Agent tracks tasks with `dl start` and `dl close "$description"` and wraps commits, merges and releases through DevLog | |
+| `bmforge-dl` | Agent tracks tasks with `dl start` and `dl close "$description"` and wraps commits, merges and releases through DevLog. Only unnamed releases need the installed Next Rel CLI. | |
 | `bmforge-github-pages` | Static documentation with bmtheme | |
 | `bmforge-containerization` | Prepare release images for managed publication through BMOps | |
 | `bmforge-bmcyber` | Inactive application registration for HTTPS routes or journal protection | |

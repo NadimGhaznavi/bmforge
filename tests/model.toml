@@ -3,7 +3,7 @@
 [plans]
 iteration = [
   "TC-BMOPS-01", "TC-BMOPS-02", "TC-BMOPS-03", "TC-CON-01", "TC-CON-02",
-  "TC-DL-01", "TC-DL-02",
+  "TC-DL-01", "TC-DL-02", "TC-DL-03",
   "TC-SK-05-01", "TC-SK-05-02", "TC-SK-05-03", "TC-SK-05-04", "TC-SK-05-05", "TC-SK-05-06", "TC-SK-03-21", "TC-SK-03-22",
   "TC-UP-01-01", "TC-UP-01-02", "TC-UP-01-03",
   "TC-UC-001-08", "TC-DB-04", "TC-DB-05", "TC-DB-06", "TC-ZMQ-01",
@@ -282,7 +282,7 @@ expect = "The agent must start tracking before all work including initial instal
 via = ["attach-dl"]
 
 [procedures.attach-dl]
-steps = "Put a recording dl on PATH. Attach, verify and check locally. Inspect the command mapping, compare refs and files and check the invocation log."
+steps = "Put recording dl and nextrel commands on PATH. Attach, verify and check locally. Inspect the command mapping, compare refs and files and check both invocation logs."
 checks = ["test_skill_bootstrap.SkillBootstrapTests.test_dl_agent_tracks_all_work_and_manager_preserves_project_files"]
 
 [cases.TC-DL-02]
@@ -295,6 +295,19 @@ via = ["add-dl"]
 [procedures.add-dl]
 steps = "Inspect the baseline, use the installed manager to add the skill and compare the lock, instructions, release script and scenario before verifying."
 checks = ["test_skill_bootstrap.SkillBootstrapTests.test_dl_add_activates_existing_instructions_without_replacing_the_release_script"]
+
+[cases.TC-DL-03]
+goal = "bmforge.dl"
+level = "integration"
+given = "An authorized publication has passed the final checkpoint. The release can have an owner-supplied name, need a new name or resume after cancellation."
+expect = "Forward the version, one codename and only a requested branch. A refill warning leaves the issued name usable. Failure or invalid output prevents publication. Reuse the name on retry."
+via = ["name-release"]
+target = "release-tools"
+obligations = ["DL-CODENAME"]
+
+[procedures.name-release]
+steps = "Attach the skill alone. Run its Bash example with recording substitutes in a disposable checkout. Compare call order, exit status, diagnostics and arguments for each path."
+checks = ["test_skill_bootstrap.SkillBootstrapTests.test_dl_names_one_release_with_nextrel"]
 
 [cases.TC-SK-01-02]
 goal = "SK-01"

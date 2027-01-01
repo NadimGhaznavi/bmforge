@@ -9,6 +9,20 @@ permalink: /CHANGELOG/
 
 ## [Unreleased]
 
+## [0.41.0] - 2027-01-01 @ 08:07
+
+### Summary
+
+Release owners using the DevLog skill can give just the version.
+The agent gets a codename from Next Rel after the checkpoint passes
+and keeps it if the same release needs another attempt.
+
+### Changed
+
+- Updated `bmforge.dl` to 0.5.0 with Next Rel instructions, a release
+  scenario and isolated checks for supplied names, failed issuance,
+  refill warnings and retries. Existing release scripts stay unchanged.
+
 ## [0.40.2] - 2026-12-31 @ 15:52
 
 ### Summary

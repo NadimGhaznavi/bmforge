@@ -93,6 +93,9 @@ confirmation, and runs `dl close "$description"` after verifying publication.
 Read-only reviews also need a description. If the client cannot record one,
 Codex pauses when work stops and reports the pending task. Keep temporary
 test repositories off the live tracker.
+For releases without a codename, the agent uses AI's installed
+`/opt/prod/ai/bin/nextrel` once after the checkpoint passes. It keeps
+the issued name for the same release across retries.
 The skill needs no `bmforge-git` pin and installs no software or hooks.
 
 ## 4. Review a scenario
