@@ -9,6 +9,8 @@ permalink: /CHANGELOG/
 
 ## [Unreleased]
 
+## [0.41.0] - 2027-01-01 @ 08:07
+
 ### Summary
 
 Release owners using the DevLog skill can give just the version.
