@@ -29,6 +29,7 @@ cases before repeating full discovery.
 
 | Question | Command |
 | --- | --- |
+| Does an unnamed release consume exactly one codename? | `scripts/test --coverage DL-CODENAME` runs the [installed example](SK-01.md#devlog-task-tracking) with command substitutes. |
 | Are existing IT skills, requests and retired pins preserved? | `scripts/test --coverage BMOPS-PIN` |
 | Can an agent find BMOps for HTTPS without a database? | `scripts/test --coverage BMOPS-HTTPS` |
 | Does the application agent request image publication through BMOps? | `scripts/test --coverage BMOPS-PUBLISH` |

@@ -58,7 +58,7 @@ class GuideDiagramTests(unittest.TestCase):
             'references/usdp/testing.md': ['activity'],
             'references/example.md': ['sequence'],
             'assets/scenario.md': ['sequence'],
-            'docs/up/SK-01.md': ['sequence'] * 2,
+            'docs/up/SK-01.md': ['sequence'] * 3,
             'docs/up/SK-02.md': ['sequence'] * 2,
             'docs/up/SK-05.md': ['sequence'],
             'docs/up/UP-01.md': ['sequence'] * 3,
@@ -117,7 +117,7 @@ class GuideDiagramTests(unittest.TestCase):
                 last = text.count("\n", 0, match.end()) + 1
                 expected.append((path, first, last, json.loads(match[1])))
         (docs / "private.md").write_text((docs / "SK-02.md").read_text())
-        self.assertEqual(len(expected), 11)
+        self.assertEqual(len(expected), 12)
         for _, _, _, view in expected[:2]:
             manager_id, = [line["modelId"] for line in view["lifelines"] if line["id"] == "manager"]
             self.assertEqual(manager_id, "start_check_entry")
