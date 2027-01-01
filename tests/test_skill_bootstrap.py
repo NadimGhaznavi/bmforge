@@ -375,20 +375,22 @@ class SkillBootstrapTests(unittest.TestCase):
         (self.project / "AGENTS.md").write_text("owner instructions\n")
         self.initial_commit()
         before = git(self.project, "show-ref")
-        probe = self.source.parent / "dl"
-        probe.write_text('#!/bin/sh\necho "$@" >> "$0.calls"\nexit 1\n')
-        probe.chmod(0o755)
-        with mock.patch.dict(os.environ, PATH=f"{probe.parent}{os.pathsep}{os.environ['PATH']}"):
+        tools = self.source.parent
+        for name in ("dl", "nextrel"):
+            probe = tools / name
+            probe.write_text('#!/bin/sh\necho "$@" >> "$0.calls"\nexit 1\n')
+            probe.chmod(0o755)
+        with mock.patch.dict(os.environ, PATH=f"{tools}{os.pathsep}{os.environ['PATH']}"):
             for action, args in (("attach", ("--components", "bmforge-dl")), ("verify", ()), ("check", ())):
                 result = self.run_manager(action, *args)
                 self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertFalse(probe.with_suffix(".calls").exists())
+        self.assertEqual(list(tools.glob("*.calls")), [])
         self.assertEqual(git(self.project, "show-ref"), before)
         self.assertEqual(git(self.project, "diff", "HEAD"), "")
         self.assertFalse((self.project / "docs").exists())
         pins = json.loads((self.project / module.LOCK).read_text())["skills"]
         self.assertEqual(set(pins), {"bmforge-dl"})
-        self.assertEqual(pins["bmforge-dl"]["spec_version"], "0.4.0")
+        self.assertEqual(pins["bmforge-dl"]["spec_version"], "0.5.0")
         pin = self.project / ".agents/skills/bmforge-dl"
         self.assertEqual((pin / "references/specification.md").read_bytes(),
                          (ROOT / "pages/component-dl.md").read_bytes())
@@ -433,6 +435,58 @@ class SkillBootstrapTests(unittest.TestCase):
             row, = (line for line in guide.splitlines() if f"`{operation}`" in line)
             self.assertIn(f"`{wrapper}`", row)
 
+    def test_dl_names_one_release_with_nextrel(self):
+        (self.project / "README.md").write_text("Release fixture\n")
+        self.initial_commit()
+        result = self.run_manager("attach", "--components", "bmforge-dl")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        guide = (self.project / ".agents/skills/bmforge-dl/SKILL.md").read_text()
+        publish = guide.split("## Publish a release", 1)[1].split("## Recovery", 1)[0]
+        binary = "/opt/prod/ai/bin/nextrel"
+        self.assertLess(publish.index("Record a pass"), publish.index(binary))
+        example, = re.findall(r"```bash\n(.*?)\n```", publish, re.S)
+        # Replace the installed path before execution. Only the two doubles are on PATH.
+        example = example.replace(binary, "nextrel")
+        self.assertNotIn("/opt/", example)
+        tools = self.source.parent
+        for name, script in {
+            "nextrel": 'echo nextrel >> calls\necho "$reply"\necho warning >&2\nexit "$status"',
+            "dl": 'printf "<%s>\\n" "$@" >> calls\nexit "$cancel"',
+        }.items():
+            path = tools / name
+            path.write_text("#!/bin/sh\n" + script + "\n")
+            path.chmod(0o755)
+
+        def run(codename="", reply="Zinnia", status="0", branch="", cancel="0"):
+            env = dict(PATH=str(tools), HOME=str(self.project), LC_ALL="C.UTF-8",
+                       version="1.2.3", codename=codename, next_branch=branch,
+                       reply=reply, status=status, cancel=cancel)
+            return command("/bin/bash", "-c", example, cwd=self.project, env=env)
+
+        calls = self.project / "calls"
+        result = run(branch="feat/next", cancel="7")
+        self.assertEqual(result.returncode, 7)
+        self.assertIn("warning", result.stderr)
+        self.assertIn("Zinnia", result.stderr)
+        self.assertEqual(run(codename="Zinnia").returncode, 0)
+        self.assertEqual(run(codename="Blue Sky").returncode, 0)
+        self.assertEqual(run(reply="Érable").returncode, 0)
+        self.assertEqual(calls.read_text().splitlines(), [
+            "nextrel", "<publish>", "<1.2.3>", "<Zinnia>", "<feat/next>",
+            "<publish>", "<1.2.3>", "<Zinnia>",
+            "<publish>", "<1.2.3>", "<Blue Sky>",
+            "nextrel", "<publish>", "<1.2.3>", "<Érable>",
+        ])
+        for reply, status in [("Cedar", "1"), ("", "0"), ("A\nB", "0"), ("abcdefghij", "0")]:
+            with self.subTest(reply=reply):
+                calls.write_text("")
+                self.assertNotEqual(run(reply=reply, status=status).returncode, 0)
+                self.assertEqual(calls.read_text(), "nextrel\n")
+        (tools / "nextrel").unlink()
+        calls.write_text("")
+        self.assertNotEqual(run().returncode, 0)
+        self.assertEqual(calls.read_text(), "")
+
     def test_dl_add_activates_existing_instructions_without_replacing_the_release_script(self):
         self.bootstrap("")
         lock = self.project / module.LOCK
@@ -452,7 +506,8 @@ class SkillBootstrapTests(unittest.TestCase):
         self.assertEqual(pins.pop("bmforge-dl")["source_commit"], git(self.source, "rev-parse", "HEAD"))
         self.assertEqual(pins, baseline)
         self.assertEqual((instructions.read_text(), release.read_bytes()), before)
-        self.assertIn("0.4.0", page.read_text())
+        self.assertIn("0.5.0", page.read_text())
+        self.assertIn("Next Rel", page.read_text())
         self.assertIn("task ID", page.read_text())
         self.assertIn("no fixture appears in the daily report", page.read_text())
         self.assertIn("Every completed task requires a description in the daily report", page.read_text())

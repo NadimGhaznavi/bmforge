@@ -137,3 +137,14 @@ source = "bmforge.containerization 0.9.0 · pages/component-containerization.md#
 scenarios = ["SK-01", "SK-03", "UC-CONTAINERIZATION"]
 expect = "Application agents request publication through BMOps, stop on missing authority and wait for verification of the expected image. Only the operator runs the publisher. Rollout requires separate authorization."
 requires = ["bmops-project"]
+
+[targets.release-tools]
+owner = "BMForge"
+kind = "substitute"
+context = "Publication example from an isolated DevLog pin with recording Next Rel and DevLog commands"
+
+[obligations.DL-CODENAME]
+source = "bmforge.dl 0.5.0 · pages/component-dl.md#publish-from-one-request"
+scenarios = ["SK-01", "SK-03", "UC-DL"]
+expect = "After the checkpoint, request one missing codename. Preserve an explicit or previously issued name. Pass only the successful name to publication and stop on issuance failure."
+requires = ["release-tools"]

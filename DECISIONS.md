@@ -9,6 +9,17 @@ permalink: /decisions/
 
 # BMForge decision record
 
+## 2027-01-01 — Use Next Rel for unnamed DevLog releases
+
+The architect selected AI's Next Rel mini-app for the
+[DevLog skill](pages/component-dl.md#publish-from-one-request). A release
+owner can now supply just the version. Each successful lookup consumes
+a name, so the agent waits for the final checkpoint and reuses the name
+if publication stops. A supplied name needs no lookup. Failed issuance
+blocks publication. Ordinary tracking and skill setup stay independent
+of Next Rel. The agent passes the result through the existing CLI,
+leaving queue management with AI and publication with the project.
+
 ## 2026-12-27 — Browse the same project views locally and on Pages
 
 The architect could not tell whether a screenshot represented the
