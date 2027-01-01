@@ -6,9 +6,9 @@
   "schema": 1,
   "skills": {
     "bmforge-dl": {
-      "sha256": "5b659830af391daeef82706ce0f59766dd5530ffd07a8edc74e150625a9836c2",
-      "source_commit": "25574794dee67661e5e689be1a46fa58560f233b",
-      "spec_version": "0.4.0"
+      "sha256": "a7b0085a4659ed947a2e4d6e3c6bad4d23706db31f1bf3a11e68433ca35c0ef2",
+      "source_commit": "e9b1d1c540be00eff2bbb2a98a8f5f89313bb311",
+      "spec_version": "0.5.0"
     },
     "bmforge-graphics": {
       "sha256": "b71b7d765ad6967f7a560833dec2cf72eba30436cb124669e1573e91eac8bbb6",
